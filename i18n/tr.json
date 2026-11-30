@@ -1379,7 +1379,13 @@
     "confirming_title": "Satın alman onaylanıyor…",
     "confirming_body": "Ödemen Apple'a ulaştı. Planını açıyoruz; birkaç saniye sürer.",
     "pending_title": "Ödeme alındı",
-    "pending_body": "Ödemen geçti. Apple ile onayı hâlâ tamamlıyoruz; planın ve kredilerin birkaç dakika içinde görünecek. Tekrar ücret alınmayacak."
+    "pending_body": "Ödemen geçti. Apple ile onayı hâlâ tamamlıyoruz; planın ve kredilerin birkaç dakika içinde görünecek. Tekrar ücret alınmayacak.",
+    "pack_row": "{{credits}} kredi",
+    "one_time": "tek sefer",
+    "no_subscription": "ABONELİK YOK",
+    "pack_get": "{{credits}} kredi al",
+    "pack_terms": "Tek seferlik satın alma. Abonelik yok, yenilenmez.",
+    "pack_first_sub": "Sıradaki odan için bir kez kredi al, abonelik yok. Ya da kredileri yenilenen Pro'ya geç."
   },
   "purchase_errors": {
     "sheet_title": "Apple'ın ödeme ekranı açılmadı",

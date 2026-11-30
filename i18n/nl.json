@@ -1380,7 +1380,13 @@
     "confirming_title": "Je aankoop wordt bevestigd…",
     "confirming_body": "Apple heeft je betaling. We zetten je abonnement aan; dat duurt een paar seconden.",
     "pending_title": "Betaling ontvangen",
-    "pending_body": "Je betaling is gelukt. We bevestigen hem nog bij Apple; je abonnement en credits verschijnen binnen een paar minuten. Je betaalt niet nog een keer."
+    "pending_body": "Je betaling is gelukt. We bevestigen hem nog bij Apple; je abonnement en credits verschijnen binnen een paar minuten. Je betaalt niet nog een keer.",
+    "pack_row": "{{credits}} credits",
+    "one_time": "eenmalig",
+    "no_subscription": "GEEN ABONNEMENT",
+    "pack_get": "{{credits}} credits kopen",
+    "pack_terms": "Eenmalige aankoop. Geen abonnement, geen verlenging.",
+    "pack_first_sub": "Laad één keer op om je volgende kamer te ontwerpen, zonder abonnement. Of kies Pro voor credits die worden aangevuld."
   },
   "purchase_errors": {
     "sheet_title": "Het betaalscherm van Apple ging niet open",

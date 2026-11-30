@@ -20,7 +20,7 @@ export const firstResultOfferFlag = (userId: string) => `first_result_paywall:${
 const flagFor = firstResultOfferFlag;
 /** Distinct completed results this identity has opened (2.6.0). */
 export const resultCountKey = (userId: string) => `result_count:${userId}`;
-const RESULTS_BEFORE_OFFER = 2;
+const RESULTS_BEFORE_OFFER = 1;
 
 /**
  * The offer, at the moment it has something to point at.
@@ -35,6 +35,11 @@ const RESULTS_BEFORE_OFFER = 2;
  * moment belongs to the result (save, share, a second look), not to a price. Someone who
  * makes a second design has shown they want more — that is the one to ask. Each result is
  * counted once (a per-job flag), so reopening the same result does not advance the count.
+ *
+ * <p>3.1.0 (owner, 30 Nov): back to the FIRST result, with a different offer. A new account
+ * has one free design, so "the second result" was a moment a free user could only reach by
+ * paying — the offer had quietly stopped firing. What opens now leads with the one-off
+ * credit pack (see PACK_FIRST_SOURCES in app/paywall.tsx), Pro one tap below.
  *
  * <p>Paying tiers never see it. Keyed per user, not per device, for the same
  * reason the channel sheet is: a guest logout mints a new identity, and the

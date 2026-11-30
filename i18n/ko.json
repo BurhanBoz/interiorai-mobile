@@ -1374,7 +1374,13 @@
     "confirming_title": "구매를 확인하는 중…",
     "confirming_body": "Apple 결제가 완료됐어요. 요금제를 켜는 중이에요. 몇 초 걸려요.",
     "pending_title": "결제 완료",
-    "pending_body": "결제가 처리됐어요. Apple과 확인을 마무리하는 중이에요. 요금제와 크레딧이 몇 분 안에 표시돼요. 다시 결제되지 않아요."
+    "pending_body": "결제가 처리됐어요. Apple과 확인을 마무리하는 중이에요. 요금제와 크레딧이 몇 분 안에 표시돼요. 다시 결제되지 않아요.",
+    "pack_row": "{{credits}} 크레딧",
+    "one_time": "1회",
+    "no_subscription": "구독 없음",
+    "pack_get": "{{credits}} 크레딧 받기",
+    "pack_terms": "일회성 구매입니다. 구독이 아니며 자동 갱신되지 않습니다.",
+    "pack_first_sub": "다음 방을 위해 한 번만 충전하세요. 구독이 필요 없습니다. 크레딧이 다시 채워지는 Pro도 선택할 수 있습니다."
   },
   "purchase_errors": {
     "sheet_title": "Apple 결제 화면이 열리지 않았습니다",

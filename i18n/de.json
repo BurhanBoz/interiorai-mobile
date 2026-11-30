@@ -1380,7 +1380,13 @@
     "confirming_title": "Kauf wird bestätigt …",
     "confirming_body": "Apple hat deine Zahlung. Wir schalten deinen Plan frei – das dauert ein paar Sekunden.",
     "pending_title": "Zahlung erhalten",
-    "pending_body": "Deine Zahlung ist durchgegangen. Wir bestätigen sie noch mit Apple – Plan und Credits erscheinen in wenigen Minuten. Es wird nicht erneut abgebucht."
+    "pending_body": "Deine Zahlung ist durchgegangen. Wir bestätigen sie noch mit Apple – Plan und Credits erscheinen in wenigen Minuten. Es wird nicht erneut abgebucht.",
+    "pack_row": "{{credits}} Credits",
+    "one_time": "einmalig",
+    "no_subscription": "KEIN ABO",
+    "pack_get": "{{credits}} Credits holen",
+    "pack_terms": "Einmaliger Kauf. Kein Abo, keine Verlängerung.",
+    "pack_first_sub": "Einmal aufladen und den nächsten Raum gestalten, ohne Abo. Oder Pro wählen: Credits, die sich erneuern."
   },
   "purchase_errors": {
     "sheet_title": "Apples Zahlungsfenster hat sich nicht geöffnet",

@@ -1380,7 +1380,13 @@
     "confirming_title": "Conferma dell’acquisto…",
     "confirming_body": "Apple ha il tuo pagamento. Stiamo attivando il tuo piano: pochi secondi.",
     "pending_title": "Pagamento ricevuto",
-    "pending_body": "Il pagamento è andato a buon fine. Lo stiamo ancora confermando con Apple: piano e crediti compariranno tra pochi minuti. Non ti verrà addebitato di nuovo."
+    "pending_body": "Il pagamento è andato a buon fine. Lo stiamo ancora confermando con Apple: piano e crediti compariranno tra pochi minuti. Non ti verrà addebitato di nuovo.",
+    "pack_row": "{{credits}} crediti",
+    "one_time": "una volta",
+    "no_subscription": "SENZA ABBONAMENTO",
+    "pack_get": "Ottieni {{credits}} crediti",
+    "pack_terms": "Acquisto singolo. Nessun abbonamento, nessun rinnovo.",
+    "pack_first_sub": "Ricarica una volta per progettare la prossima stanza, senza abbonamento. Oppure passa a Pro per crediti che si rinnovano."
   },
   "purchase_errors": {
     "sheet_title": "La schermata di pagamento di Apple non si è aperta",

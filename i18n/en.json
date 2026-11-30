@@ -1380,7 +1380,13 @@
     "confirming_title": "Confirming your purchase…",
     "confirming_body": "Apple has your payment. We are switching your plan on — this takes a few seconds.",
     "pending_title": "Payment received",
-    "pending_body": "Your payment went through. We are still confirming it with Apple — your plan and credits will appear in a few minutes. You will not be charged again."
+    "pending_body": "Your payment went through. We are still confirming it with Apple — your plan and credits will appear in a few minutes. You will not be charged again.",
+    "pack_row": "{{credits}} credits",
+    "one_time": "once",
+    "no_subscription": "NO SUBSCRIPTION",
+    "pack_get": "Get {{credits}} credits",
+    "pack_terms": "One-time purchase. No subscription, nothing renews.",
+    "pack_first_sub": "Top up once to design your next room, no subscription. Or go Pro for credits that refill."
   },
   "purchase_errors": {
     "sheet_title": "Apple's payment screen didn't open",

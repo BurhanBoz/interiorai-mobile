@@ -1380,7 +1380,13 @@
     "confirming_title": "Confirmation de votre achat…",
     "confirming_body": "Apple a votre paiement. Nous activons votre formule — quelques secondes.",
     "pending_title": "Paiement reçu",
-    "pending_body": "Votre paiement est passé. Nous le confirmons encore avec Apple — votre formule et vos crédits apparaîtront d’ici quelques minutes. Vous ne serez pas débité une seconde fois."
+    "pending_body": "Votre paiement est passé. Nous le confirmons encore avec Apple — votre formule et vos crédits apparaîtront d’ici quelques minutes. Vous ne serez pas débité une seconde fois.",
+    "pack_row": "{{credits}} crédits",
+    "one_time": "une fois",
+    "no_subscription": "SANS ABONNEMENT",
+    "pack_get": "Obtenir {{credits}} crédits",
+    "pack_terms": "Achat unique. Sans abonnement, aucun renouvellement.",
+    "pack_first_sub": "Rechargez une fois pour créer votre prochaine pièce, sans abonnement. Ou passez à Pro pour des crédits qui se renouvellent."
   },
   "purchase_errors": {
     "sheet_title": "L'écran de paiement d'Apple ne s'est pas ouvert",

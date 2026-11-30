@@ -347,7 +347,7 @@ export default function ResultDetailScreen() {
   // which is keyed to a value signal rather than a visit number.
   const firstResultBeforeUrl = job?.inputFile?.id ? getFileDownloadUrl(job.inputFile.id) : "";
   const firstResultAfterUrl = job && currentOutput ? getOutputImageUrl(job.id, currentOutput) : undefined;
-  // 2.6.0: the offer moved to the SECOND result — the same visit the "second_result" rating
+  // 3.1.0: the offer is back on the FIRST result (pack first); 2.6.0 had it on the second — the same visit the "second_result" rating
   // signal fires on — so a visit that scheduled the offer keeps the rating back.
   const offerThisVisit = useFirstResultPaywall(job, firstResultAfterUrl, firstResultBeforeUrl);
   const offerThisVisitRef = useRef(false);
