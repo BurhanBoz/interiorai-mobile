@@ -4,6 +4,7 @@ import {
   Pressable,
   ActivityIndicator,
   FlatList,
+  I18nManager,
   ScrollView,
   useWindowDimensions,
   Modal,
@@ -21,16 +22,14 @@ import { useTranslation } from "react-i18next";
 import * as jobsService from "@/services/jobs";
 import { JobActivityCard } from "@/components/gallery/JobActivityCard";
 import { TAB_BAR_HEIGHT, BOTTOM_SAFE_GAP } from "@/components/layout/GlassNavBar";
-import { getOutputDownloadUrl, getFileDownloadUrl } from "@/services/files";
+import { getFileDownloadUrl } from "@/services/files";
 import { useAuthHeaders } from "@/hooks/useAuthHeaders";
 import { useFavoritesStore } from "@/stores/favoritesStore";
-import { useCreditStore } from "@/stores/creditStore";
 import type { JobResponse } from "@/types/api";
 import { useCatalogLabel } from "@/hooks/useCatalogLabel";
 import { GalleryCard, NewDesignCell } from "@/components/gallery/GalleryCard";
-import { useStudioStore } from "@/stores/studioStore";
-import { useCatalogStore } from "@/stores/catalogStore";
-import { backToStudioThen } from "@/utils/tabNavigation";
+import { restyleRoom } from "@/utils/restyleRoom";
+import { listRooms } from "@/services/rooms";
 import type { DesignMode } from "@/types/api";
 import { GalleryFilterChip } from "@/components/gallery/GalleryFilterChip";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
@@ -45,6 +44,10 @@ import { theme } from "@/config/theme";
  * already in. A room with one design ends its row with an "Another style" tile too. The
  * title is "Your rooms". The chips, Activity, favorites, pull-to-refresh, paging and the
  * long-press peek are unchanged. The v3 masonry below is retired.
+ *
+ * 4.0.0 — the group header is a door: it opens the room's own screen ("My Home",
+ * app/my-room/[fileId]) and reads the name the user gave the room there. The row of
+ * designs and the "Another style" button under it are as they were.
  *
  * Redesign v3 (2026-10-10) — visual layer only.
  *
@@ -120,6 +123,11 @@ interface GalleryOutput {
   outputId: string;
   /** The photo this design was made from — the grouping key (3.0.0). */
   inputFileId: string;
+  /**
+   * A design made straight from the photo — not an upscale, an expand or a clip, whose
+   * "input file" is the picture they were made from. Only these make a room (4.0.0).
+   */
+  rootDesign: boolean;
   designMode: DesignMode;
   /**
    * For a picture: the pre-signed output URL. For a clip (V183): the still it
@@ -241,6 +249,28 @@ export default function GalleryScreen() {
     }, [fetchPage]),
   );
 
+  // 4.0.0 — the names people gave their rooms, by photo. Read on every focus (the room
+  // screen is where a name changes, and coming back from it is a focus). A failure, or a
+  // server that does not know rooms yet, leaves the map as it was and every header falls
+  // back to the room type, which is what it showed before.
+  const [roomNames, setRoomNames] = useState<Record<string, string>>({});
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      listRooms()
+        .then((res) => {
+          if (cancelled) return;
+          const names: Record<string, string> = {};
+          for (const r of res.content) {
+            if (r.name) names[r.inputFileId] = r.name;
+          }
+          setRoomNames(names);
+        })
+        .catch(() => {});
+      return () => { cancelled = true; };
+    }, []),
+  );
+
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore) return;
     setLoadingMore(true);
@@ -267,6 +297,8 @@ export default function GalleryScreen() {
             jobId: j.id,
             outputId: o.id,
             inputFileId: j.inputFile?.id ?? j.id,
+            rootDesign: !!j.inputFile?.id && !j.parentJobId
+              && (j.jobType == null || j.jobType === "INTERIOR_DESIGN"),
             designMode: j.designMode,
             // Direct pre-signed S3 URL (1-hour expiry). Going through the
             // backend /download redirect breaks on iOS — URLSession forwards
@@ -375,25 +407,11 @@ export default function GalleryScreen() {
     return Array.from(map.entries()).map(([inputFileId, items]) => ({ inputFileId, items }));
   }, [outputs]);
 
-  const roomTypes = useCatalogStore((s) => s.roomTypes);
-  /**
-   * "Another style on this room": the composer with that photo already in and its room
-   * pre-selected, the style left open. The mode is the group's own (a seasonal or outdoor
-   * room restyles in its mode); anything else lands on Redesign.
-   */
+  /** "Another style on this room" — utils/restyleRoom, shared with the room screen. */
   const restyleGroup = useCallback((g: { inputFileId: string; items: GalleryOutput[] }) => {
-    Haptics.selectionAsync();
     const first = g.items[0];
-    const st = useStudioStore.getState();
-    st.replacePhoto({ uri: getFileDownloadUrl(g.inputFileId), fileId: g.inputFileId });
-    const mode: DesignMode = (["REDESIGN", "EMPTY_ROOM", "OUTDOOR", "SEASONAL"] as DesignMode[]).includes(first.designMode)
-      ? first.designMode : "REDESIGN";
-    st.setMode(mode);
-    if (mode !== "SEASONAL") st.setSeasonCode(null);
-    st.setRoomType(roomTypes.find((r) => r.name === first.roomTypeName) ?? null);
-    st.setDesignStyle(null);
-    backToStudioThen("/studio/composer");
-  }, [roomTypes]);
+    restyleRoom({ inputFileId: g.inputFileId, designMode: first.designMode, roomTypeName: first.roomTypeName });
+  }, []);
 
   const renderCard = useCallback(
     (item: GalleryOutput, height: number, flatIndex: number) => {
@@ -441,15 +459,38 @@ export default function GalleryScreen() {
   const renderGroup = useCallback(
     ({ item: g, index }: { item: { inputFileId: string; items: GalleryOutput[] }; index: number }) => {
       const first = g.items[0];
-      const room = catalogLabel("room", first.roomTypeName) || t("gallery.design_fallback");
+      const room = roomNames[g.inputFileId]
+        || catalogLabel("room", first.roomTypeName) || t("gallery.design_fallback");
       const when = relativeDay(first.createdAt, t, i18n.language);
       const base = index * 3;
+      const heading = t("gallery.group_styles", { room, count: g.items.length });
+      // A room is a photo with at least one design made straight from it. A group of
+      // only clips or upscales is keyed by the picture they came from, which is not a
+      // room on the server — its header stays a label.
+      const opensRoom = g.items.some((o) => o.rootDesign);
+      const headingText = (
+        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: U.ink, flexShrink: 1 }} numberOfLines={1}>
+          {heading}
+        </Text>
+      );
       return (
         <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: EDGE }}>
-            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: U.ink }} numberOfLines={1}>
-              {t("gallery.group_styles", { room, count: g.items.length })}
-            </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: EDGE, gap: 12 }}>
+            {opensRoom ? (
+              <Pressable
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  router.push(`/my-room/${g.inputFileId}` as never);
+                }}
+                accessibilityRole="button"
+                accessibilityLabel={`${heading}. ${t("gallery.open_room")}`}
+                hitSlop={{ top: 12, bottom: 8 }}
+                style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1, minHeight: 24 }}
+              >
+                {headingText}
+                <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={14} color={U.accentBright} />
+              </Pressable>
+            ) : headingText}
             <Text style={{ ...V.caption, color: U.inkMuted }}>{when}</Text>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: EDGE, gap: 8 }}>
@@ -480,7 +521,7 @@ export default function GalleryScreen() {
         </View>
       );
     },
-    [renderCard, restyleGroup, catalogLabel, t, i18n.language, EDGE],
+    [renderCard, restyleGroup, roomNames, catalogLabel, t, i18n.language, EDGE],
   );
 
   // The header count. Only once every page is in: "20 designs" for a list

@@ -489,7 +489,8 @@
     "group_styles_one": "{{room}} · 1 stijl",
     "group_styles_other": "{{room}} · {{count}} stijlen",
     "another_style": "Andere stijl",
-    "another_style_on_room": "Een andere stijl voor deze kamer"
+    "another_style_on_room": "Een andere stijl voor deze kamer",
+    "open_room": "Kamer openen"
   },
   "history": {
     "title": "Geschiedenis",
@@ -968,7 +969,10 @@
     "video_walk_sub": "Een kamervideo van 8 seconden met geluid",
     "more_styles": "Meer stijlen",
     "more_actions": "Meer acties",
-    "reminder_turn_off": "Krediet-herinnering uitzetten"
+    "reminder_turn_off": "Krediet-herinnering uitzetten",
+    "remove_watermark": "Watermerk verwijderen",
+    "watermark_removed": "Watermerk verwijderd. Dit ontwerp is nu schoon.",
+    "watermark_new_clean": "Alles staat klaar. Je nieuwe ontwerpen komen zonder watermerk."
   },
   "settings": {
     "notifications_title": "Meldingen",
@@ -1380,7 +1384,16 @@
     "confirming_title": "Je aankoop wordt bevestigd…",
     "confirming_body": "Apple heeft je betaling. We zetten je abonnement aan; dat duurt een paar seconden.",
     "pending_title": "Betaling ontvangen",
-    "pending_body": "Je betaling is gelukt. We bevestigen hem nog bij Apple; je abonnement en credits verschijnen binnen een paar minuten. Je betaalt niet nog een keer."
+    "pending_body": "Je betaling is gelukt. We bevestigen hem nog bij Apple; je abonnement en credits verschijnen binnen een paar minuten. Je betaalt niet nog een keer.",
+    "pack_row": "{{credits}} credits",
+    "one_time": "eenmalig",
+    "no_subscription": "GEEN ABONNEMENT",
+    "pack_get": "{{credits}} credits kopen",
+    "pack_terms": "Eenmalige aankoop. Geen abonnement, geen verlenging.",
+    "pack_first_sub": "Laad één keer op om je volgende kamer te ontwerpen, zonder abonnement. Of kies Pro voor credits die worden aangevuld.",
+    "hero_watermark_title": "Bewaar het zonder watermerk",
+    "hero_watermark_sub": "Elk creditpakket of Pro haalt het watermerk van al je ontwerpen.",
+    "hero_watermark_sub_new": "Met elk creditpakket of Pro komen je nieuwe ontwerpen zonder watermerk."
   },
   "purchase_errors": {
     "sheet_title": "Het betaalscherm van Apple ging niet open",
@@ -1485,5 +1498,37 @@
     "room_strip_body": "We herkenden de kamer op je foto. Tik op een ander vak als het niet klopt.",
     "theme_title": "Kies een thema",
     "theme_body": "Elk thema versiert je kamer op zijn eigen manier. Tik op je favoriet."
+  },
+  "my_room": {
+    "kicker": "Mijn huis",
+    "default_name": "Mijn kamer",
+    "rename": "Kamer hernoemen",
+    "versions": "Versies",
+    "empty": "Nog geen afgeronde ontwerpen in deze kamer.",
+    "load_failed": "We konden deze kamer niet laden.",
+    "ask_title": "Vraag het een vriend",
+    "ask_sub": "Kies twee tot vier ontwerpen en stuur één link. Vrienden stemmen zonder account.",
+    "ask_need_two": "Maak nog een ontwerp van deze kamer en vraag dan een vriend welke beter is.",
+    "ask_choose": "Ontwerpen kiezen",
+    "ask_pick_hint": "Kies 2 tot 4 ontwerpen",
+    "ask_selected": "{{n}} geselecteerd",
+    "ask_create": "Link maken",
+    "share_message": "Welke zou jij kiezen voor mijn kamer? Stem hier:",
+    "ask_live": "Stemmen is open",
+    "votes_total": "Totaal aantal stemmen: {{n}}",
+    "share_again": "Link opnieuw delen",
+    "stop_sharing": "Stoppen met delen",
+    "stop_title": "Stoppen met het delen van deze link?",
+    "stop_body": "De link werkt dan voor niemand meer.",
+    "stop_keep": "Blijven delen",
+    "shopping_title": "Boodschappenlijst",
+    "shopping_empty": "Bewaar stukken uit ‘Shop deze look’ bij een ontwerp en ze staan hier."
+  },
+  "shop": {
+    "title": "Shop deze look",
+    "caption": "Vergelijkbare echte producten uit een zoekopdracht, niet precies de stukken op de afbeelding.",
+    "find_similar": "Vergelijkbare zoeken",
+    "save": "Op de boodschappenlijst zetten",
+    "remove": "Van de boodschappenlijst halen"
   }
 }

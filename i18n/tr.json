@@ -488,7 +488,8 @@
     "group_styles_one": "{{room}} · 1 stil",
     "group_styles_other": "{{room}} · {{count}} stil",
     "another_style": "Başka stil",
-    "another_style_on_room": "Bu odaya başka bir stil"
+    "another_style_on_room": "Bu odaya başka bir stil",
+    "open_room": "Odayı aç"
   },
   "history": {
     "title": "Geçmiş",
@@ -967,7 +968,10 @@
     "video_walk_sub": "Sesli, 8 saniyelik oda videosu",
     "more_styles": "Daha fazla stil",
     "more_actions": "Diğer işlemler",
-    "reminder_turn_off": "Kredi hatırlatmasını kapat"
+    "reminder_turn_off": "Kredi hatırlatmasını kapat",
+    "remove_watermark": "Filigranı kaldır",
+    "watermark_removed": "Filigran kaldırıldı. Bu tasarım artık temiz.",
+    "watermark_new_clean": "Her şey hazır. Yeni tasarımların filigransız gelecek."
   },
   "settings": {
     "notifications_title": "Bildirimler",
@@ -1379,7 +1383,16 @@
     "confirming_title": "Satın alman onaylanıyor…",
     "confirming_body": "Ödemen Apple'a ulaştı. Planını açıyoruz; birkaç saniye sürer.",
     "pending_title": "Ödeme alındı",
-    "pending_body": "Ödemen geçti. Apple ile onayı hâlâ tamamlıyoruz; planın ve kredilerin birkaç dakika içinde görünecek. Tekrar ücret alınmayacak."
+    "pending_body": "Ödemen geçti. Apple ile onayı hâlâ tamamlıyoruz; planın ve kredilerin birkaç dakika içinde görünecek. Tekrar ücret alınmayacak.",
+    "pack_row": "{{credits}} kredi",
+    "one_time": "tek sefer",
+    "no_subscription": "ABONELİK YOK",
+    "pack_get": "{{credits}} kredi al",
+    "pack_terms": "Tek seferlik satın alma. Abonelik yok, yenilenmez.",
+    "pack_first_sub": "Sıradaki odan için bir kez kredi al, abonelik yok. Ya da kredileri yenilenen Pro'ya geç.",
+    "hero_watermark_title": "Filigransız sakla",
+    "hero_watermark_sub": "Herhangi bir kredi paketi ya da Pro, tüm tasarımlarından filigranı kaldırır.",
+    "hero_watermark_sub_new": "Herhangi bir kredi paketi ya da Pro ile yeni tasarımların filigransız gelir."
   },
   "purchase_errors": {
     "sheet_title": "Apple'ın ödeme ekranı açılmadı",
@@ -1484,5 +1497,37 @@
     "room_strip_body": "Odayı fotoğrafından anladık. Yanlışsa başka bir kutuya dokun.",
     "theme_title": "Bir tema seç",
     "theme_body": "Her tema odanı kendi tarzında süsler. Beğendiğine dokun."
+  },
+  "my_room": {
+    "kicker": "Evim",
+    "default_name": "Odam",
+    "rename": "Odayı yeniden adlandır",
+    "versions": "Versiyonlar",
+    "empty": "Bu odada henüz biten bir tasarım yok.",
+    "load_failed": "Bu odayı yükleyemedik.",
+    "ask_title": "Bir arkadaşına sor",
+    "ask_sub": "İki ila dört tasarım seç, tek bir bağlantı gönder. Arkadaşların hesap açmadan oy verir.",
+    "ask_need_two": "Bu odanın bir tasarımını daha yap, sonra bir arkadaşına hangisi daha iyi diye sor.",
+    "ask_choose": "Tasarımları seç",
+    "ask_pick_hint": "2 ila 4 tasarım seç",
+    "ask_selected": "{{n}} seçildi",
+    "ask_create": "Bağlantı oluştur",
+    "share_message": "Odam için hangisini seçerdin? Buradan oy ver:",
+    "ask_live": "Oylama açık",
+    "votes_total": "Toplam oy: {{n}}",
+    "share_again": "Bağlantıyı yeniden paylaş",
+    "stop_sharing": "Paylaşımı durdur",
+    "stop_title": "Bu bağlantının paylaşımı durdurulsun mu?",
+    "stop_body": "Bağlantı, elinde olan herkes için çalışmayı bırakır.",
+    "stop_keep": "Paylaşmaya devam et",
+    "shopping_title": "Alışveriş listesi",
+    "shopping_empty": "Bir tasarımdaki “Bu görünümü satın al” bölümünden parça kaydet, burada listelensin."
+  },
+  "shop": {
+    "title": "Bu görünümü satın al",
+    "caption": "Aramayla bulunan benzer gerçek ürünler; görseldeki parçaların aynısı değil.",
+    "find_similar": "Benzerini bul",
+    "save": "Alışveriş listesine kaydet",
+    "remove": "Alışveriş listesinden çıkar"
   }
 }

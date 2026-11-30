@@ -235,4 +235,14 @@ export type AnalyticsEvent =
      * Where a paying user met the cancel question, and whether they answered
      * it. The answer itself goes to the server; this is the funnel around it.
      */
-    | "cancel_survey_shown";
+    | "cancel_survey_shown"
+    /**
+     * 4.0.0 — "Shop this look". The furniture list costs a model call per
+     * design and a section on the result screen; whether anyone taps through
+     * to a search (`shop_item_opened`) or keeps a piece for later
+     * (`shop_item_saved`) decides whether it earns that place. `category` is
+     * the piece's kind, `surface` is "result" or "room". The server sees a
+     * saved row; it cannot see the tap that left for the store.
+     */
+    | "shop_item_opened"
+    | "shop_item_saved";

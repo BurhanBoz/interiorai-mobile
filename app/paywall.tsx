@@ -105,11 +105,31 @@ const SOURCE_CREDITS_EXHAUSTED = "CREDITS_EXHAUSTED";
 const SOURCE_APP_OPEN = "APP_OPEN";
 /** The locked "Bring it to life" button on a result (1.7.1: Base or Pro). */
 const SOURCE_RESULT_VIDEO = "RESULT_VIDEO";
+/**
+ * The "Remove watermark" pill on a result (4.0.0). The server's rule is that a
+ * payer never sees a watermark — any credit pack ever bought counts, not only
+ * a plan — so the smallest thing on this screen already buys what was asked for.
+ */
+const SOURCE_WATERMARK = "WATERMARK";
 /** A Pro-only tool the user reached for: Style Transfer or Outdoor Design. */
 const PRO_TOOL_SOURCES = new Set(["RESULT_STYLE", "FEATURE_TILE"]);
 
-/** The low-commitment step, offered only to someone who has just run dry. */
+/** The low-commitment step: one pack, bought once. */
 const EXHAUSTED_PACK_CODE = "CREDITS_20";
+/** The selection value of the pack row — never a plan code. */
+const SELECT_PACK = "PACK";
+/**
+ * Placements where a FREE user is offered the pack first (3.1.0; owner, 30 Nov).
+ *
+ * <p>In the 99 days to 30 Nov there were 9 subscriptions and no renewing subscriber:
+ * people use the app for a room or two, and a weekly plan is the wrong size of decision
+ * for that — one bought a week and cancelled thirty minutes later. So after the first
+ * design, and when the wallet runs dry, the one-off pack leads and comes selected; Pro
+ * stays on the same screen, one tap below. Subscribers never see this arrangement.
+ */
+const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK]);
+/** Placements that arrive with the user's own design, shown before and after as the hero. */
+const OWN_PAIR_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_WATERMARK]);
 
 /** The app's own sample room — the hero when the moment has no photo of its own. */
 // The owner's own Empty Room render from the phone (2026-10-05, Sonnet 5.5 + Nano Banana 2): the empty
@@ -143,7 +163,7 @@ export default function PaywallScreen() {
     // out-of-credits hero shows it, so the screen is about THEIR room.
     const pendingPhoto = useStudioStore((s) => s.photo?.uri ?? null);
 
-    const params = useLocalSearchParams<{ source?: string; beforeUrl?: string; afterUrl?: string; resume?: string }>();
+    const params = useLocalSearchParams<{ source?: string; beforeUrl?: string; afterUrl?: string; resume?: string; clean?: string }>();
     const source = (typeof params.source === "string" && params.source ? params.source : SOURCE_ONBOARDING).toUpperCase();
     // The task a purchase should hand back to. Usually the placement itself;
     // the video button opens the credits placement but wants its video back.
@@ -152,6 +172,10 @@ export default function PaywallScreen() {
     // URLs must travel without headers; the "before" proxy needs the token.
     const ownAfter = typeof params.afterUrl === "string" && params.afterUrl ? params.afterUrl : null;
     const ownBefore = typeof params.beforeUrl === "string" && params.beforeUrl ? params.beforeUrl : null;
+    // WATERMARK only: the design on screen has a clean copy a purchase reveals. Anything but an
+    // explicit "1" is a no — a design made before 4.0.0 has none, and the headline must not
+    // promise that THIS picture will change when only the next ones will.
+    const cleanPromised = params.clean === "1";
 
     // Out of credits (2.6.1, owner 20 Oct): the hero is the user's LAST finished design — the room
     // they just made, before and after — fetched here because Generate opens this screen with no
@@ -175,7 +199,7 @@ export default function PaywallScreen() {
 
     // 3.0.0: monthly comes selected (owner, 20 Oct). All 10 paying users so far chose weekly from a
     // weekly-first screen; the monthly row now leads and is the default, weekly a tap below.
-    const [selected, setSelected] = useState<string>(PLAN_MONTHLY);
+    const [selected, setSelected] = useState<string>(PACK_FIRST_SOURCES.has(source) ? SELECT_PACK : PLAN_MONTHLY);
 
     // How long the paywall actually held someone, and whether they touched it
     // at all. The server already records SHOWN and DISMISSED — what it cannot
@@ -215,7 +239,7 @@ export default function PaywallScreen() {
 
     useEffect(() => {
         if (!plans) fetchPlans().catch(() => {});
-        if (source === SOURCE_CREDITS_EXHAUSTED && packs.length === 0) fetchPacks().catch(() => {});
+        if (PACK_FIRST_SOURCES.has(source) && packs.length === 0) fetchPacks().catch(() => {});
         // Idempotent. A boot that raced an offline window left the map empty,
         // and this screen is the one place a missing local price costs a sale.
         useStorePricesStore.getState().hydrate().catch(() => {});
@@ -270,13 +294,32 @@ export default function PaywallScreen() {
      */
     const anythingToBuy = !plans || offersWeekly || offersMonthly;
 
+    const exhaustedPack = PACK_FIRST_SOURCES.has(source)
+        ? packs.find((p) => p.code === EXHAUSTED_PACK_CODE) ?? null
+        : null;
+    const packsLoading = useCreditPacksStore((s) => s.loading);
+    /**
+     * The pack leads for a free user at these placements. While the catalogue is on its
+     * way the row is drawn with a price skeleton; if it never arrives (offline, pack
+     * retired) the row is not drawn and the screen is the plan screen it always was.
+     */
+    const packsFailed = useCreditPacksStore((s) => !!s.error);
+    const packFirst = !subscribed && PACK_FIRST_SOURCES.has(source)
+        && (!!exhaustedPack || (!packsFailed && (packsLoading || packs.length === 0)));
+    const packSelected = packFirst && selected === SELECT_PACK;
+
     // Seçim, gerçekten satın alınabilir olanın içinde kalmalı.
-    const effectiveSelected = offersWeekly && offersMonthly
-        ? selected
-        : offersMonthly ? PLAN_MONTHLY : PLAN_WEEKLY;
-    const chosen = effectiveSelected === PLAN_WEEKLY
-        ? (offersWeekly ? weekly : undefined)
-        : (offersMonthly ? monthly : undefined);
+    const planSelected = selected === SELECT_PACK ? PLAN_MONTHLY : selected;
+    const effectiveSelected = packSelected
+        ? SELECT_PACK
+        : offersWeekly && offersMonthly
+            ? planSelected
+            : offersMonthly ? PLAN_MONTHLY : PLAN_WEEKLY;
+    const chosen = packSelected
+        ? undefined
+        : effectiveSelected === PLAN_WEEKLY
+            ? (offersWeekly ? weekly : undefined)
+            : (offersMonthly ? monthly : undefined);
 
     /** When the subscriber's own weekly allocation comes back. */
     const reloadNote = useMemo(() => {
@@ -383,10 +426,6 @@ export default function PaywallScreen() {
         : (monthlyIntroShown ? monthlyIntro : null);
     const introPending = (!!weeklyIntro || !!monthlyIntro) && introEligible === null && !introWaitOver
         && !subscribed && anythingToBuy;
-
-    const exhaustedPack = source === SOURCE_CREDITS_EXHAUSTED
-        ? packs.find((p) => p.code === EXHAUSTED_PACK_CODE) ?? null
-        : null;
 
     const handlePack = async () => {
         if (!exhaustedPack || busy) return;
@@ -574,7 +613,7 @@ export default function PaywallScreen() {
         : null;
     const hero: PaywallHeroSpec = (() => {
         if (PRO_TOOL_SOURCES.has(source)) return proTools;
-        if (source === SOURCE_FIRST_RESULT && ownAfter) {
+        if (OWN_PAIR_SOURCES.has(source) && ownAfter) {
             return ownBefore
                 ? { kind: "pair", before: { uri: ownBefore, headers: authHeaders }, after: { uri: ownAfter } }
                 : { kind: "photo", image: { uri: ownAfter }, chip: t("result.after"), icon: "sparkles-outline" };
@@ -602,7 +641,13 @@ export default function PaywallScreen() {
      */
     const headline: { title: string; sub: string | null } = (() => {
         if (!subscribed && source === SOURCE_FIRST_RESULT && ownAfter) {
-            return { title: t("paywall.hero_one_room_title"), sub: t("paywall.value_line") };
+            return { title: t("paywall.hero_one_room_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.value_line") };
+        }
+        if (!subscribed && source === SOURCE_WATERMARK) {
+            return {
+                title: t("paywall.hero_watermark_title"),
+                sub: t(cleanPromised ? "paywall.hero_watermark_sub" : "paywall.hero_watermark_sub_new"),
+            };
         }
         if (subscribed) {
             return {
@@ -613,14 +658,14 @@ export default function PaywallScreen() {
             };
         }
         if (PRO_TOOL_SOURCES.has(source)) return seasonHeadline ?? { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
-        if (source === SOURCE_FIRST_RESULT) return { title: t("paywall.hero_first_title"), sub: t("paywall.hero_first_sub") };
+        if (source === SOURCE_FIRST_RESULT) return { title: t("paywall.hero_first_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_first_sub") };
         if (source === SOURCE_RESULT_VIDEO) return { title: t("paywall.hero_video_title"), sub: t("paywall.hero_video_sub") };
         if (source === SOURCE_CREDITS_EXHAUSTED) {
             // Their own last design on screen: one sentence about the next one, not about credits.
-            if (lastOwn) return { title: t("paywall.hero_next_title"), sub: t("paywall.hero_next_sub") };
+            if (lastOwn) return { title: t("paywall.hero_next_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_next_sub") };
             return hero.kind === "photo" && !ownAfter
-                ? { title: t("paywall.hero_room_title"), sub: t("paywall.hero_room_sub") }
-                : { title: t("paywall.title_out_of_credits"), sub: t("paywall.hero_exhausted_sub") };
+                ? { title: t("paywall.hero_room_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_room_sub") }
+                : { title: t("paywall.title_out_of_credits"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_exhausted_sub") };
         }
         // Their own last design on screen (3.0.0): the next-room sentence, as on out-of-credits.
         if (lastOwn) return { title: t("paywall.hero_next_title"), sub: t("paywall.hero_default_sub") };
@@ -628,10 +673,15 @@ export default function PaywallScreen() {
     })();
 
     // ── Money lines ──────────────────────────────────────────────────
-    const chosenPrice = !chosen || pricesLoading
-        ? null
-        : chosenIntro ? chosenIntro.priceString : priceOf(chosen);
+    const packPrice = exhaustedPack ? priceOfPack(exhaustedPack) : null;
+    const chosenPrice = packSelected
+        ? packPrice
+        : !chosen || pricesLoading
+            ? null
+            : chosenIntro ? chosenIntro.priceString : priceOf(chosen);
     const renewal = (() => {
+        // A pack is bought once: say so where the renewal terms would be (nothing renews).
+        if (packSelected) return exhaustedPack ? t("paywall.pack_terms") : null;
         if (!anythingToBuy || !chosen || pricesLoading || introPending) return null;
         const isWeekly = effectiveSelected === PLAN_WEEKLY;
         if (chosenIntro) {
@@ -641,15 +691,17 @@ export default function PaywallScreen() {
         return t(isWeekly ? "paywall.renewal_week" : "paywall.renewal_month", { price: priceOf(chosen) });
     })();
 
-    const ctaLabel = anythingToBuy ? t("paywall.start_pro") : t("profile.buy_credits");
+    const ctaLabel = packSelected
+        ? t("paywall.pack_get", { credits: exhaustedPack?.credits ?? "" }).trim()
+        : anythingToBuy ? t("paywall.start_pro") : t("profile.buy_credits");
 
     const rowA11y = (tier: string, price: string | null, period: string) =>
         [tier, price ? `${price}${period}` : null].filter(Boolean).join(", ");
 
     const weeklyRowPrice = introPending ? null : weeklyIntroShown ? weeklyIntro!.priceString : weeklyPrice;
     const monthlyRowPrice = introPending ? null : monthlyIntroShown ? monthlyIntro!.priceString : monthlyPrice;
-    const ctaDisabled = anythingToBuy ? busy || !chosen : false;
-    const ctaPrice = anythingToBuy && chosenPrice && !introPending ? chosenPrice : null;
+    const ctaDisabled = packSelected ? busy || !exhaustedPack : anythingToBuy ? busy || !chosen : false;
+    const ctaPrice = packSelected ? chosenPrice : anythingToBuy && chosenPrice && !introPending ? chosenPrice : null;
 
     return (
         <View style={{ flex: 1, backgroundColor: U.ground }}>
@@ -665,7 +717,7 @@ export default function PaywallScreen() {
                     topInset={insets.top}
                     // The product's name, not copy — same as the "Roomframe"
                     // lockup this screen always drew untranslated.
-                    kicker="Roomframe Pro"
+                    kicker={packFirst ? "Roomframe AI" : "Roomframe Pro"}
                     title={headline.title}
                     beforeLabel={t("result.before")}
                     reduceMotion={reduceMotion}
@@ -676,6 +728,31 @@ export default function PaywallScreen() {
                         <Text style={{ ...theme.v2.body, fontSize: 14, lineHeight: 21, color: theme.color.onSurfaceVariant }}>
                             {headline.sub}
                         </Text>
+                    ) : null}
+
+                    {/* 3.1.0: the one-off pack leads for a free user after the first design and on
+                        an empty wallet. Same row as a plan — a thing and what it charges today. */}
+                    {packFirst ? (
+                        <PaywallPlanRow
+                            label={exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits")}
+                            price={packPrice}
+                            period={t("paywall.one_time")}
+                            then={null}
+                            badge={t("paywall.no_subscription")}
+                            selected={packSelected}
+                            current={false}
+                            locked={false}
+                            currentLabel={t("plans.current_plan")}
+                            a11yLabel={rowA11y(
+                                exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits"),
+                                packPrice, ` ${t("paywall.one_time")}`)}
+                            reduceMotion={reduceMotion}
+                            onPress={() => {
+                                touchedAPlan.current = true;
+                                setSelected(SELECT_PACK);
+                                recordPaywallEvent("PLAN_SELECTED", { source, planCode: EXHAUSTED_PACK_CODE });
+                            }}
+                        />
                     ) : null}
 
                     {/* İki satır: aynı Pro, iki dönem — her biri BUGÜN ne çekileceğini söylüyor. */}
@@ -727,7 +804,7 @@ export default function PaywallScreen() {
                     {/* The out-of-credits placement keeps its low-commitment step:
                         someone who has just run dry is the one person for whom a
                         one-off pack is the right size of decision. */}
-                    {exhaustedPack && (
+                    {exhaustedPack && !packFirst && (
                         <Pressable
                             onPress={handlePack}
                             disabled={busy}
@@ -762,14 +839,14 @@ export default function PaywallScreen() {
                     Abonelik düğmesini orada bırakmak, kullanıcıyı Apple'ın
                     "bu abonelikte zaten varsınız" uyarısına göndermekti. */}
                 <Pressable
-                    onPress={anythingToBuy ? handleContinue : () => router.replace("/credits/packs" as never)}
+                    onPress={packSelected ? handlePack : anythingToBuy ? handleContinue : () => router.replace("/credits/packs" as never)}
                     disabled={ctaDisabled}
                     accessibilityRole="button"
                     accessibilityLabel={ctaPrice ? `${ctaLabel}, ${t("paywall.price_today", { price: ctaPrice })}` : ctaLabel}
                     accessibilityState={{ disabled: ctaDisabled, busy }}
                     style={{
                         borderRadius: theme.v2Layout.radius.button,
-                        opacity: anythingToBuy && (busy || !chosen) ? 0.5 : 1,
+                        opacity: ctaDisabled ? 0.5 : 1,
                         ...theme.elevation.goldGlowSoft,
                     }}
                 >
