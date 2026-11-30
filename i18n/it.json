@@ -489,7 +489,8 @@
     "group_styles_one": "{{room}} · 1 stile",
     "group_styles_other": "{{room}} · {{count}} stili",
     "another_style": "Un altro stile",
-    "another_style_on_room": "Un altro stile per questa stanza"
+    "another_style_on_room": "Un altro stile per questa stanza",
+    "open_room": "Apri stanza"
   },
   "history": {
     "title": "Cronologia",
@@ -968,7 +969,10 @@
     "video_walk_sub": "Un video di 8 secondi con audio",
     "more_styles": "Altri stili",
     "more_actions": "Altre azioni",
-    "reminder_turn_off": "Disattiva il promemoria crediti"
+    "reminder_turn_off": "Disattiva il promemoria crediti",
+    "remove_watermark": "Rimuovi filigrana",
+    "watermark_removed": "Filigrana rimossa. Ora questo design è pulito.",
+    "watermark_new_clean": "Tutto pronto. I tuoi nuovi design arrivano senza filigrana."
   },
   "settings": {
     "notifications_title": "Notifiche",
@@ -1386,7 +1390,10 @@
     "no_subscription": "SENZA ABBONAMENTO",
     "pack_get": "Ottieni {{credits}} crediti",
     "pack_terms": "Acquisto singolo. Nessun abbonamento, nessun rinnovo.",
-    "pack_first_sub": "Ricarica una volta per progettare la prossima stanza, senza abbonamento. Oppure passa a Pro per crediti che si rinnovano."
+    "pack_first_sub": "Ricarica una volta per progettare la prossima stanza, senza abbonamento. Oppure passa a Pro per crediti che si rinnovano.",
+    "hero_watermark_title": "Tienilo senza filigrana",
+    "hero_watermark_sub": "Qualsiasi pacchetto di crediti o Pro rimuove la filigrana da tutti i tuoi design.",
+    "hero_watermark_sub_new": "Con qualsiasi pacchetto di crediti o Pro, i tuoi nuovi design arrivano senza filigrana."
   },
   "purchase_errors": {
     "sheet_title": "La schermata di pagamento di Apple non si è aperta",
@@ -1491,5 +1498,37 @@
     "room_strip_body": "Abbiamo riconosciuto la stanza dalla tua foto. Tocca un’altra casella se non è giusta.",
     "theme_title": "Scegli un tema",
     "theme_body": "Ogni tema decora la stanza a modo suo. Tocca quello che ti piace."
+  },
+  "my_room": {
+    "kicker": "La mia casa",
+    "default_name": "La mia stanza",
+    "rename": "Rinomina stanza",
+    "versions": "Versioni",
+    "empty": "Non ci sono ancora design finiti in questa stanza.",
+    "load_failed": "Non siamo riusciti a caricare questa stanza.",
+    "ask_title": "Chiedi a un amico",
+    "ask_sub": "Scegli da due a quattro design e invia un solo link. Gli amici votano senza account.",
+    "ask_need_two": "Crea un altro design di questa stanza, poi chiedi a un amico quale preferisce.",
+    "ask_choose": "Scegli i design",
+    "ask_pick_hint": "Scegli da 2 a 4 design",
+    "ask_selected": "{{n}} selezionati",
+    "ask_create": "Crea link",
+    "share_message": "Quale sceglieresti per la mia stanza? Vota qui:",
+    "ask_live": "Votazione aperta",
+    "votes_total": "Voti totali: {{n}}",
+    "share_again": "Condividi di nuovo il link",
+    "stop_sharing": "Interrompi condivisione",
+    "stop_title": "Smettere di condividere questo link?",
+    "stop_body": "Il link non funzionerà più per nessuno.",
+    "stop_keep": "Continua a condividere",
+    "shopping_title": "Lista della spesa",
+    "shopping_empty": "Salva i pezzi da “Acquista questo look” in un design e li troverai qui."
+  },
+  "shop": {
+    "title": "Acquista questo look",
+    "caption": "Prodotti reali simili trovati con una ricerca, non i pezzi esatti dell'immagine.",
+    "find_similar": "Trova simili",
+    "save": "Salva nella lista della spesa",
+    "remove": "Rimuovi dalla lista della spesa"
   }
 }

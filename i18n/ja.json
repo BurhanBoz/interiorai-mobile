@@ -486,7 +486,8 @@
     "group_styles_one": "{{room}} · 1スタイル",
     "group_styles_other": "{{room}} · {{count}}スタイル",
     "another_style": "別のスタイル",
-    "another_style_on_room": "この部屋に別のスタイル"
+    "another_style_on_room": "この部屋に別のスタイル",
+    "open_room": "部屋を開く"
   },
   "history": {
     "title": "履歴",
@@ -962,7 +963,10 @@
     "video_walk_sub": "音付き8秒のルーム動画",
     "more_styles": "他のスタイル",
     "more_actions": "その他の操作",
-    "reminder_turn_off": "クレジットのリマインダーをオフ"
+    "reminder_turn_off": "クレジットのリマインダーをオフ",
+    "remove_watermark": "透かしを消す",
+    "watermark_removed": "透かしを消しました。このデザインはきれいになりました。",
+    "watermark_new_clean": "準備ができました。新しいデザインには透かしが入りません。"
   },
   "settings": {
     "notifications_title": "通知",
@@ -1380,7 +1384,10 @@
     "no_subscription": "サブスクなし",
     "pack_get": "{{credits}}クレジットを購入",
     "pack_terms": "1回限りの購入です。サブスクリプションではなく、自動更新もありません。",
-    "pack_first_sub": "次の部屋のために1回だけチャージ。サブスク不要です。毎週クレジットが補充されるProも選べます。"
+    "pack_first_sub": "次の部屋のために1回だけチャージ。サブスク不要です。毎週クレジットが補充されるProも選べます。",
+    "hero_watermark_title": "透かしなしで残そう",
+    "hero_watermark_sub": "クレジットパックまたはProで、すべてのデザインから透かしが消えます。",
+    "hero_watermark_sub_new": "クレジットパックまたはProで、新しいデザインに透かしが入らなくなります。"
   },
   "purchase_errors": {
     "sheet_title": "Appleの支払い画面が開きませんでした",
@@ -1485,5 +1492,37 @@
     "room_strip_body": "写真から部屋を判定しました。違っていたら別の枠をタップしてください。",
     "theme_title": "テーマを選ぶ",
     "theme_body": "テーマごとに飾りつけが変わります。好きなものをタップ。"
+  },
+  "my_room": {
+    "kicker": "マイホーム",
+    "default_name": "マイルーム",
+    "rename": "部屋の名前を変更",
+    "versions": "バージョン",
+    "empty": "この部屋にはまだ完成したデザインがありません。",
+    "load_failed": "この部屋を読み込めませんでした。",
+    "ask_title": "友だちに聞く",
+    "ask_sub": "デザインを2〜4件選んで、リンクを1つ送るだけ。友だちはアカウントなしで投票できます。",
+    "ask_need_two": "この部屋のデザインをもう1つ作ると、どちらが良いか友だちに聞けます。",
+    "ask_choose": "デザインを選ぶ",
+    "ask_pick_hint": "2〜4件のデザインを選択",
+    "ask_selected": "{{n}}件を選択中",
+    "ask_create": "リンクを作成",
+    "share_message": "私の部屋にはどれがいいと思う？ここから投票してね：",
+    "ask_live": "投票受付中",
+    "votes_total": "合計投票数：{{n}}",
+    "share_again": "リンクをもう一度共有",
+    "stop_sharing": "共有を停止",
+    "stop_title": "このリンクの共有を停止しますか？",
+    "stop_body": "リンクを持っているすべての人が開けなくなります。",
+    "stop_keep": "共有を続ける",
+    "shopping_title": "買い物リスト",
+    "shopping_empty": "デザインの「このルックを探す」からアイテムを保存すると、ここに表示されます。"
+  },
+  "shop": {
+    "title": "このルックを探す",
+    "caption": "検索で見つけた似ている実在の商品です。画像と同じ商品ではありません。",
+    "find_similar": "似た商品を探す",
+    "save": "買い物リストに保存",
+    "remove": "買い物リストから削除"
   }
 }

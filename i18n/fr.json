@@ -489,7 +489,8 @@
     "group_styles_one": "{{room}} · 1 style",
     "group_styles_other": "{{room}} · {{count}} styles",
     "another_style": "Un autre style",
-    "another_style_on_room": "Un autre style pour cette pièce"
+    "another_style_on_room": "Un autre style pour cette pièce",
+    "open_room": "Ouvrir la pièce"
   },
   "history": {
     "title": "Historique",
@@ -968,7 +969,10 @@
     "video_walk_sub": "Une vidéo de 8 secondes avec son",
     "more_styles": "Plus de styles",
     "more_actions": "Autres actions",
-    "reminder_turn_off": "Désactiver le rappel de crédits"
+    "reminder_turn_off": "Désactiver le rappel de crédits",
+    "remove_watermark": "Retirer le filigrane",
+    "watermark_removed": "Filigrane retiré. Ce design est maintenant net.",
+    "watermark_new_clean": "Tout est prêt. Vos nouveaux designs arrivent sans filigrane."
   },
   "settings": {
     "notifications_title": "Notifications",
@@ -1386,7 +1390,10 @@
     "no_subscription": "SANS ABONNEMENT",
     "pack_get": "Obtenir {{credits}} crédits",
     "pack_terms": "Achat unique. Sans abonnement, aucun renouvellement.",
-    "pack_first_sub": "Rechargez une fois pour créer votre prochaine pièce, sans abonnement. Ou passez à Pro pour des crédits qui se renouvellent."
+    "pack_first_sub": "Rechargez une fois pour créer votre prochaine pièce, sans abonnement. Ou passez à Pro pour des crédits qui se renouvellent.",
+    "hero_watermark_title": "Gardez-le sans filigrane",
+    "hero_watermark_sub": "Un pack de crédits ou Pro retire le filigrane de tous vos designs.",
+    "hero_watermark_sub_new": "Avec un pack de crédits ou Pro, vos nouveaux designs arrivent sans filigrane."
   },
   "purchase_errors": {
     "sheet_title": "L'écran de paiement d'Apple ne s'est pas ouvert",
@@ -1491,5 +1498,37 @@
     "room_strip_body": "Nous avons reconnu la pièce sur votre photo. Touchez une autre case si ce n’est pas la bonne.",
     "theme_title": "Choisissez un thème",
     "theme_body": "Chaque thème décore votre pièce à sa façon. Touchez celui qui vous plaît."
+  },
+  "my_room": {
+    "kicker": "Ma maison",
+    "default_name": "Ma pièce",
+    "rename": "Renommer la pièce",
+    "versions": "Versions",
+    "empty": "Aucun design terminé dans cette pièce pour l'instant.",
+    "load_failed": "Impossible de charger cette pièce.",
+    "ask_title": "Demander à un ami",
+    "ask_sub": "Choisissez de deux à quatre designs et envoyez un seul lien. Vos amis votent sans compte.",
+    "ask_need_two": "Créez un design de plus pour cette pièce, puis demandez à un ami lequel est le mieux.",
+    "ask_choose": "Choisir les designs",
+    "ask_pick_hint": "Choisissez 2 à 4 designs",
+    "ask_selected": "{{n}} sélectionnés",
+    "ask_create": "Créer le lien",
+    "share_message": "Lequel choisiriez-vous pour ma pièce ? Votez ici :",
+    "ask_live": "Vote en cours",
+    "votes_total": "Total des votes : {{n}}",
+    "share_again": "Partager le lien à nouveau",
+    "stop_sharing": "Arrêter le partage",
+    "stop_title": "Arrêter de partager ce lien ?",
+    "stop_body": "Le lien ne fonctionnera plus pour personne.",
+    "stop_keep": "Continuer le partage",
+    "shopping_title": "Liste d'achats",
+    "shopping_empty": "Enregistrez des articles depuis « Acheter ce look » sur un design et ils apparaîtront ici."
+  },
+  "shop": {
+    "title": "Acheter ce look",
+    "caption": "Des produits réels similaires trouvés par recherche, pas les pièces exactes de l'image.",
+    "find_similar": "Trouver un article similaire",
+    "save": "Ajouter à la liste d'achats",
+    "remove": "Retirer de la liste d'achats"
   }
 }

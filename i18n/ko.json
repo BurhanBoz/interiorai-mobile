@@ -486,7 +486,8 @@
     "group_styles_one": "{{room}} · 스타일 1개",
     "group_styles_other": "{{room}} · 스타일 {{count}}개",
     "another_style": "다른 스타일",
-    "another_style_on_room": "이 방에 다른 스타일"
+    "another_style_on_room": "이 방에 다른 스타일",
+    "open_room": "방 열기"
   },
   "history": {
     "title": "기록",
@@ -962,7 +963,10 @@
     "video_walk_sub": "소리가 있는 8초 방 영상",
     "more_styles": "더 많은 스타일",
     "more_actions": "기타 작업",
-    "reminder_turn_off": "크레딧 알림 끄기"
+    "reminder_turn_off": "크레딧 알림 끄기",
+    "remove_watermark": "워터마크 제거",
+    "watermark_removed": "워터마크가 제거되었습니다. 이제 깨끗한 디자인이에요.",
+    "watermark_new_clean": "준비됐어요. 새 디자인은 워터마크 없이 만들어집니다."
   },
   "settings": {
     "notifications_title": "알림",
@@ -1380,7 +1384,10 @@
     "no_subscription": "구독 없음",
     "pack_get": "{{credits}} 크레딧 받기",
     "pack_terms": "일회성 구매입니다. 구독이 아니며 자동 갱신되지 않습니다.",
-    "pack_first_sub": "다음 방을 위해 한 번만 충전하세요. 구독이 필요 없습니다. 크레딧이 다시 채워지는 Pro도 선택할 수 있습니다."
+    "pack_first_sub": "다음 방을 위해 한 번만 충전하세요. 구독이 필요 없습니다. 크레딧이 다시 채워지는 Pro도 선택할 수 있습니다.",
+    "hero_watermark_title": "워터마크 없이 간직하세요",
+    "hero_watermark_sub": "크레딧 팩이나 Pro를 이용하면 모든 디자인에서 워터마크가 사라집니다.",
+    "hero_watermark_sub_new": "크레딧 팩이나 Pro를 이용하면 새 디자인이 워터마크 없이 만들어집니다."
   },
   "purchase_errors": {
     "sheet_title": "Apple 결제 화면이 열리지 않았습니다",
@@ -1485,5 +1492,37 @@
     "room_strip_body": "사진에서 방을 인식했어요. 아니라면 다른 칸을 탭하세요.",
     "theme_title": "테마 선택",
     "theme_body": "테마마다 방을 다르게 꾸며요. 마음에 드는 것을 탭하세요."
+  },
+  "my_room": {
+    "kicker": "우리 집",
+    "default_name": "내 방",
+    "rename": "방 이름 바꾸기",
+    "versions": "버전",
+    "empty": "이 방에는 아직 완성된 디자인이 없습니다.",
+    "load_failed": "이 방을 불러오지 못했습니다.",
+    "ask_title": "친구에게 물어보기",
+    "ask_sub": "디자인을 2~4개 골라 링크 하나만 보내세요. 친구는 계정 없이 투표할 수 있어요.",
+    "ask_need_two": "이 방의 디자인을 하나 더 만들면 어느 쪽이 나은지 친구에게 물어볼 수 있어요.",
+    "ask_choose": "디자인 선택",
+    "ask_pick_hint": "디자인 2~4개를 고르세요",
+    "ask_selected": "{{n}}개 선택됨",
+    "ask_create": "링크 만들기",
+    "share_message": "내 방에는 어떤 게 좋을까? 여기서 투표해 줘:",
+    "ask_live": "투표 진행 중",
+    "votes_total": "총 투표수: {{n}}",
+    "share_again": "링크 다시 공유",
+    "stop_sharing": "공유 중지",
+    "stop_title": "이 링크 공유를 중지할까요?",
+    "stop_body": "링크를 가진 모든 사람이 더 이상 열 수 없게 됩니다.",
+    "stop_keep": "계속 공유",
+    "shopping_title": "쇼핑 리스트",
+    "shopping_empty": "디자인의 ‘이 룩 쇼핑하기’에서 아이템을 저장하면 여기에 표시됩니다."
+  },
+  "shop": {
+    "title": "이 룩 쇼핑하기",
+    "caption": "검색으로 찾은 비슷한 실제 상품이며, 사진 속 제품과 똑같지는 않습니다.",
+    "find_similar": "비슷한 상품 찾기",
+    "save": "쇼핑 리스트에 저장",
+    "remove": "쇼핑 리스트에서 삭제"
   }
 }

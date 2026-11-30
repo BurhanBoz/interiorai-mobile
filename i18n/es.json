@@ -489,7 +489,8 @@
     "group_styles_one": "{{room}} · 1 estilo",
     "group_styles_other": "{{room}} · {{count}} estilos",
     "another_style": "Otro estilo",
-    "another_style_on_room": "Otro estilo para esta habitación"
+    "another_style_on_room": "Otro estilo para esta habitación",
+    "open_room": "Abrir habitación"
   },
   "history": {
     "title": "Historial",
@@ -968,7 +969,10 @@
     "video_walk_sub": "Un vídeo de 8 segundos con sonido",
     "more_styles": "Más estilos",
     "more_actions": "Más acciones",
-    "reminder_turn_off": "Desactivar el recordatorio de créditos"
+    "reminder_turn_off": "Desactivar el recordatorio de créditos",
+    "remove_watermark": "Quitar marca de agua",
+    "watermark_removed": "Marca de agua eliminada. Este diseño ya está limpio.",
+    "watermark_new_clean": "Todo listo. Tus nuevos diseños llegan sin marca de agua."
   },
   "settings": {
     "notifications_title": "Notificaciones",
@@ -1386,7 +1390,10 @@
     "no_subscription": "SIN SUSCRIPCIÓN",
     "pack_get": "Obtener {{credits}} créditos",
     "pack_terms": "Compra única. Sin suscripción, no se renueva.",
-    "pack_first_sub": "Recarga una vez para diseñar tu próxima habitación, sin suscripción. O pásate a Pro para tener créditos que se renuevan."
+    "pack_first_sub": "Recarga una vez para diseñar tu próxima habitación, sin suscripción. O pásate a Pro para tener créditos que se renuevan.",
+    "hero_watermark_title": "Quédatelo sin marca de agua",
+    "hero_watermark_sub": "Cualquier paquete de créditos o Pro quita la marca de agua de todos tus diseños.",
+    "hero_watermark_sub_new": "Con cualquier paquete de créditos o Pro, tus nuevos diseños llegan sin marca de agua."
   },
   "purchase_errors": {
     "sheet_title": "No se abrió la pantalla de pago de Apple",
@@ -1491,5 +1498,37 @@
     "room_strip_body": "Reconocimos la habitación en tu foto. Toca otra casilla si nos equivocamos.",
     "theme_title": "Elige un tema",
     "theme_body": "Cada tema decora tu espacio a su manera. Toca el que te guste."
+  },
+  "my_room": {
+    "kicker": "Mi casa",
+    "default_name": "Mi habitación",
+    "rename": "Cambiar el nombre",
+    "versions": "Versiones",
+    "empty": "Aún no hay diseños terminados en esta habitación.",
+    "load_failed": "No pudimos cargar esta habitación.",
+    "ask_title": "Pregunta a un amigo",
+    "ask_sub": "Elige de dos a cuatro diseños y envía un solo enlace. Tus amigos votan sin cuenta.",
+    "ask_need_two": "Haz un diseño más de esta habitación y pregunta a un amigo cuál es mejor.",
+    "ask_choose": "Elegir diseños",
+    "ask_pick_hint": "Elige de 2 a 4 diseños",
+    "ask_selected": "{{n}} seleccionados",
+    "ask_create": "Crear enlace",
+    "share_message": "¿Cuál elegirías para mi habitación? Vota aquí:",
+    "ask_live": "Votación abierta",
+    "votes_total": "Votos en total: {{n}}",
+    "share_again": "Compartir el enlace otra vez",
+    "stop_sharing": "Dejar de compartir",
+    "stop_title": "¿Dejar de compartir este enlace?",
+    "stop_body": "El enlace dejará de funcionar para todos los que lo tengan.",
+    "stop_keep": "Seguir compartiendo",
+    "shopping_title": "Lista de compras",
+    "shopping_empty": "Guarda piezas desde «Compra este look» en un diseño y aparecerán aquí."
+  },
+  "shop": {
+    "title": "Compra este look",
+    "caption": "Productos reales parecidos encontrados por búsqueda, no las piezas exactas de la imagen.",
+    "find_similar": "Buscar parecidos",
+    "save": "Guardar en la lista de compras",
+    "remove": "Quitar de la lista de compras"
   }
 }

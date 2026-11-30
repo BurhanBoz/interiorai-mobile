@@ -489,7 +489,8 @@
     "group_styles_one": "{{room}} · 1 Stil",
     "group_styles_other": "{{room}} · {{count}} Stile",
     "another_style": "Anderer Stil",
-    "another_style_on_room": "Ein anderer Stil für diesen Raum"
+    "another_style_on_room": "Ein anderer Stil für diesen Raum",
+    "open_room": "Raum öffnen"
   },
   "history": {
     "title": "Verlauf",
@@ -968,7 +969,10 @@
     "video_walk_sub": "Ein 8-Sekunden-Raumvideo mit Ton",
     "more_styles": "Weitere Stile",
     "more_actions": "Weitere Aktionen",
-    "reminder_turn_off": "Guthaben-Erinnerung ausschalten"
+    "reminder_turn_off": "Guthaben-Erinnerung ausschalten",
+    "remove_watermark": "Wasserzeichen entfernen",
+    "watermark_removed": "Wasserzeichen entfernt. Dieses Design ist jetzt sauber.",
+    "watermark_new_clean": "Alles bereit. Deine neuen Designs kommen ohne Wasserzeichen."
   },
   "settings": {
     "notifications_title": "Benachrichtigungen",
@@ -1386,7 +1390,10 @@
     "no_subscription": "KEIN ABO",
     "pack_get": "{{credits}} Credits holen",
     "pack_terms": "Einmaliger Kauf. Kein Abo, keine Verlängerung.",
-    "pack_first_sub": "Einmal aufladen und den nächsten Raum gestalten, ohne Abo. Oder Pro wählen: Credits, die sich erneuern."
+    "pack_first_sub": "Einmal aufladen und den nächsten Raum gestalten, ohne Abo. Oder Pro wählen: Credits, die sich erneuern.",
+    "hero_watermark_title": "Behalte es ohne Wasserzeichen",
+    "hero_watermark_sub": "Jedes Credit-Paket oder Pro entfernt das Wasserzeichen von allen deinen Designs.",
+    "hero_watermark_sub_new": "Mit jedem Credit-Paket oder Pro kommen deine neuen Designs ohne Wasserzeichen."
   },
   "purchase_errors": {
     "sheet_title": "Apples Zahlungsfenster hat sich nicht geöffnet",
@@ -1491,5 +1498,37 @@
     "room_strip_body": "Wir haben den Raum aus deinem Foto erkannt. Tippe auf ein anderes Feld, wenn es nicht stimmt.",
     "theme_title": "Wähle ein Thema",
     "theme_body": "Jedes Thema dekoriert deinen Raum auf seine Art. Tippe auf dein Lieblingsthema."
+  },
+  "my_room": {
+    "kicker": "Mein Zuhause",
+    "default_name": "Mein Raum",
+    "rename": "Raum umbenennen",
+    "versions": "Versionen",
+    "empty": "In diesem Raum gibt es noch keine fertigen Designs.",
+    "load_failed": "Dieser Raum konnte nicht geladen werden.",
+    "ask_title": "Frag eine Freundin oder einen Freund",
+    "ask_sub": "Wähle zwei bis vier Designs und verschicke einen Link. Abstimmen geht ohne Konto.",
+    "ask_need_two": "Erstelle noch ein Design für diesen Raum und frag dann, welches besser ist.",
+    "ask_choose": "Designs auswählen",
+    "ask_pick_hint": "Wähle 2 bis 4 Designs",
+    "ask_selected": "{{n}} ausgewählt",
+    "ask_create": "Link erstellen",
+    "share_message": "Welches würdest du für meinen Raum nehmen? Stimm hier ab:",
+    "ask_live": "Abstimmung läuft",
+    "votes_total": "Stimmen insgesamt: {{n}}",
+    "share_again": "Link erneut teilen",
+    "stop_sharing": "Teilen beenden",
+    "stop_title": "Diesen Link nicht mehr teilen?",
+    "stop_body": "Der Link funktioniert dann für niemanden mehr.",
+    "stop_keep": "Weiter teilen",
+    "shopping_title": "Einkaufsliste",
+    "shopping_empty": "Speichere Stücke aus „Diesen Look kaufen“ bei einem Design, dann stehen sie hier."
+  },
+  "shop": {
+    "title": "Diesen Look kaufen",
+    "caption": "Ähnliche echte Produkte aus der Suche, nicht genau die Stücke im Bild.",
+    "find_similar": "Ähnliches finden",
+    "save": "Auf die Einkaufsliste",
+    "remove": "Von der Einkaufsliste entfernen"
   }
 }

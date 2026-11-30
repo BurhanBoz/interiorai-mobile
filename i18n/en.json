@@ -489,7 +489,8 @@
     "group_styles_one": "{{room}} · 1 style",
     "group_styles_other": "{{room}} · {{count}} styles",
     "another_style": "Another style",
-    "another_style_on_room": "Another style on this room"
+    "another_style_on_room": "Another style on this room",
+    "open_room": "Open room"
   },
   "history": {
     "title": "History",
@@ -968,7 +969,10 @@
     "video_walk_sub": "An 8-second room video with sound",
     "more_styles": "More styles",
     "more_actions": "More actions",
-    "reminder_turn_off": "Turn off the credit reminder"
+    "reminder_turn_off": "Turn off the credit reminder",
+    "remove_watermark": "Remove watermark",
+    "watermark_removed": "Watermark removed. This design is clean now.",
+    "watermark_new_clean": "You're all set. Your new designs come without the watermark."
   },
   "settings": {
     "notifications_title": "Notifications",
@@ -1386,7 +1390,10 @@
     "no_subscription": "NO SUBSCRIPTION",
     "pack_get": "Get {{credits}} credits",
     "pack_terms": "One-time purchase. No subscription, nothing renews.",
-    "pack_first_sub": "Top up once to design your next room, no subscription. Or go Pro for credits that refill."
+    "pack_first_sub": "Top up once to design your next room, no subscription. Or go Pro for credits that refill.",
+    "hero_watermark_title": "Keep it without the watermark",
+    "hero_watermark_sub": "Any credit pack or Pro removes the watermark from all your designs.",
+    "hero_watermark_sub_new": "Any credit pack or Pro makes your new designs come without the watermark."
   },
   "purchase_errors": {
     "sheet_title": "Apple's payment screen didn't open",
@@ -1491,5 +1498,37 @@
     "room_strip_body": "We read the room from your photo. Tap another box if we got it wrong.",
     "theme_title": "Pick a theme",
     "theme_body": "Each theme decorates your room its own way. Tap the one you like."
+  },
+  "my_room": {
+    "kicker": "My home",
+    "default_name": "My room",
+    "rename": "Rename room",
+    "versions": "Versions",
+    "empty": "No finished designs in this room yet.",
+    "load_failed": "We couldn't load this room.",
+    "ask_title": "Ask a friend",
+    "ask_sub": "Pick two to four designs and send one link. Friends vote without an account.",
+    "ask_need_two": "Make one more design of this room, then ask a friend which one is better.",
+    "ask_choose": "Choose designs",
+    "ask_pick_hint": "Pick 2 to 4 designs",
+    "ask_selected": "{{n}} selected",
+    "ask_create": "Create link",
+    "share_message": "Which one would you pick for my room? Vote here:",
+    "ask_live": "Voting is open",
+    "votes_total": "Total votes: {{n}}",
+    "share_again": "Share link again",
+    "stop_sharing": "Stop sharing",
+    "stop_title": "Stop sharing this link?",
+    "stop_body": "The link will stop working for everyone who has it.",
+    "stop_keep": "Keep sharing",
+    "shopping_title": "Shopping list",
+    "shopping_empty": "Save pieces from “Shop this look” on a design and they will be listed here."
+  },
+  "shop": {
+    "title": "Shop this look",
+    "caption": "Similar real products found by search, not the exact pieces in the picture.",
+    "find_similar": "Find similar",
+    "save": "Save to shopping list",
+    "remove": "Remove from shopping list"
   }
 }
