@@ -41,7 +41,7 @@ import { useNotificationPrefs } from "@/hooks/useNotificationPrefs";
 const U = theme.umber;
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
-import { useState, useEffect, useRef, useMemo, useCallback, type ComponentProps } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import * as Notifications from "expo-notifications";
 import { useJobPolling } from "@/hooks/useJobPolling";
 import { Image } from "expo-image";
@@ -85,6 +85,7 @@ import { WalkThroughCard } from "@/components/result/WalkThroughCard";
 import { ShareCard, SHARE_CARD_W, SHARE_CARD_H } from "@/components/result/ShareCard";
 import { captureRef } from "react-native-view-shot";
 import { AnotherStyleRow } from "@/components/result/AnotherStyleRow";
+import { HeaderButton } from "@/components/ui/HeaderButton";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const IMAGE_WIDTH = SCREEN_WIDTH - 48;
@@ -1122,30 +1123,5 @@ export default function ResultDetailScreen() {
         enabled={outputs.length > 0 && successCount >= 2 && ratingTurn === "clear" && !accountAskOnScreen}
       />
     </SafeAreaView>
-  );
-}
-
-/** A round 44pt button in the header — back, and the "…" menu. */
-function HeaderButton({
-  icon, label, onPress,
-}: {
-  icon: ComponentProps<typeof Ionicons>["name"];
-  label: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={{
-        width: 44, height: 44, borderRadius: 22,
-        backgroundColor: U.surface,
-        borderWidth: 1, borderColor: U.lineNeutral,
-        alignItems: "center", justifyContent: "center",
-      }}
-    >
-      <Ionicons name={icon} size={18} color={U.ink} />
-    </Pressable>
   );
 }
