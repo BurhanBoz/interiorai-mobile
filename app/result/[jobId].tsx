@@ -86,6 +86,7 @@ import { ShareCard, SHARE_CARD_W, SHARE_CARD_H } from "@/components/result/Share
 import { captureRef } from "react-native-view-shot";
 import { AnotherStyleRow } from "@/components/result/AnotherStyleRow";
 import { HeaderButton } from "@/components/ui/HeaderButton";
+import { ShopTheLook } from "@/components/result/ShopTheLook";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const IMAGE_WIDTH = SCREEN_WIDTH - 48;
@@ -1067,6 +1068,17 @@ export default function ResultDetailScreen() {
               busy={restyling || videoSubmitting}
               pendingCode={restyleCode}
             />
+          </Rise>
+        )}
+
+        {/* Shop this look (4.0.0) — last on the screen, and absent unless the
+            design has a furniture list: the card and its actions above keep
+            the first screenful to themselves (owner's rule, v3), and a list
+            that arrives late pushes nothing down. A chain job (upscale,
+            expand) has no list of its own and its input is not a room. */}
+        {!isChainJob && !job.parentJobId && (
+          <Rise shown={actionsShown} index={4} reduceMotion={reduceMotion}>
+            <ShopTheLook jobId={job.id} inputFileId={job.inputFile?.id ?? null} />
           </Rise>
         )}
       </ScrollView>
