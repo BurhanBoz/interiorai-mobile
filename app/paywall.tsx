@@ -105,6 +105,12 @@ const SOURCE_CREDITS_EXHAUSTED = "CREDITS_EXHAUSTED";
 const SOURCE_APP_OPEN = "APP_OPEN";
 /** The locked "Bring it to life" button on a result (1.7.1: Base or Pro). */
 const SOURCE_RESULT_VIDEO = "RESULT_VIDEO";
+/**
+ * The "Remove watermark" pill on a result (4.0.0). The server's rule is that a
+ * payer never sees a watermark — any credit pack ever bought counts, not only
+ * a plan — so the smallest thing on this screen already buys what was asked for.
+ */
+const SOURCE_WATERMARK = "WATERMARK";
 /** A Pro-only tool the user reached for: Style Transfer or Outdoor Design. */
 const PRO_TOOL_SOURCES = new Set(["RESULT_STYLE", "FEATURE_TILE"]);
 
@@ -121,7 +127,9 @@ const SELECT_PACK = "PACK";
  * design, and when the wallet runs dry, the one-off pack leads and comes selected; Pro
  * stays on the same screen, one tap below. Subscribers never see this arrangement.
  */
-const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED]);
+const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK]);
+/** Placements that arrive with the user's own design, shown before and after as the hero. */
+const OWN_PAIR_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_WATERMARK]);
 
 /** The app's own sample room — the hero when the moment has no photo of its own. */
 // The owner's own Empty Room render from the phone (2026-10-05, Sonnet 5.5 + Nano Banana 2): the empty
@@ -155,7 +163,7 @@ export default function PaywallScreen() {
     // out-of-credits hero shows it, so the screen is about THEIR room.
     const pendingPhoto = useStudioStore((s) => s.photo?.uri ?? null);
 
-    const params = useLocalSearchParams<{ source?: string; beforeUrl?: string; afterUrl?: string; resume?: string }>();
+    const params = useLocalSearchParams<{ source?: string; beforeUrl?: string; afterUrl?: string; resume?: string; clean?: string }>();
     const source = (typeof params.source === "string" && params.source ? params.source : SOURCE_ONBOARDING).toUpperCase();
     // The task a purchase should hand back to. Usually the placement itself;
     // the video button opens the credits placement but wants its video back.
@@ -164,6 +172,10 @@ export default function PaywallScreen() {
     // URLs must travel without headers; the "before" proxy needs the token.
     const ownAfter = typeof params.afterUrl === "string" && params.afterUrl ? params.afterUrl : null;
     const ownBefore = typeof params.beforeUrl === "string" && params.beforeUrl ? params.beforeUrl : null;
+    // WATERMARK only: the design on screen has a clean copy a purchase reveals. Anything but an
+    // explicit "1" is a no — a design made before 4.0.0 has none, and the headline must not
+    // promise that THIS picture will change when only the next ones will.
+    const cleanPromised = params.clean === "1";
 
     // Out of credits (2.6.1, owner 20 Oct): the hero is the user's LAST finished design — the room
     // they just made, before and after — fetched here because Generate opens this screen with no
@@ -601,7 +613,7 @@ export default function PaywallScreen() {
         : null;
     const hero: PaywallHeroSpec = (() => {
         if (PRO_TOOL_SOURCES.has(source)) return proTools;
-        if (source === SOURCE_FIRST_RESULT && ownAfter) {
+        if (OWN_PAIR_SOURCES.has(source) && ownAfter) {
             return ownBefore
                 ? { kind: "pair", before: { uri: ownBefore, headers: authHeaders }, after: { uri: ownAfter } }
                 : { kind: "photo", image: { uri: ownAfter }, chip: t("result.after"), icon: "sparkles-outline" };
@@ -630,6 +642,12 @@ export default function PaywallScreen() {
     const headline: { title: string; sub: string | null } = (() => {
         if (!subscribed && source === SOURCE_FIRST_RESULT && ownAfter) {
             return { title: t("paywall.hero_one_room_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.value_line") };
+        }
+        if (!subscribed && source === SOURCE_WATERMARK) {
+            return {
+                title: t("paywall.hero_watermark_title"),
+                sub: t(cleanPromised ? "paywall.hero_watermark_sub" : "paywall.hero_watermark_sub_new"),
+            };
         }
         if (subscribed) {
             return {

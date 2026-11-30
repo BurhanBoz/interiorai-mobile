@@ -71,6 +71,7 @@ export function ResultFrame({
     reduceMotion,
     onOpen,
     onArrived,
+    onRemoveWatermark,
 }: {
     beforeUrl: string;
     beforeHeaders: Record<string, string>;
@@ -83,6 +84,11 @@ export function ResultFrame({
     onOpen: () => void;
     /** Called once, when the after starts to show — the actions rise from it. */
     onArrived: () => void;
+    /**
+     * 4.0.0 — the picture is watermarked and a purchase can change that: draws
+     * the "Remove watermark" pill and calls this on a tap. Omit it to draw none.
+     */
+    onRemoveWatermark?: () => void;
 }) {
     const { t } = useTranslation();
     const [width, setWidth] = useState(0);
@@ -287,6 +293,31 @@ export function ResultFrame({
                         <Segment label={t("result.before")} selected={showAfter === false} onPress={() => select(false)} />
                         <Segment label={t("result.after")} selected={showAfter === true} onPress={() => select(true)} />
                     </View>
+                ) : null}
+
+                {/* Bottom-left with the other on-photo chrome, one row above the
+                    BEFORE / AFTER pill (46pt tall, 8pt apart). Waits for the after:
+                    there is no watermark to remove on a picture that is not there. */}
+                {onRemoveWatermark && afterLoaded ? (
+                    <Pressable
+                        onPress={onRemoveWatermark}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("result.remove_watermark")}
+                        hitSlop={{ top: 6, bottom: 2 }}
+                        style={{
+                            position: "absolute", left: 12, bottom: hasBefore ? 66 : 12,
+                            minHeight: 36, paddingHorizontal: 12,
+                            flexDirection: "row", alignItems: "center", gap: 6,
+                            borderRadius: theme.v2Layout.radius.pill,
+                            backgroundColor: U.photoChrome,
+                            borderWidth: 1, borderColor: U.photoChromeBorder,
+                        }}
+                    >
+                        <Ionicons name="sparkles" size={13} color={U.accentBright} />
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, lineHeight: 16, color: U.ink }} numberOfLines={1}>
+                            {t("result.remove_watermark")}
+                        </Text>
+                    </Pressable>
                 ) : null}
 
                 <Pressable

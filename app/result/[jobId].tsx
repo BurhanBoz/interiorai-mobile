@@ -67,7 +67,6 @@ import { useStudioStore } from "@/stores/studioStore";
 import { backToTab, backToStudioThen } from "@/utils/tabNavigation";
 import { requestCatalogueOnArrive } from "@/utils/catalogueOnArrive";
 import { useEntitlement, useEffectiveWatermark, useEffectiveCreditRules, useEffectivePlanCode, useEffectiveFeatures } from "@/hooks/useEntitlement";
-import { FreeWatermark } from "@/components/ui/FreeWatermark";
 import { ZoomableImage } from "@/components/ui/ZoomableImage";
 import type { JobResponse, JobOutputResponse, JobStatus } from "@/types/api";
 import { useReviewPrompt, type ReviewTrigger } from "@/hooks/useReviewPrompt";
@@ -87,6 +86,7 @@ import { captureRef } from "react-native-view-shot";
 import { AnotherStyleRow } from "@/components/result/AnotherStyleRow";
 import { HeaderButton } from "@/components/ui/HeaderButton";
 import { ShopTheLook } from "@/components/result/ShopTheLook";
+import { outputCacheKey } from "@/utils/outputCacheKey";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const IMAGE_WIDTH = SCREEN_WIDTH - 48;
@@ -256,10 +256,11 @@ export default function ResultDetailScreen() {
   const [pushGranted, setPushGranted] = useState<boolean | null>(null);
   const videoFailureShown = useRef<string | null>(null);
 
-  // Watermark — FREE plan adds a corner watermark; paid plans AND welcome
-  // bonus trial users do not. useEffectiveWatermark mirrors the backend's
-  // WatermarkServiceImpl.applyWatermarkIfNeeded welcome-bonus bypass.
-  const showWatermark = useEffectiveWatermark();
+  // Watermark — whether THIS ACCOUNT's pictures are stamped. Since 4.0.0 the
+  // server's rule is "a payer never sees one": an active plan, the welcome
+  // trial, or any credit pack ever bought. The stamp is in the picture itself
+  // (the server draws it); what the app adds is the way out of it, below.
+  const accountWatermarked = useEffectiveWatermark();
   const flatListRef = useRef<FlatList>(null);
   const authHeaders = useAuthHeaders();
   /** The off-screen before/after card that "Share" captures (2.4.1). */
@@ -397,6 +398,57 @@ export default function ResultDetailScreen() {
   // style in the "another style" strip that ran into an empty wallet.
   const [resumeVideo, hideResumeVideo] = useResumeNote(["RESULT_VIDEO"]);
   const [resumeRestyle, hideResumeRestyle] = useResumeNote(["GENERATE"]);
+  // …or the "Remove watermark" pill on the picture (4.0.0).
+  const [resumeWatermark, hideResumeWatermark] = useResumeNote(["WATERMARK"]);
+
+  /* ── Watermark → purchase (4.0.0) ─────────────────────────────────
+   *
+   * Each output says whether the picture it hands back is stamped
+   * (`watermarked`) and whether a clean copy is waiting behind a purchase
+   * (`cleanAvailable`). A server older than 4.0.0 says neither, and then the
+   * account's own flag is the best guess.
+   *
+   * The pill is an offer, so it shows only to someone it can be sold to: a
+   * stamped picture AND an account that is still stamped. A payer looking at
+   * an old stamped design that has no clean copy has nothing left to buy, and
+   * a pill there would open a paywall that cannot help.
+   */
+  const outputWatermarked = currentOutput ? (currentOutput.watermarked ?? accountWatermarked) : false;
+  const offerWatermarkRemoval = outputWatermarked && accountWatermarked;
+  // Only a clean copy the server has promised may be promised on the paywall.
+  const cleanPromised = currentOutput?.cleanAvailable === true;
+  const handleRemoveWatermark = () => {
+    if (!firstResultAfterUrl) return;
+    Haptics.selectionAsync();
+    hideResumeWatermark();
+    router.push({
+      pathname: "/paywall",
+      params: {
+        source: "WATERMARK",
+        resume: "WATERMARK",
+        beforeUrl: firstResultBeforeUrl,
+        afterUrl: firstResultAfterUrl,
+        clean: cleanPromised ? "1" : "0",
+      },
+    } as never);
+  };
+  // Back from that purchase. The focus effect above has already re-read the
+  // job (and the purchase itself re-read the account: the paywall for a plan,
+  // creditPacksStore for a pack). This covers what is left: a server that had
+  // not finished settling the purchase when the job was read — the picture is
+  // then still the stamped one although a clean copy exists — so the job is
+  // read again, a few times, a moment apart.
+  const cleanRetries = useRef(0);
+  const cleanPending = resumeWatermark && currentOutput?.watermarked === true && cleanPromised;
+  useEffect(() => {
+    if (!cleanPending || !jobId || cleanRetries.current >= 4) return;
+    const timer = setTimeout(() => {
+      cleanRetries.current += 1;
+      getJob(jobId).then(setJob).catch(() => {});
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [cleanPending, jobId, job]);
+
   // Stable, so the clip's watched-timer is not restarted by every render here.
   const markValue = useCallback(() => signalValue("video"), [signalValue]);
 
@@ -530,7 +582,7 @@ export default function ResultDetailScreen() {
     // the off-screen view. Falls back to the plain render when either picture
     // has not loaded or the capture fails — sharing must never get worse.
     let shareUri = url;
-    const wantAfter = currentOutput?.id ? `output-${currentOutput.id}` : undefined;
+    const wantAfter = currentOutput?.id ? outputCacheKey(currentOutput) : undefined;
     const wantBefore = job?.inputFile?.id ? `input-${job.inputFile.id}` : undefined;
     const ready = () => !!wantAfter && !!wantBefore
       && cardLoaded.current.after === wantAfter && cardLoaded.current.before === wantBefore;
@@ -877,7 +929,9 @@ export default function ResultDetailScreen() {
   const beforeUrl = job.inputFile?.id ? getFileDownloadUrl(job.inputFile.id) : "";
   // The presigned URL changes on every read of the job (each focus re-reads
   // it); keyed by id, the picture is not fetched again and does not flash.
-  const afterKey = currentOutput?.id ? `output-${currentOutput.id}` : undefined;
+  // 4.0.0: the clean copy a purchase reveals has its own key (outputCacheKey)
+  // — under the old one the cache would answer with the stamped picture.
+  const afterKey = currentOutput?.id ? outputCacheKey(currentOutput) : undefined;
   const beforeKey = job.inputFile?.id ? `input-${job.inputFile.id}` : undefined;
   const kicker = [catalogLabel("style", job.designStyleName), catalogLabel("room", job.roomTypeName)]
     .filter(Boolean)
@@ -931,7 +985,19 @@ export default function ResultDetailScreen() {
           reduceMotion={reduceMotion}
           onOpen={openFullscreen}
           onArrived={handleArrived}
+          onRemoveWatermark={offerWatermarkRemoval ? handleRemoveWatermark : undefined}
         />
+
+        {/* Back from the purchase the pill opened. "Removed" only when the server
+            says this picture is clean; while a promised clean copy is still on
+            its way, nothing — the picture itself is about to say it. */}
+        {resumeWatermark && !cleanPending ? (
+          <View style={{ marginTop: 12, marginBottom: -10 }}>
+            <ResumeNote
+              text={t(currentOutput?.watermarked === false ? "result.watermark_removed" : "result.watermark_new_clean")}
+            />
+          </View>
+        ) : null}
 
         <Rise shown={actionsShown} index={0} reduceMotion={reduceMotion} style={{ flexDirection: "row", gap: 12, marginTop: 16 }}>
           <Pressable
