@@ -168,6 +168,14 @@ export interface JobOutputResponse {
     fileSize: number;
     seed: number;
     generationTimeMs: number;
+    /**
+     * 4.0.0 — `url` carries a watermark. Optional: a server older than 4.0.0
+     * omits both flags, and missing means "unknown", never "clean" — the
+     * caller falls back to useEffectiveWatermark().
+     */
+    watermarked?: boolean;
+    /** 4.0.0 — a clean copy exists and a purchase would reveal it. */
+    cleanAvailable?: boolean;
 }
 
 export interface JobResponse {
@@ -204,6 +212,66 @@ export interface JobResponse {
     videoStatus?: JobStatus | null;
     inputFile: FileResponse;
     outputs: JobOutputResponse[];
+}
+
+// ── Rooms, "My Home" (4.0.0) ───────────────────
+/** One design in a friends' vote, with its count. */
+export interface ShareOption {
+    outputId: string;
+    /** The design style's English name, or "Option N". */
+    label: string;
+    votes: number;
+}
+
+/** The open share of a room — one at a time; a new one replaces it. */
+export interface ShareSummary {
+    token: string;
+    /** https://roomframeai.com/s/{token} — what goes into the share sheet. */
+    url: string;
+    createdAt: string;
+    totalVotes: number;
+    options: ShareOption[];
+}
+
+export type ShopCategory =
+    | "SOFA" | "CHAIR" | "TABLE" | "BED" | "LAMP" | "RUG"
+    | "PLANT" | "STORAGE" | "DECOR" | "CURTAIN" | "ART" | "OTHER";
+
+/**
+ * One piece of a design's furniture list, as a search for something like it.
+ * Not a product: `searchUrl` is a search the server builds from `label`.
+ */
+export interface ShopItem {
+    /** Set once the item is saved to the room's list; the id DELETE takes. */
+    id: string | null;
+    /** A short product-like phrase, in English. */
+    label: string;
+    category: ShopCategory | null;
+    searchUrl: string;
+    saved: boolean;
+    jobId: string | null;
+}
+
+/** A room = one input photo of one user. */
+export interface RoomSummary {
+    id: string;
+    inputFileId: string;
+    /** The user's own name for it; null until they give one. */
+    name: string | null;
+    roomTypeName: string | null;
+    designCount: number;
+    /** Presigned (1 h), like an output's `url` — no auth header. */
+    coverUrl: string | null;
+    beforeUrl: string;
+    lastActivityAt: string;
+    savedItemCount: number;
+    share: ShareSummary | null;
+}
+
+export interface RoomDetail extends RoomSummary {
+    /** COMPLETED root designs of this photo, newest first; not paged. */
+    designs: JobResponse[];
+    shopList: ShopItem[];
 }
 
 // ── Plans ──────────────────────────────────────
