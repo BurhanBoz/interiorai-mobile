@@ -28,6 +28,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * before their next upload — the "in-app notification" our privacy policy
  * promises for material changes. The v1 timestamp is kept for the audit
  * trail. v3 (2.3.0, 2026-10-05) names Google, whose Nano Banana 2 model fal.ai runs for most designs.
+ * v4 (4.0.1, 2026-12-01) names OpenAI, whose GPT Image model fal.ai runs for Redesign, Empty Room and Cozy
+ * Christmas. The backend routes a request to GPT Image only from this build on (AiAppVersionGate,
+ * app.ai.gpt-image-min-app-version), so a v3 consent never covers a photo sent to OpenAI.
  * Bump the version whenever the recipients in `ai_consent.body_who`
  * change; never for wording alone.
  */
@@ -91,11 +94,11 @@ export const useAiConsentStore = create<AiConsentState>()(
         {
             name: "ai-consent-store",
             storage: createJSONStorage(() => AsyncStorage),
-            version: 3,
-            // v1 → v2: fal.ai joined the recipients; v2 → v3: Google (see the class comment).
+            version: 4,
+            // v1 → v2: fal.ai joined the recipients; v2 → v3: Google; v3 → v4: OpenAI (see the class comment).
             migrate: (persisted, fromVersion) => {
                 const old = (persisted ?? {}) as { grantedAt?: string | null };
-                if (fromVersion < 3) {
+                if (fromVersion < 4) {
                     return { granted: false, grantedAt: null, previousGrantedAt: old.grantedAt ?? null };
                 }
                 return persisted as Partial<AiConsentState>;
