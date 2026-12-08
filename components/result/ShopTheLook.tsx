@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useFocusEffect } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
@@ -9,7 +10,7 @@ import { getJobShopItems } from "@/services/shop";
 import { getRoomByFile, removeShopItem, saveShopItem } from "@/services/rooms";
 import { track } from "@/services/analytics";
 import { openShopSearch } from "@/utils/openShopSearch";
-import type { ShopItem } from "@/types/api";
+import type { ShopCategory, ShopItem } from "@/types/api";
 
 const U = theme.umber;
 
@@ -30,6 +31,12 @@ const U = theme.umber;
  * row has a fixed height, so a list that arrives a moment late moves the
  * actions under it once and by a known amount. `shop_list_shown` reports that
  * the row was on screen — the denominator `opened` and `saved` never had.
+ *
+ * <p><b>Second pass the same day (owner, on the device):</b> the title is gone —
+ * the cards say what they are — and each card is a product card: a small picture
+ * on a white plate (the server's closest catalogue cut-out, or the category's
+ * mark when nothing honest fits), the piece's name, and "Find similar" as a
+ * button rather than a line of gold text.
  *
  * <p>The caption is the honest part: the picture is generated, so nothing in
  * it can be bought. These are real products that resemble it.
@@ -95,15 +102,7 @@ export function ShopTheLook({ jobId, inputFileId }: { jobId: string; inputFileId
     if (items.length === 0) return null;
 
     return (
-        <View style={{ marginTop: 18, gap: 10 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: U.lineAccent, alignItems: "center", justifyContent: "center" }}>
-                    <Ionicons name="bag-handle-outline" size={15} color={U.accentBright} />
-                </View>
-                <Text accessibilityRole="header" style={{ ...theme.v2.displayXS, color: U.ink, flexShrink: 1 }} numberOfLines={1}>
-                    {t("shop.title")}
-                </Text>
-            </View>
+        <View style={{ marginTop: 16, gap: 10 }} accessibilityLabel={t("shop.title")}>
             {/* Bleeds to the screen's edges so the next card is visibly cut off — the cue to swipe. */}
             <ScrollView
                 horizontal
@@ -115,6 +114,8 @@ export function ShopTheLook({ jobId, inputFileId }: { jobId: string; inputFileId
                     <ShopCard
                         key={item.label}
                         label={item.label}
+                        category={item.category}
+                        imageUrl={item.imageUrl ?? null}
                         saved={item.saved}
                         busy={pending.includes(item.label)}
                         onOpen={() => openShopSearch(item, "result")}
@@ -128,22 +129,43 @@ export function ShopTheLook({ jobId, inputFileId }: { jobId: string; inputFileId
 }
 
 const GUTTER = theme.v2Layout.gutterWide;
-const CARD_W = 176;
-const CARD_H = 112;
+const CARD_W = 252;
+const CARD_H = 104;
+const PLATE = 76;
+
+/** The mark a kind of piece gets when there is no picture for it. */
+const MARK: Record<ShopCategory, keyof typeof MaterialCommunityIcons.glyphMap> = {
+    SOFA: "sofa-outline",
+    CHAIR: "chair-rolling",
+    TABLE: "table-furniture",
+    BED: "bed-outline",
+    LAMP: "floor-lamp-outline",
+    RUG: "rug",
+    PLANT: "sprout-outline",
+    STORAGE: "wardrobe-outline",
+    DECOR: "candle",
+    CURTAIN: "curtains",
+    ART: "image-frame",
+    OTHER: "tag-outline",
+};
 
 /**
- * One piece: its name, "Find similar" as the card's own face, the bookmark in the
- * corner. The label is the server's English phrase and also the search it opens
- * (see ShopItemRow, which the room's shopping list still uses). Static styles on
- * the Pressables: the function form is dropped by this app's NativeWind setup.
+ * One piece as a product card: its picture, its name, "Find similar" as a button, the
+ * bookmark in the corner. The whole face opens the search. The label is the server's
+ * English phrase and also the search it opens (see ShopItemRow, which the room's
+ * shopping list still uses). Static styles on the Pressables: the function form is
+ * dropped by this app's NativeWind setup.
  */
 function ShopCard({
-    label, saved, busy, onOpen, onToggle,
+    label, category, imageUrl, saved, busy, onOpen, onToggle,
 }: {
-    label: string; saved: boolean; busy: boolean; onOpen: () => void; onToggle?: () => void;
+    label: string; category: ShopCategory | null; imageUrl: string | null;
+    saved: boolean; busy: boolean; onOpen: () => void; onToggle?: () => void;
 }) {
     const { t } = useTranslation();
+    const [broken, setBroken] = useState(false);
     const text = label ? label.charAt(0).toUpperCase() + label.slice(1) : "";
+    const picture = imageUrl && !broken ? imageUrl : null;
     return (
         <Pressable
             onPress={onOpen}
@@ -151,36 +173,61 @@ function ShopCard({
             accessibilityLabel={`${t("shop.find_similar")}: ${text}`}
             style={{
                 width: CARD_W, height: CARD_H, borderRadius: theme.v2Layout.radius.tile,
-                backgroundColor: U.surface, borderWidth: 1, borderColor: "rgba(221,180,119,0.35)",
-                paddingStart: 12, paddingEnd: 8, paddingTop: 8, paddingBottom: 12, justifyContent: "space-between",
+                backgroundColor: U.surface, borderWidth: 1.5, borderColor: "rgba(221,180,119,0.6)",
+                padding: 12, flexDirection: "row", alignItems: "center", gap: 12,
             }}
         >
-            <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 4 }}>
-                <Text style={{ ...theme.v2.row, color: U.ink, flex: 1, marginTop: 4 }} numberOfLines={3}>{text}</Text>
-                {onToggle ? (
-                    <Pressable
-                        onPress={onToggle}
-                        disabled={busy}
-                        hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${t(saved ? "shop.remove" : "shop.save")}: ${text}`}
-                        accessibilityState={{ selected: saved, disabled: busy, busy }}
-                        style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}
-                    >
-                        {busy ? (
-                            <ActivityIndicator size="small" color={U.accentBright} />
-                        ) : (
-                            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={19} color={saved ? U.accentBright : U.inkMuted} />
-                        )}
-                    </Pressable>
-                ) : null}
+            <View
+                style={{
+                    width: PLATE, height: PLATE, borderRadius: 12, overflow: "hidden",
+                    backgroundColor: picture ? "#F6F1EA" : U.lineAccent,
+                    alignItems: "center", justifyContent: "center",
+                }}
+            >
+                {picture ? (
+                    <Image
+                        source={{ uri: picture }}
+                        style={{ width: PLATE - 10, height: PLATE - 10 }}
+                        contentFit="contain"
+                        transition={120}
+                        onError={() => setBroken(true)}
+                        accessible={false}
+                    />
+                ) : (
+                    <MaterialCommunityIcons name={MARK[category ?? "OTHER"] ?? "tag-outline"} size={34} color={U.accentBright} />
+                )}
             </View>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                <Text style={{ ...theme.v2.captionStrong, fontSize: 12, lineHeight: 16, color: U.accentBright }} numberOfLines={1}>
-                    {t("shop.find_similar")}
-                </Text>
-                <Ionicons name="open-outline" size={13} color={U.accentBright} />
+            <View style={{ flex: 1, height: PLATE, justifyContent: "space-between" }}>
+                <Text style={{ ...theme.v2.row, color: U.ink, paddingEnd: onToggle ? 22 : 0 }} numberOfLines={2}>{text}</Text>
+                <View
+                    style={{
+                        alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 5,
+                        height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: U.accentBright,
+                    }}
+                >
+                    <Text style={{ ...theme.v2.captionStrong, fontSize: 12, lineHeight: 16, color: U.ground }} numberOfLines={1}>
+                        {t("shop.find_similar")}
+                    </Text>
+                    <Ionicons name="open-outline" size={13} color={U.ground} />
+                </View>
             </View>
+            {onToggle ? (
+                <Pressable
+                    onPress={onToggle}
+                    disabled={busy}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t(saved ? "shop.remove" : "shop.save")}: ${text}`}
+                    accessibilityState={{ selected: saved, disabled: busy, busy }}
+                    style={{ position: "absolute", top: 4, end: 4, width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
+                >
+                    {busy ? (
+                        <ActivityIndicator size="small" color={U.accentBright} />
+                    ) : (
+                        <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={19} color={saved ? U.accentBright : U.inkMuted} />
+                    )}
+                </Pressable>
+            ) : null}
         </Pressable>
     );
 }

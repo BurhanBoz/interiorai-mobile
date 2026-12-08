@@ -250,6 +250,8 @@ export interface ShopItem {
     searchUrl: string;
     saved: boolean;
     jobId: string | null;
+    /** 4.1.0: a small catalogue picture that resembles the piece; absent on older servers and when nothing fits. */
+    imageUrl?: string | null;
 }
 
 /** A room = one input photo of one user. */
