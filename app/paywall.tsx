@@ -32,8 +32,6 @@ import { planTier, tierRank } from "@/utils/planTier";
 import type { PlanResponse } from "@/types/api";
 import { usePostPurchaseStore } from "@/stores/postPurchaseStore";
 import { useStudioStore } from "@/stores/studioStore";
-import { useCatalogStore } from "@/stores/catalogStore";
-import { seasonMedia, seasonTitle } from "@/components/studio/seasonMedia";
 
 const U = theme.umber;
 
@@ -148,13 +146,7 @@ const SAMPLE_AFTER = require("@/assets/features/paywall_after.jpg");
 const INTRO_WAIT_MS = 1200;
 
 export default function PaywallScreen() {
-    const { t, i18n } = useTranslation();
-    // Build 117 (owner, 14 Oct): the paywall's sample is the open season when there is one
-    // (Halloween now, Christmas from 1 Nov), the empty room furnished otherwise.
-    const leadingSeason = useCatalogStore((s) => s.seasons[0] ?? null);
-    const ensureCatalog = useCatalogStore((s) => s.ensureLoaded);
-    // The launch offer can open before Studio ever asked for the catalogue; a cached copy paints at once.
-    useEffect(() => { void ensureCatalog(); }, [ensureCatalog]);
+    const { t } = useTranslation();
     const plans = useSubscriptionStore((s) => s.plans);
     const fetchPlans = useSubscriptionStore((s) => s.fetchPlans);
     const fetchSubscription = useSubscriptionStore((s) => s.fetchSubscription);
@@ -610,15 +602,10 @@ export default function PaywallScreen() {
     };
 
     // ── The moment that opened the screen ────────────────────────────
-    // Build 117: the Style Transfer + Outdoor pair is retired from the paywall. Its place —
-    // and the default — is the open season's before/after, or the empty room without one.
-    const seasonPair = leadingSeason ? seasonMedia(leadingSeason) : null;
-    const proTools: PaywallHeroSpec = seasonPair
-        ? { kind: "pair", before: seasonPair.before as never, after: seasonPair.after as never }
-        : { kind: "pair", before: SAMPLE_BEFORE, after: SAMPLE_AFTER };
-    const seasonHeadline = seasonPair && leadingSeason
-        ? { title: seasonTitle(leadingSeason, i18n.language), sub: t("studio.feature_seasonal_desc") }
-        : null;
+    // 4.2 (owner, 8 Dec): where the screen has no design of the user's own to show, the picture is
+    // always our Empty Room work — the empty room as the "before", furnished as the hero. The open
+    // season's pair (build 117) no longer takes this place.
+    const proTools: PaywallHeroSpec = { kind: "pair", before: SAMPLE_BEFORE, after: SAMPLE_AFTER };
     const hero: PaywallHeroSpec = (() => {
         if (PRO_TOOL_SOURCES.has(source)) return proTools;
         if (OWN_PAIR_SOURCES.has(source) && ownAfter) {
@@ -665,7 +652,7 @@ export default function PaywallScreen() {
                 sub: reloadNote,
             };
         }
-        if (PRO_TOOL_SOURCES.has(source)) return seasonHeadline ?? { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
+        if (PRO_TOOL_SOURCES.has(source)) return { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
         if (source === SOURCE_FIRST_RESULT) return { title: t("paywall.hero_first_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_first_sub") };
         if (source === SOURCE_RESULT_VIDEO) return { title: t("paywall.hero_video_title"), sub: t("paywall.hero_video_sub") };
         if (source === SOURCE_CREDITS_EXHAUSTED) {
@@ -677,7 +664,7 @@ export default function PaywallScreen() {
         }
         // Their own last design on screen (3.0.0): the next-room sentence, as on out-of-credits.
         if (lastOwn) return { title: t("paywall.hero_next_title"), sub: t("paywall.hero_default_sub") };
-        return seasonHeadline ?? { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
+        return { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
     })();
 
     // ── Money lines ──────────────────────────────────────────────────
