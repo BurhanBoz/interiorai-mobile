@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet, InteractionManager, ActivityIndicator, type ImageSourcePropType } from "react-native";
+import { View, Text, Pressable, ScrollView, StyleSheet, InteractionManager, ActivityIndicator, I18nManager, type ImageSourcePropType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Image as ExpoImage } from "expo-image";
@@ -20,11 +20,13 @@ import { TAB_BAR_HEIGHT, BOTTOM_SAFE_GAP } from "@/components/layout/GlassNavBar
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { StarIcon } from "@/components/studio/StudioIcons";
 import { LockedToolSheet } from "@/components/studio/LockedToolSheet";
+import { PhotoSourceSheet } from "@/components/studio/PhotoSourceSheet";
+import { listRooms } from "@/services/rooms";
 import { BeforeAfterSlider } from "@/components/studio/BeforeAfterSlider";
 import { seasonMedia, seasonTitle, themeImage } from "@/components/studio/seasonMedia";
 import { resolveFeatureCode } from "@/utils/featureCode";
 import { track } from "@/services/analytics";
-import type { DesignMode, SeasonResponse } from "@/types/api";
+import type { DesignMode, RoomSummary, SeasonResponse } from "@/types/api";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -81,7 +83,7 @@ export default function Studio() {
 
     /**
      * Arrival with a tool already chosen (2.3.0): the welcome screen after a purchase sends
-     * "Empty Room", "Style Transfer"… as `intent`. 3.0.0: it selects that tile; the doors do the rest.
+     * "Empty Room", "Style Transfer"… as `intent`. 4.1.0: it opens that tool's photo sheet.
      */
     const { intent } = useLocalSearchParams<{ intent?: string }>();
     const handledIntent = useRef<string | null>(null);
@@ -95,14 +97,46 @@ export default function Studio() {
     }, [intent]);
 
     const seasonal = STUDIO_FEATURES.find((f) => f.key === "SEASONAL")!;
-    const tools = STUDIO_FEATURES.filter((f) => f.key !== "SEASONAL");
+    const redesign = STUDIO_FEATURES.find((f) => f.key === "REDESIGN")!;
+    const LEADING = ["REDESIGN", "EMPTY_ROOM"];
+    const leadingTools = STUDIO_FEATURES.filter((f) => LEADING.includes(f.id));
+    const otherTools = STUDIO_FEATURES.filter((f) => f.key !== "SEASONAL" && !LEADING.includes(f.id));
     const [hero, ...moreSeasons] = seasons;
     const seasonLocked = isLocked("SEASONAL");
 
-    /** The tile ringed in gold: the tool the doors hand the photo to. The season leads. */
-    const [chosen, setChosen] = useState<{ feature: StudioFeature; season: SeasonResponse | null } | null>(null);
-    const effectiveChosen = chosen ?? (hero && !seasonLocked ? { feature: seasonal, season: hero } : { feature: STUDIO_FEATURES.find((f) => f.key === "REDESIGN")!, season: null });
+    /*
+     * My Home: the rooms this account has, newest activity first. Read on every focus — a
+     * design finished since the last visit is a new room or a new cover. A failure, or a
+     * server that does not know rooms, leaves the tile in its empty state, which still works.
+     */
+    const [rooms, setRooms] = useState<RoomSummary[]>([]);
+    useFocusEffect(
+        useCallback(() => {
+            let cancelled = false;
+            listRooms(0, 6)
+                .then((res) => { if (!cancelled && Array.isArray(res?.content)) setRooms(res.content); })
+                .catch(() => {});
+            return () => { cancelled = true; };
+        }, []),
+    );
+
+    /**
+     * What a tap asked for: a tool (and the season, for a seasonal tile). `home` marks the
+     * My Home tile's "first room" — it runs as a redesign but keeps the tile's own name and ring.
+     */
+    type Target = { feature: StudioFeature; season: SeasonResponse | null; home?: boolean };
+    /** The tile whose photo sheet is open. Nothing is selected until a tile is tapped. */
+    const [sheet, setSheet] = useState<Target | null>(null);
+    /** The tile whose photo is being picked or uploaded — it carries the spinner. */
+    const [busy, setBusy] = useState<Target | null>(null);
+    const sameTarget = (a: Target | null, feature: StudioFeature, season: SeasonResponse | null, home = false) =>
+        a != null && a.feature.id === feature.id && (a.season?.code ?? null) === (season?.code ?? null) && Boolean(a.home) === home;
+
+    const { pickImage, isUploading } = useImagePicker();
+    const [previewUri, setPreviewUri] = useState<string | null>(null);
+
     const choose = (feature: StudioFeature, season: SeasonResponse | null) => {
+        if (busy) return;
         Haptics.selectionAsync();
         if (isLocked(feature.key)) {
             track("locked_preview_shown", { mode: feature.key, season: season?.code ?? null });
@@ -110,19 +144,42 @@ export default function Studio() {
             return;
         }
         track("tool_tile_select", { mode: feature.key, tool: feature.tool ?? null, season: season?.code ?? null });
-        setChosen({ feature, season });
+        setSheet({ feature, season });
     };
 
-    const { pickImage, isUploading } = useImagePicker();
-    const [previewUri, setPreviewUri] = useState<string | null>(null);
-    /** A door: the photo goes to the chosen tool. Pushed, not replaced — this is the tab's root. */
-    const addPhoto = async (kind: "camera" | "gallery") => {
+    /** My Home: the rooms when there are any (the one room itself when it is the only one), the first photo when there are none. */
+    const openHome = () => {
+        if (busy) return;
         Haptics.selectionAsync();
-        const { feature, season } = effectiveChosen;
-        track("add_room_source", { mode: feature.key, source: kind, season: season?.code ?? null, from: "studio" });
+        track("home_tile_tapped", { rooms: rooms.length });
+        if (rooms.length === 1) router.push(`/my-room/${rooms[0].inputFileId}` as never);
+        else if (rooms.length > 1) router.navigate("/(tabs)/gallery" as never);
+        else setSheet({ feature: redesign, season: null, home: true });
+    };
+
+    const closeSheet = () => {
+        if (sheet) track("photo_sheet_closed", { mode: sheet.feature.key, season: sheet.season?.code ?? null });
+        setSheet(null);
+    };
+
+    /** The sheet's answer: the photo goes to the tapped tool. Pushed, not replaced — this is the tab's root. */
+    const addPhoto = async (kind: "camera" | "gallery") => {
+        const target = sheet;
+        if (!target || busy) return;
+        Haptics.selectionAsync();
+        const { feature, season } = target;
+        track("add_room_source", { mode: feature.key, source: kind, season: season?.code ?? null, from: target.home ? "home_tile" : "sheet" });
+        setSheet(null);
+        setBusy(target);
+        // The sheet is an RN Modal: the consent sheet, the permission prompt and the system
+        // picker are all presented natively, and a presentation started while another is
+        // still going away is dropped by iOS. Let the sheet leave first.
+        await new Promise<void>((resolve) => InteractionManager.runAfterInteractions(() => resolve()));
         const picked = await pickImage(kind, { onPreview: setPreviewUri }).catch(() => null);
         setPreviewUri(null);
+        setBusy(null);
         if (!picked) return;
+        track("photo_added", { mode: feature.key, source: kind, season: season?.code ?? null });
         const st = useStudioStore.getState();
         st.setPhoto(picked);
         st.setMode(feature.key);
@@ -135,52 +192,58 @@ export default function Studio() {
             router.push("/studio/composer" as never);
         }
     };
-    const isChosen = (feature: StudioFeature, season: SeasonResponse | null) =>
-        effectiveChosen.feature.id === feature.id && (effectiveChosen.season?.code ?? null) === (season?.code ?? null);
+
+    /** Ringed while its sheet is open or its photo is on the way; never before a tap. */
+    const tileState = (feature: StudioFeature, season: SeasonResponse | null, home = false) => {
+        const uploading = sameTarget(busy, feature, season, home);
+        return {
+            selected: uploading || sameTarget(sheet, feature, season, home),
+            busy: uploading && isUploading,
+            previewUri: uploading ? previewUri : null,
+        };
+    };
+
+    const sheetMedia = (() => {
+        if (!sheet) return null;
+        if (sheet.season) {
+            const m = seasonMedia(sheet.season);
+            return m ? { before: m.before, after: m.after } : null;
+        }
+        const m = sheet.feature.media as { before?: number; after?: number };
+        return m.before && m.after ? { before: m.before, after: m.after } : null;
+    })();
+    const sheetTitle = !sheet ? ""
+        : sheet.home ? t("my_room.kicker")
+        : sheet.season ? seasonTitle(sheet.season, i18n.language)
+        : t(sheet.feature.titleKey);
+
+    const toolTile = (f: StudioFeature) => {
+        const m = f.media as { before?: number; after?: number; image?: number; reference?: number };
+        return (
+            <ToolTile
+                key={f.id}
+                label={t(f.titleKey)}
+                before={m.before ?? m.image!}
+                after={m.after ?? m.image!}
+                reference={m.reference}
+                locked={isLocked(f.key)}
+                {...tileState(f, null)}
+                onPress={() => choose(f, null)}
+            />
+        );
+    };
 
     return (
         <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: U.ground }}>
             <ScrollView
                 showsVerticalScrollIndicator={false}
-                contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: TAB_BAR_HEIGHT + BOTTOM_SAFE_GAP + 8, gap: 14 }}
+                contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: TAB_BAR_HEIGHT + BOTTOM_SAFE_GAP + 8, gap: 12 }}
             >
                 <Header balance={balance} planCode={planCode} />
 
-                <Text style={{ ...V.displayS, color: U.ink, marginTop: 10 }}>{t("studio.add_your_room")}</Text>
-                        <View style={{ flexDirection: "row", gap: 12, marginTop: -2 }}>
-                            {([
-                                { kind: "camera" as const, label: t("studio.take_photo"), icon: "camera-outline" as const, primary: true },
-                                { kind: "gallery" as const, label: t("studio.choose_from_library"), icon: "images-outline" as const, primary: false },
-                            ]).map((d) => (
-                                <Pressable
-                                    key={d.kind}
-                                    onPress={() => addPhoto(d.kind)}
-                                    disabled={isUploading}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={d.label}
-                                    style={{
-                                        flex: 1, height: 104, borderRadius: R.card,
-                                        backgroundColor: d.primary ? U.lineAccent : U.surface,
-                                        borderWidth: 1, borderColor: d.primary ? "rgba(221,180,119,0.35)" : U.lineNeutral,
-                                        alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 12, overflow: "hidden",
-                                    }}
-                                >
-                                    <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: d.primary ? "rgba(239,208,160,0.18)" : "rgba(246,241,231,0.06)", alignItems: "center", justifyContent: "center" }}>
-                                        <Ionicons name={d.icon} size={22} color={d.primary ? U.accentBright : U.ink} />
-                                    </View>
-                                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, lineHeight: 18, color: d.primary ? U.accentBright : U.ink, textAlign: "center" }} numberOfLines={2}>
-                                        {d.label}
-                                    </Text>
-                                    {isUploading && (
-                                        <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center" }}>
-                                            {previewUri ? <ExpoImage source={{ uri: previewUri }} style={{ ...StyleSheet.absoluteFillObject, opacity: 0.5 }} contentFit="cover" /> : null}
-                                            <ActivityIndicator color={U.accentBright} />
-                                        </View>
-                                    )}
-                                </Pressable>
-                            ))}
-                        </View>
-                <Text style={{ ...V.kicker, color: U.inkMuted, marginTop: 8 }}>{t("studio.what_you_can_make")}</Text>
+                <Text style={{ ...V.displayS, color: U.ink, marginTop: 10, marginBottom: 2 }} accessibilityRole="header">
+                    {t("studio.pick_what_to_make")}
+                </Text>
 
                 {hero && (
                     <SeasonHero
@@ -189,12 +252,20 @@ export default function Studio() {
                         locked={seasonLocked}
                         newTag={isNew(hero) ? t("studio.seasonal_new") : undefined}
                         reduceMotion={reduceMotion}
-                        selected={isChosen(seasonal, hero)}
+                        {...tileState(seasonal, hero)}
                         onPress={() => choose(seasonal, hero)}
                     />
                 )}
 
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: -4 }}>
+                <HomeTile
+                    label={t("my_room.kicker")}
+                    rooms={rooms}
+                    {...tileState(redesign, null, true)}
+                    onPress={openHome}
+                />
+
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                    {leadingTools.map(toolTile)}
                     {moreSeasons.map((s) => {
                         const m = seasonMedia(s);
                         return m ? (
@@ -205,28 +276,24 @@ export default function Studio() {
                                 after={m.after}
                                 locked={seasonLocked}
                                 newTag={isNew(s) ? t("studio.seasonal_new") : undefined}
-                                selected={isChosen(seasonal, s)}
+                                {...tileState(seasonal, s)}
                                 onPress={() => choose(seasonal, s)}
                             />
                         ) : null;
                     })}
-                    {tools.map((f) => {
-                        const m = f.media as { before?: number; after?: number; image?: number; reference?: number };
-                        return (
-                            <ToolTile
-                                key={f.id}
-                                label={t(f.titleKey)}
-                                before={m.before ?? m.image!}
-                                after={m.after ?? m.image!}
-                                reference={m.reference}
-                                locked={isLocked(f.key)}
-                                selected={isChosen(f, null)}
-                                onPress={() => choose(f, null)}
-                            />
-                        );
-                    })}
+                    {otherTools.map(toolTile)}
                 </View>
             </ScrollView>
+
+            {sheet && (
+                <PhotoSourceSheet
+                    title={sheetTitle}
+                    before={sheetMedia?.before as never}
+                    after={sheetMedia?.after as never}
+                    onPick={addPhoto}
+                    onClose={closeSheet}
+                />
+            )}
 
             {lockedPreview && (
                 <LockedToolSheet
@@ -266,9 +333,10 @@ const HERO_HEIGHT = 196;
  * the plan does not include it. The gold outline is the only standing outline on the screen.
  */
 function SeasonHero({
-    season, locale, locked, newTag, reduceMotion, selected, onPress,
+    season, locale, locked, newTag, reduceMotion, selected, busy, previewUri, onPress,
 }: {
-    season: SeasonResponse; locale: string; locked: boolean; newTag?: string; reduceMotion: boolean; selected?: boolean; onPress: () => void;
+    season: SeasonResponse; locale: string; locked: boolean; newTag?: string; reduceMotion: boolean;
+    selected?: boolean; busy?: boolean; previewUri?: string | null; onPress: () => void;
 }) {
     const m = seasonMedia(season);
     const title = seasonTitle(season, locale);
@@ -312,7 +380,8 @@ function SeasonHero({
             </View>
             {newTag && !locked ? <Tag text={`✦ ${newTag}`} /> : null}
             {locked ? <Tag text="PRO" dark /> : null}
-            {selected ? <Check topLeft /> : null}
+            {busy ? <Uploading previewUri={previewUri} /> : null}
+            {selected && !busy ? <Check topLeft /> : null}
             <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.card, borderWidth: selected ? 2.5 : 1.5, borderColor: U.accentBright }} />
         </Pressable>
     );
@@ -333,10 +402,11 @@ const TILE_HEIGHT = 150;
 /**
  * Two across. The tool's result fills the tile; the room as it was sits as an inset top-left
  * (and the reference photo beside it for "Copy this look"), so every tile reads before → after
- * without a tap. Label bottom-left, PRO tag top-right. A gold outline only while pressed.
+ * without a tap. Label bottom-left, PRO tag top-right. A gold outline while pressed, and while
+ * the tile's photo sheet is open or its photo is uploading.
  */
 function ToolTile({
-    label, before, after, reference, locked, newTag, selected, onPress,
+    label, before, after, reference, locked, newTag, selected, busy, previewUri, onPress,
 }: {
     label: string;
     before: ImageSourcePropType | { uri: string };
@@ -344,8 +414,11 @@ function ToolTile({
     reference?: ImageSourcePropType;
     locked: boolean;
     newTag?: string;
-    /** 3.0.0 first session: the tile the doors will use — a gold ring and a check. */
+    /** 4.1.0: its photo sheet is open, or its photo is on the way — a gold ring and a check. */
     selected?: boolean;
+    /** The photo for this tool is being read or uploaded. */
+    busy?: boolean;
+    previewUri?: string | null;
     onPress: () => void;
 }) {
     const [pressed, setPressed] = useState(false);
@@ -378,8 +451,85 @@ function ToolTile({
             </Text>
             {locked ? <Tag text="PRO" dark /> : null}
             {!locked && newTag ? <Tag text={`✦ ${newTag}`} /> : null}
-            {selected ? <Check /> : null}
+            {busy ? <Uploading previewUri={previewUri} /> : null}
+            {selected && !busy ? <Check /> : null}
             <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.tile, borderWidth: selected ? 2.5 : pressed ? 1.5 : 1, borderColor: selected || pressed ? U.accentBright : U.lineNeutral }} />
+        </Pressable>
+    );
+}
+
+/** The room the user just chose, dimmed under a spinner, on the tile it was chosen for. */
+function Uploading({ previewUri }: { previewUri?: string | null }) {
+    return (
+        <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center" }}>
+            {previewUri ? <ExpoImage source={{ uri: previewUri }} style={{ ...StyleSheet.absoluteFillObject, opacity: 0.5 }} contentFit="cover" /> : null}
+            <ActivityIndicator color={U.accentBright} />
+        </View>
+    );
+}
+
+/* ── my home ────────────────────────────────────────────────────────── */
+
+const HOME_HEIGHT = 112;
+
+/**
+ * My Home, full width under the season (4.1.0). Until here its only door was a 13pt
+ * heading in the gallery. The tile is the user's own work: the newest room's latest
+ * design fills it, the other rooms sit bottom-right as the season's themes do on the
+ * hero. Before the first room it shows the redesign sample and a plus — the tap then
+ * asks for the first photo. One label, no description.
+ */
+function HomeTile({
+    label, rooms, selected, busy, previewUri, onPress,
+}: {
+    label: string; rooms: RoomSummary[]; selected?: boolean; busy?: boolean; previewUri?: string | null; onPress: () => void;
+}) {
+    const covers = rooms.filter((r) => r.coverUrl);
+    const lead = covers[0];
+    const others = covers.slice(1, 4);
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityState={selected ? { selected: true } : undefined}
+            style={{ height: HOME_HEIGHT, borderRadius: R.card, overflow: "hidden", backgroundColor: U.surface }}
+        >
+            <ExpoImage
+                // A room's cover is a presigned URL that changes on every read; keyed by the
+                // room, the picture is not fetched again on each return to the tab.
+                source={lead ? { uri: lead.coverUrl!, cacheKey: `room-cover-${lead.id}-${lead.lastActivityAt}` } : require("@/assets/features/redesign_after.jpg")}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                transition={200}
+            />
+            <LinearGradient
+                pointerEvents="none"
+                colors={["rgba(14,13,12,0.25)", "rgba(14,13,12,0.86)"]}
+                style={StyleSheet.absoluteFill}
+            />
+            <View pointerEvents="none" style={{ position: "absolute", left: 14, right: 14, bottom: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}>
+                    <Ionicons name="home-outline" size={18} color={U.accentBright} />
+                    <Text style={{ ...V.displayS, fontSize: 22, lineHeight: 26, color: "#fff", flexShrink: 1 }} numberOfLines={1}>{label}</Text>
+                </View>
+                {lead ? (
+                    <View style={{ flexDirection: "row", alignItems: "center" }}>
+                        {others.map((r, i) => (
+                            <View key={r.id} style={{ width: 34, height: 34, borderRadius: 9, overflow: "hidden", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.7)", marginLeft: i ? -8 : 0, backgroundColor: U.surface }}>
+                                <ExpoImage source={{ uri: r.coverUrl!, cacheKey: `room-cover-${r.id}-${r.lastActivityAt}` }} style={{ width: "100%", height: "100%" }} contentFit="cover" />
+                            </View>
+                        ))}
+                        <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={18} color="#fff" style={{ marginLeft: 6 }} />
+                    </View>
+                ) : (
+                    <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: U.accentBright, alignItems: "center", justifyContent: "center" }}>
+                        <Ionicons name="add" size={20} color={U.buttonInk} />
+                    </View>
+                )}
+            </View>
+            {busy ? <Uploading previewUri={previewUri} /> : null}
+            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.card, borderWidth: selected ? 2.5 : 1, borderColor: selected ? U.accentBright : U.lineNeutral }} />
         </Pressable>
     );
 }

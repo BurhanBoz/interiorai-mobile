@@ -1,3 +1,4 @@
+import { track } from "@/services/analytics";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -54,6 +55,9 @@ interface AiConsentState {
     decline: () => void;
 }
 
+/** The disclosure's version — who receives the photo. See the comment above before changing it. */
+const CONSENT_VERSION = 4;
+
 export const useAiConsentStore = create<AiConsentState>()(
     persist(
         (set, get) => ({
@@ -82,19 +86,22 @@ export const useAiConsentStore = create<AiConsentState>()(
                     visible: false,
                     resolver: null,
                 });
+                // 4.1.0 — how many people the disclosure turns away was unknown.
+                track("consent_answer", { answer: "accept", version: CONSENT_VERSION });
                 resolver?.(true);
             },
 
             decline: () => {
                 const { resolver } = get();
                 set({ visible: false, resolver: null });
+                track("consent_answer", { answer: "decline", version: CONSENT_VERSION });
                 resolver?.(false);
             },
         }),
         {
             name: "ai-consent-store",
             storage: createJSONStorage(() => AsyncStorage),
-            version: 4,
+            version: CONSENT_VERSION,
             // v1 → v2: fal.ai joined the recipients; v2 → v3: Google; v3 → v4: OpenAI (see the class comment).
             migrate: (persisted, fromVersion) => {
                 const old = (persisted ?? {}) as { grantedAt?: string | null };

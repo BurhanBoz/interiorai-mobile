@@ -28,6 +28,7 @@ import { TAB_BAR_HEIGHT, BOTTOM_SAFE_GAP } from "@/components/layout/GlassNavBar
 import { createMask, type MaskMode, type MaskStroke } from "@/services/files";
 import { getStyleImage } from "@/components/studio/styleImages";
 import { catalogName } from "@/utils/catalogI18n";
+import { track } from "@/services/analytics";
 import type { CatalogItemResponse } from "@/types/api";
 
 /**
@@ -225,6 +226,11 @@ export default function SmartEditScreen() {
       );
       setMode("INPAINT");
       setMask(mask.id, strokes, maskMode);
+      // Whether a request was typed, never what it says.
+      track("mask_saved", {
+        tool: tool ?? null, mask_mode: maskMode, strokes: strokes.length,
+        typed_prompt: prompt.trim().length > 0,
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       const keepNow = maskMode === "PROTECT" && keepStyle != null;
       if (!remove && !keepNow) {
@@ -243,6 +249,7 @@ export default function SmartEditScreen() {
       // default, and the style from the strip — the same path the composer's Generate takes.
       if (keepNow) setDesignStyle(keepStyle!);
       await generate({
+        from: "smart_edit",
         mode: "INPAINT",
         maskFileId: mask.id,
         roomType: ctx.room,

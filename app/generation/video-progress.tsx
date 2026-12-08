@@ -1,3 +1,4 @@
+import { track } from "@/services/analytics";
 import { View, Text, Pressable, Animated, Easing, AppState } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
@@ -79,6 +80,7 @@ export default function VideoProgressScreen() {
                 renderStartedAt.current = Date.now();
                 setVideoJobId(created.id);
                 setStatus(created.status);
+                track("video_started", { cost: created.creditsConsumed ?? null });
                 fetchBalance().catch(() => {});
                 // The moment a user has a reason to say yes: something finishes while they are away.
                 requestPushPermission().then(setPushGranted).catch(() => {});

@@ -23,7 +23,12 @@ export default function StudioLayout() {
 
   useEffect(() => {
     // "/studio/style" → "style"; the flow's entry is "/studio" → "index".
-    const step = pathname.replace(/^\/+|\/+$/g, "").split("/").pop() || "index";
+    // A dynamic route's last segment is an id ("/result/<uuid>", "/my-room/<uuid>"); until
+    // 4.1.0 that id went out as the step, so the result and the room screens could not be
+    // told apart and every job was its own "step". The segment before it is the screen.
+    const parts = pathname.replace(/^\/+|\/+$/g, "").split("/").filter(Boolean);
+    const lastPart = parts[parts.length - 1];
+    const step = (lastPart && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(lastPart) ? parts[parts.length - 2] : lastPart) || "index";
     // A re-render on the same screen is not a new step. Without this guard
     // the funnel would count one visit many times and read as engagement.
     if (last.current === step) return;

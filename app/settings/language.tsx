@@ -1,3 +1,4 @@
+import { track } from "@/services/analytics";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { theme } from "@/config/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -58,7 +59,10 @@ export default function LanguageScreen() {
             return (
               <Pressable
                 key={lang.code}
-                onPress={() => setLanguage(lang.code)}
+                onPress={() => {
+                  if (lang.code !== language) track("language_changed", { from: language, to: lang.code });
+                  setLanguage(lang.code);
+                }}
                 style={({ pressed }) => ({
                   transform: [{ scale: pressed && !isSelected ? 0.98 : 1 }],
                 })}

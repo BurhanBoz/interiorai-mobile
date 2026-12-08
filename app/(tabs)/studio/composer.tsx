@@ -284,6 +284,27 @@ export default function ComposerScreen() {
         return () => { cancelled = true; setGuessing(false); };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [photo?.fileId, roomTypes.length, styleList.length]);
+    /*
+     * The second strip never arrives empty-handed in a season (4.1.0, owner 8 Dec 2026).
+     * Outside a season the photo's guess pre-selects a style; a season has no guess, so the
+     * strip arrived with nothing chosen and Create stayed muted for one more tap — in the
+     * mode 86% of photos went to. The season's first theme is selected on arrival, exactly
+     * as a guessed style is: a tap on another theme changes it. The same pass drops a choice
+     * that belongs to the other list — a style left in the store from a redesign is not a
+     * theme (the server refuses it on SEASONAL), and a theme is not a style.
+     */
+    useEffect(() => {
+        if (seasonal) {
+            if (seasonalThemes.length === 0) return;
+            if (!designStyle?.id || !seasonalThemes.some((x) => x.id === designStyle.id)) {
+                setDesignStyle(seasonalThemes[0]);
+            }
+        } else if (designStyle?.id && styleList.length > 0 && !styleList.some((x) => x.id === designStyle.id)) {
+            setDesignStyle(null);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [seasonal, seasonCode, seasonalThemes.length, styleList.length, designStyle?.id]);
+
     // A user's own tap clears the caption for that box.
     const roomTitleCaption = detected.room && roomType?.id
         ? t("studio.detected_from_photo")
@@ -314,12 +335,14 @@ export default function ComposerScreen() {
     const litStyle = useReadyFade(createLit);
 
     /**
-     * First-run tour, second half (2.2.0; anchors moved for v3, 2026-10-10):
-     * the room strip, the style strip, Advanced — pointed at, never opened —
-     * and Create. Waits until both catalogues are on screen, so the strips the
-     * first two steps point at have tiles in them. It no longer waits for a
-     * room type: nothing is preselected now, and pointing at the empty strip
-     * is exactly what the first step is for.
+     * First-run tour (2.2.0) — one step since 4.1.0 (owner, 8 Dec 2026): Create.
+     *
+     * It was three or four mandatory taps (room strip, style strip, Advanced, Create) with
+     * no skip, on the way to a first design that already took eleven. Its reason was that
+     * the room type was easy to miss; the room is read from the photo now (3.0.0) and the
+     * style or theme arrives selected, so the only thing left to point at is the button
+     * and the cost above it. Waits until the catalogues are on screen so the layout under
+     * the spotlight has settled.
      */
     const tour = useFirstRunTour(
         "composer",
@@ -420,7 +443,10 @@ export default function ComposerScreen() {
                             <CompactRow
                                 label={t("studio.advanced")}
                                 detail={t("studio.advanced_hint")}
-                                onPress={() => setSheet("advanced")}
+                                onPress={() => {
+                                    track("advanced_opened", { mode });
+                                    setSheet("advanced");
+                                }}
                             />
                         </View>
                     )}
@@ -514,7 +540,7 @@ export default function ComposerScreen() {
                         onPress={() => {
                             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                             hideResume();
-                            generate();
+                            generate({ from: "composer" });
                         }}
                     />
                 </View>
@@ -524,11 +550,11 @@ export default function ComposerScreen() {
 
             <CoachMarks
                 visible={tour.visible}
-                onFinish={tour.finish}
+                onFinish={() => {
+                    track("tour_finished", { tour: "composer", steps: 1 });
+                    tour.finish();
+                }}
                 steps={[
-                    { target: "composer.room", title: t("studio.which_room"), body: t("tour.room_strip_body"), padding: 4 },
-                    { target: "composer.style", title: t(seasonal ? "tour.theme_title" : "tour.style_title"), body: t(seasonal ? "tour.theme_body" : "tour.style_body"), padding: 4 },
-                    { target: "composer.advanced", title: t("tour.advanced_title"), body: t("tour.advanced_body"), padding: 4 },
                     { target: "composer.generate", title: t("tour.generate_title"), body: t("tour.generate_body"), padding: 0, radius: 22 },
                 ]}
             />

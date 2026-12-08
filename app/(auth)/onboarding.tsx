@@ -1,3 +1,4 @@
+import { track } from "@/services/analytics";
 import { useCallback, useEffect, useState } from "react";
 import {
     ActivityIndicator,
@@ -73,13 +74,19 @@ export default function OnboardingScreen() {
      * thing is Studio or the paywall; three screens each deciding for
      * themselves is how the reinstall case slipped through before.
      */
+    // 4.1.0 — the first screen was on screen; with the event above it is the app's first funnel step.
+    useEffect(() => { track("onboarding_viewed"); }, []);
+
     const start = useCallback(async () => {
         if (busy) return;
         setBusy(true);
         try {
             await guestLogin();
+            track("onboarding_start_tapped", { ok: true });
             router.replace("/");
         } catch {
+            // The guest account could not be made: the user is about to meet a form.
+            track("onboarding_start_tapped", { ok: false });
             router.push("/register");
         } finally {
             setBusy(false);
