@@ -245,4 +245,52 @@ export type AnalyticsEvent =
      * saved row; it cannot see the tap that left for the store.
      */
     | "shop_item_opened"
-    | "shop_item_saved";
+    | "shop_item_saved"
+    /**
+     * 4.1.0 — "saw it / used it / finished it" for every feature (audit of 8 Dec 2026).
+     *
+     * Until here the app could say which tile was tapped and that a paywall opened, and
+     * nothing in between: a generation started, a result seen, a save, the clip, keep-layout,
+     * My Home and the friends' vote left no trace in PostHog. Properties are codes and
+     * numbers only — no text the user typed, no names, no pictures.
+     */
+    // Home (4.1.0: a tile opens the photo sheet; the two doors on top are gone).
+    | "photo_sheet_closed"      // mode, season — the sheet left without a source
+    | "photo_added"             // mode, source, season — a photo came back from the picker and uploaded
+    | "home_tile_tapped"        // rooms — the "My home" tile
+    // The generation itself, whatever screen started it.
+    | "generation_started"      // mode, style, room, preserve_layout, pieces, has_palette, from
+    | "result_viewed"           // feature, mode, style, nth
+    | "result_saved"            // style, feature
+    | "result_fullscreen_opened" // feature
+    | "result_restyle_tapped"   // style, seasonal, door (pick / more / reference)
+    | "result_menu_action"      // action (add_furniture / new_design / reminder / open_room)
+    | "watermark_remove_tapped" // clean
+    | "favorite_toggled"        // on, surface (result / gallery_peek)
+    // The clip.
+    | "video_card_tapped"       // state, locked, affordable
+    | "video_started"           // cost
+    | "video_viewed"            // status
+    // Composer.
+    | "advanced_opened"         // mode
+    | "preserve_layout_toggled" // on
+    | "palette_selected"        // palette
+    | "mask_saved"              // tool, mask_mode, strokes, typed_prompt
+    | "tour_finished"           // tour, steps
+    // Shop this look: the list was on screen (the denominator of opened / saved).
+    | "shop_list_shown"         // count, surface
+    // My Home and the friends' vote.
+    | "room_opened"             // versions, has_share, saved_items
+    | "room_renamed"
+    | "friend_vote_choose_tapped" // versions
+    | "friend_vote_created"     // options
+    | "friend_vote_shared"      // again
+    | "friend_vote_stopped"     // total_votes
+    // Gallery.
+    | "gallery_filter_selected" // filter (all / favorites / activity / room)
+    | "gallery_restyle_tapped"  // designs
+    // The edges of the first session.
+    | "onboarding_viewed"
+    | "onboarding_start_tapped" // ok
+    | "consent_answer"          // answer (accept / decline), version
+    | "language_changed";       // from, to

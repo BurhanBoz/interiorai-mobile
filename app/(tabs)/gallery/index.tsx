@@ -34,6 +34,7 @@ import type { DesignMode } from "@/types/api";
 import { GalleryFilterChip } from "@/components/gallery/GalleryFilterChip";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { theme } from "@/config/theme";
+import { track } from "@/services/analytics";
 
 /*
  * 3.0.0 (owner, 20 Oct 2026) — the gallery is grouped by the PHOTO, not a flat grid.
@@ -185,12 +186,15 @@ export default function GalleryScreen() {
     }
   }, [params.filter]);
 
+  // 4.1.0: wired. This handler existed with no caller — the chip filtered a list nothing
+  // could add to. The heart on each card and in the long-press peek calls it now.
   const handleToggleFavorite = useCallback(
-    (outputId: string) => {
+    (outputId: string, surface: "gallery" | "gallery_peek") => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      track("favorite_toggled", { on: !isFavorite(outputId), surface });
       toggleFavorite(outputId);
     },
-    [toggleFavorite],
+    [toggleFavorite, isFavorite],
   );
   const allJobIds = useRef(new Set<string>());
 
@@ -410,6 +414,7 @@ export default function GalleryScreen() {
   /** "Another style on this room" — utils/restyleRoom, shared with the room screen. */
   const restyleGroup = useCallback((g: { inputFileId: string; items: GalleryOutput[] }) => {
     const first = g.items[0];
+    track("gallery_restyle_tapped", { designs: g.items.length });
     restyleRoom({ inputFileId: g.inputFileId, designMode: first.designMode, roomTypeName: first.roomTypeName });
   }, []);
 
@@ -440,6 +445,7 @@ export default function GalleryScreen() {
           title={title}
           caption={caption}
           favorited={favorited}
+          onToggleFavorite={() => handleToggleFavorite(item.outputId, "gallery")}
           enterDelay={
             entranceArmed.current && flatIndex < ENTER_CAP ? flatIndex * ENTER_STAGGER : null
           }
@@ -453,7 +459,7 @@ export default function GalleryScreen() {
     // favoriteIds: isFavorite is a stable store function, so the ids are
     // what tells this callback a heart changed.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [authHeaders, handleTap, handleLongPress, isFavorite, favoriteIds, catalogLabel, t, i18n.language, reduceMotion],
+    [authHeaders, handleTap, handleLongPress, handleToggleFavorite, isFavorite, favoriteIds, catalogLabel, t, i18n.language, reduceMotion],
   );
 
   const renderGroup = useCallback(
@@ -475,24 +481,33 @@ export default function GalleryScreen() {
       );
       return (
         <View style={{ gap: 8 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: EDGE, gap: 12 }}>
-            {opensRoom ? (
-              <Pressable
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  router.push(`/my-room/${g.inputFileId}` as never);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`${heading}. ${t("gallery.open_room")}`}
-                hitSlop={{ top: 12, bottom: 8 }}
-                style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1, minHeight: 24 }}
-              >
+          {/* 4.1.0: the whole heading row is the door to the room, 44pt tall — it was the
+              13pt text alone, and nobody found My Home behind it. */}
+          {opensRoom ? (
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync();
+                router.push(`/my-room/${g.inputFileId}` as never);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${heading}. ${t("gallery.open_room")}`}
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: EDGE, gap: 12, minHeight: 44, marginVertical: -10 }}
+            >
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 }}>
+                <Ionicons name="home-outline" size={15} color={U.accentBright} />
                 {headingText}
-                <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={14} color={U.accentBright} />
-              </Pressable>
-            ) : headingText}
-            <Text style={{ ...V.caption, color: U.inkMuted }}>{when}</Text>
-          </View>
+              </View>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                <Text style={{ ...V.caption, color: U.inkMuted }}>{when}</Text>
+                <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={16} color={U.accentBright} />
+              </View>
+            </Pressable>
+          ) : (
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: EDGE, gap: 12 }}>
+              {headingText}
+              <Text style={{ ...V.caption, color: U.inkMuted }}>{when}</Text>
+            </View>
+          )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: EDGE, gap: 8 }}>
             {g.items.map((o, k) => renderCard(o, CARD_H, base + k))}
             {g.items.length === 1 ? (
@@ -544,6 +559,9 @@ export default function GalleryScreen() {
 
   const pickFilter = (value: string) => {
     Haptics.selectionAsync();
+    track("gallery_filter_selected", {
+      filter: value === FILTER_ALL ? "all" : value === FILTER_FAVORITES ? "favorites" : value === FILTER_ACTIVITY ? "activity" : "room",
+    });
     setActiveRoomFilter(value);
   };
 
@@ -752,6 +770,32 @@ export default function GalleryScreen() {
           >
             <Ionicons name="close" size={22} color="#fff" />
           </Pressable>
+          {previewItem && (
+            <Pressable
+              onPress={() => handleToggleFavorite(previewItem.outputId, "gallery_peek")}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={t("gallery.filter_favorites")}
+              accessibilityState={{ selected: favoriteIds.includes(previewItem.outputId) }}
+              style={{
+                position: "absolute",
+                top: 56,
+                right: 20,
+                width: 40,
+                height: 40,
+                borderRadius: theme.radius.lg,
+                backgroundColor: "rgba(0,0,0,0.6)",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Ionicons
+                name={favoriteIds.includes(previewItem.outputId) ? "heart" : "heart-outline"}
+                size={20}
+                color={favoriteIds.includes(previewItem.outputId) ? U.accentBright : "#fff"}
+              />
+            </Pressable>
+          )}
           {previewItem && (
             <View
               style={{

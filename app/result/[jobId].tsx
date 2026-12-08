@@ -5,7 +5,8 @@
  * large framed card shows the design; a BEFORE / AFTER pill on it replaces the
  * drag slider, and the fullscreen viewer is the same Modal as before. Under it,
  * in order: Save (gold, two thirds) + Share, the room video as a "Walk through
- * it" card, and "Try another style" as one row of thumbnails. Add furniture,
+ * it" card, and "Try another style" as one row of thumbnails (4.1.0: "Shop
+ * this look" sits between Save/Share and the video card). Add furniture,
  * New design and the credits-refill reminder moved behind the header's "…"
  * menu — they are still one tap from the screen, but the screen itself shows
  * the design and its actions, nothing else (owner's rule). On arrival the
@@ -87,6 +88,8 @@ import { AnotherStyleRow } from "@/components/result/AnotherStyleRow";
 import { HeaderButton } from "@/components/ui/HeaderButton";
 import { ShopTheLook } from "@/components/result/ShopTheLook";
 import { outputCacheKey } from "@/utils/outputCacheKey";
+import { useFavoritesStore } from "@/stores/favoritesStore";
+import { isFeatureLocked } from "@/components/studio/featureCatalog";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const IMAGE_WIDTH = SCREEN_WIDTH - 48;
@@ -163,6 +166,10 @@ export default function ResultDetailScreen() {
   const [seedCopied, setSeedCopied] = useState(false);
   // Tap on a generated image → fullscreen modal. Null = closed.
   const [fullscreenUrl, setFullscreenUrl] = useState<string | null>(null);
+  // The "…" sheet as state as well as a ref (menuOnScreen): the source question below has
+  // to re-render to stand aside for it. 4.1.0 — its timer used to fire under the fullscreen
+  // viewer or this sheet, and two modals at once left the screen dead to touch.
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Gate the upscale button by plan. CRITICAL: must use the EFFECTIVE
   // credit rules — during the 7-day welcome bonus the user is MAX-tier
@@ -273,10 +280,9 @@ export default function ResultDetailScreen() {
     (async () => {
       try {
         const data = await getJob(jobId);
-        console.log("[Result] Job response:", JSON.stringify(data, null, 2));
         setJob(data);
-      } catch (err) {
-        console.log("[Result] Error fetching job:", err);
+      } catch {
+        // The "something went wrong" state below is what a failed read shows.
       } finally {
         setLoading(false);
       }
@@ -420,6 +426,7 @@ export default function ResultDetailScreen() {
   const handleRemoveWatermark = () => {
     if (!firstResultAfterUrl) return;
     Haptics.selectionAsync();
+    track("watermark_remove_tapped", { clean: cleanPromised });
     hideResumeWatermark();
     router.push({
       pathname: "/paywall",
@@ -465,6 +472,24 @@ export default function ResultDetailScreen() {
   useEffect(() => {
     if (successCount >= 2) signalValue("second_result");
   }, [successCount, signalValue]);
+  // 4.1.0 — the result was on screen. Once per job per visit, pictures only (a clip
+  // reports `video_viewed` from its own screen). Until here the only trace of a result
+  // seen was a route segment that was the job's UUID.
+  const viewedJob = useRef<string | null>(null);
+  useEffect(() => {
+    if (!job || outputs.length === 0 || viewedJob.current === job.id) return;
+    if (job.jobType === "VIDEO" || (outputs[0]?.mimeType ?? "").startsWith("video/")) return;
+    viewedJob.current = job.id;
+    track("result_viewed", {
+      feature: job.featureCode ?? null,
+      mode: job.designMode ?? null,
+      style: job.designStyleName ?? null,
+      nth: successCount,
+    });
+    // successCount settles a tick after the outputs arrive; the first value is good enough
+    // to tell a first result from a later one, which is all `nth` is for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job?.id, outputs.length]);
   useEffect(() => {
     if (outputs.length === 0) return;
     const timer = setTimeout(() => {
@@ -621,6 +646,7 @@ export default function ResultDetailScreen() {
     // C1: a download is the strongest quality vote we have — the user is
     // taking this render OUT of the app. Fire-and-forget by contract.
     if (currentOutput?.id) sendOutputSignal(currentOutput.id, "DOWNLOAD");
+    track("result_saved", { style: job?.designStyleName ?? null, feature: job?.featureCode ?? null });
     signalValue("save");
     // No auth headers — see getOutputImageUrl.
     await saveToPhotos(url, {
@@ -654,12 +680,13 @@ export default function ResultDetailScreen() {
     const style = designStyles.find((s) => s.code === code);
     if (!style || restyling || videoSubmitting) return;
     Haptics.selectionAsync();
+    track("result_restyle_tapped", { style: code, seasonal: seasonalJob, door: "pick" });
     setRestyleCode(code);
     setDesignStyle(style);
     try {
       // The style goes in explicitly — generate() would otherwise use the
       // style of the render it was built in (see useGenerate).
-      await generate({ designStyle: style });
+      await generate({ designStyle: style, from: "result_restyle" });
     } finally {
       setRestyleCode(null);
     }
@@ -703,6 +730,7 @@ export default function ResultDetailScreen() {
     // Looking closer is a value signal too (2.3.3); the ask waits for the
     // viewer to close — it is a Modal, see useReviewPrompt's isBlocked.
     signalValue("fullscreen");
+    track("result_fullscreen_opened", { feature: job.featureCode ?? null });
     setFullscreenUrl(getOutputImageUrl(job.id, currentOutput));
   };
 
@@ -745,6 +773,44 @@ export default function ResultDetailScreen() {
     backToStudioThen("/studio/composer");
   };
 
+  /** The photo this design was made from, when the design is a room's own (not an upscale, an expand or a clip). */
+  const roomOfJob =
+    job?.inputFile?.id && !job.parentJobId && (job.jobType == null || job.jobType === "INTERIOR_DESIGN")
+      ? job.inputFile.id
+      : null;
+
+  /*
+   * Favourite (4.1.0). The gallery has had a Favorites chip since v2 and, since the v3
+   * redesign, nothing that could add to it. The heart is in the header beside "…": a
+   * state of the design, not an action that leaves the app like Save and Share.
+   */
+  const favoriteIds = useFavoritesStore((s) => s.ids);
+  const toggleFavorite = useFavoritesStore((s) => s.toggle);
+  const favorited = currentOutput ? favoriteIds.includes(currentOutput.id) : false;
+  const handleFavorite = () => {
+    if (!currentOutput) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    track("favorite_toggled", { on: !favorited, surface: "result" });
+    toggleFavorite(currentOutput.id);
+  };
+
+  /*
+   * "Reference" in the another-style row = "Copy this look". A plan that includes it goes
+   * to the reference step with this room still loaded; until 4.1.0 the thumbnail opened
+   * the paywall for everyone, Pro subscribers included (AnotherStyleRow).
+   */
+  const referenceLocked = isFeatureLocked("STYLE_TRANSFER", effectiveTier)
+    || (effectiveFeatures.length > 0
+      && !(effectiveFeatures.find((f) => f.featureCode === "STYLE_TRANSFER")?.enabled ?? true));
+  const handleReference = () => {
+    Haptics.selectionAsync();
+    track("result_restyle_tapped", { style: null, seasonal: false, door: "reference" });
+    hideResumeRestyle();
+    setStudioMode("STYLE_TRANSFER");
+    // Not a push from here: see utils/tabNavigation. The studio still holds this photo.
+    backToStudioThen("/studio/style-transfer");
+  };
+
   /**
    * The header's "…" (v3): the three things that used to sit under the
    * design and did not fit the framed card — Add furniture, New design, and
@@ -754,22 +820,34 @@ export default function ResultDetailScreen() {
    */
   const handleMore = () => {
     Haptics.selectionAsync();
-    const items: { label: string; run: () => void }[] = [
+    const roomFileId = roomOfJob;
+    const items: { label: string; action: string; run: () => void }[] = [
+      // 4.1.0: the way from a design to its room (My Home). There was none.
+      ...(roomFileId
+        ? [{ label: t("gallery.open_room"), action: "open_room", run: () => router.push(`/my-room/${roomFileId}` as never) }]
+        : []),
       {
         label: t("studio.add_furniture"),
+        action: "add_furniture",
         run: handleAddFurniture,
       },
-      { label: t("result.new_design"), run: handleNewDesign },
+      { label: t("result.new_design"), action: "new_design", run: handleNewDesign },
       {
         label: remind ? t("result.reminder_turn_off") : t("result.remind_me"),
+        action: "reminder",
         run: () => { void handleRemindChange(!remind); },
       },
     ];
     const done = (i: number | undefined) => {
       menuOnScreen.current = false;
-      if (i != null && i < items.length) items[i].run();
+      setMenuOpen(false);
+      if (i != null && i < items.length) {
+        track("result_menu_action", { action: items[i].action });
+        items[i].run();
+      }
     };
     menuOnScreen.current = true;
+    setMenuOpen(true);
     if (Platform.OS === "ios") {
       ActionSheetIOS.showActionSheetWithOptions(
         {
@@ -820,6 +898,11 @@ export default function ResultDetailScreen() {
   const handleVideo = async () => {
     if (!job || !currentOutput || videoSubmitting) return;
     Haptics.selectionAsync();
+    track("video_card_tapped", {
+      state: videoState,
+      locked: !videoFeatureEnabled,
+      affordable: videoCost == null ? null : canAfford(videoCost),
+    });
 
     if (videoState === "watch" && video) {
       router.push(`/result/${video.id}` as never);
@@ -955,6 +1038,13 @@ export default function ResultDetailScreen() {
           >
             {kicker}
           </Text>
+          <HeaderButton
+            icon={favorited ? "heart" : "heart-outline"}
+            label={t("gallery.filter_favorites")}
+            tint={favorited ? U.accentBright : undefined}
+            selected={favorited}
+            onPress={handleFavorite}
+          />
           <HeaderButton icon="ellipsis-horizontal" label={t("result.more_actions")} onPress={handleMore} />
         </View>
 
@@ -1055,6 +1145,18 @@ export default function ResultDetailScreen() {
           </Pressable>
         </Rise>
 
+        {/* Shop this look. 4.0.0 put it last on the screen, under five actions, and it
+            went unseen: one piece saved and none opened in the 30 days to 8 Dec. 4.1.0
+            (owner): directly under Save and Share, as one swipeable row of pieces — a fixed
+            height, so the list arriving moves what is under it once and by a known amount.
+            Still absent unless the design has a list; a chain job (upscale, expand) has
+            none of its own and its input is not a room. */}
+        {!isChainJob && !job.parentJobId && (
+          <Rise shown={actionsShown} index={1} reduceMotion={reduceMotion}>
+            <ShopTheLook jobId={job.id} inputFileId={job.inputFile?.id ?? null} />
+          </Rise>
+        )}
+
         {/* 🔴 Static styles on every Pressable here, never `style={({ pressed }) => …}`: in this
             app's NativeWind setup the function form was dropped whole on the v3 rows (simulator,
             10 Oct) — no background, no row layout. */}
@@ -1063,7 +1165,7 @@ export default function ResultDetailScreen() {
             reads the frame at its own size). The resume note is the one the
             paywall left when it was opened from here. */}
         {!isAlreadyUpscaled && (
-          <Rise shown={actionsShown} index={1} reduceMotion={reduceMotion} style={{ marginTop: 16 }}>
+          <Rise shown={actionsShown} index={2} reduceMotion={reduceMotion} style={{ marginTop: 16 }}>
             {resumeVideo && (
               <View style={{ marginBottom: 10 }}>
                 <ResumeNote text={t("resume.video", { cta: t("result.video_walk_title") })} />
@@ -1086,7 +1188,7 @@ export default function ResultDetailScreen() {
         {/* New design, under the clip card too (owner, 11 Oct): the "…" menu
             keeps it, but the next room should not hide behind a menu. Back to
             Studio's first screen. */}
-        <Rise shown={actionsShown} index={2} reduceMotion={reduceMotion} style={{ marginTop: 12 }}>
+        <Rise shown={actionsShown} index={3} reduceMotion={reduceMotion} style={{ marginTop: 12 }}>
           <Pressable
             onPress={handleNewDesign}
             accessibilityRole="button"
@@ -1110,7 +1212,7 @@ export default function ResultDetailScreen() {
             a different room and charge for it. So it shows only when the
             two match, which is always true straight after a generation. */}
         {showRestyle && (
-          <Rise shown={actionsShown} index={3} reduceMotion={reduceMotion} style={{ marginTop: 16 }}>
+          <Rise shown={actionsShown} index={4} reduceMotion={reduceMotion} style={{ marginTop: 16 }}>
             {resumeRestyle && (
               <View style={{ marginBottom: 10 }}>
                 <ResumeNote text={t("resume.restyle")} />
@@ -1123,9 +1225,15 @@ export default function ResultDetailScreen() {
               }
               cost={restyleCost}
               onPick={handleRestyle}
-              onLocked={() => router.push("/paywall?source=RESULT_STYLE" as never)}
+              onLocked={() => {
+                track("result_restyle_tapped", { style: null, seasonal: seasonalJob, door: "reference_locked" });
+                router.push("/paywall?source=RESULT_STYLE" as never);
+              }}
+              referenceLocked={referenceLocked}
+              onReference={handleReference}
               // Every other style: the composer, the same photo still loaded.
               onMore={() => {
+                track("result_restyle_tapped", { style: null, seasonal: seasonalJob, door: "more" });
                 hideResumeRestyle();
                 // Not a push from here: that stacks a second tab navigator
                 // (see utils/tabNavigation). The studio still holds this photo.
@@ -1137,16 +1245,6 @@ export default function ResultDetailScreen() {
           </Rise>
         )}
 
-        {/* Shop this look (4.0.0) — last on the screen, and absent unless the
-            design has a furniture list: the card and its actions above keep
-            the first screenful to themselves (owner's rule, v3), and a list
-            that arrives late pushes nothing down. A chain job (upscale,
-            expand) has no list of its own and its input is not a room. */}
-        {!isChainJob && !job.parentJobId && (
-          <Rise shown={actionsShown} index={4} reduceMotion={reduceMotion}>
-            <ShopTheLook jobId={job.id} inputFileId={job.inputFile?.id ?? null} />
-          </Rise>
-        )}
       </ScrollView>
 
       {/* ── Tam ekran, yakınlaştırılabilir ────────────────────────────────
@@ -1198,7 +1296,10 @@ export default function ResultDetailScreen() {
           account ask is not up. Second result or later, once per identity
           (the sheet keeps that flag itself). */}
       <SourceSheet
-        enabled={outputs.length > 0 && successCount >= 2 && ratingTurn === "clear" && !accountAskOnScreen}
+        enabled={
+          outputs.length > 0 && successCount >= 2 && ratingTurn === "clear" && !accountAskOnScreen
+          && fullscreenUrl == null && !menuOpen
+        }
       />
     </SafeAreaView>
   );

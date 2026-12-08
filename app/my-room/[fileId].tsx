@@ -50,6 +50,7 @@ import { RoomTitle } from "@/components/room/RoomTitle";
 import { VersionCard } from "@/components/room/VersionCard";
 import { AskFriendCard } from "@/components/room/AskFriendCard";
 import { ShopItemRow } from "@/components/shop/ShopItemRow";
+import { track } from "@/services/analytics";
 import type { RoomDetail, ShopItem } from "@/types/api";
 
 const U = theme.umber;
@@ -85,6 +86,7 @@ export default function MyRoomScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const roomRef = useRef<RoomDetail | null>(null);
   roomRef.current = room;
+  const openedReported = useRef(false);
 
   /**
    * Read the room. A failure only becomes the error state when there is
@@ -99,6 +101,16 @@ export default function MyRoomScreen() {
       const data = await getRoomByFile(fileId);
       setRoom(data);
       setFailed(false);
+      // 4.1.0 — the room was on screen, once per visit (the read repeats on every focus
+      // and every vote poll). My Home had no event of any kind until here.
+      if (!openedReported.current) {
+        openedReported.current = true;
+        track("room_opened", {
+          versions: data.designs?.length ?? 0,
+          has_share: Boolean(data.share),
+          saved_items: data.shopList?.length ?? 0,
+        });
+      }
     } catch {
       if (!roomRef.current) setFailed(true);
     }
@@ -167,6 +179,7 @@ export default function MyRoomScreen() {
     try {
       const saved = await renameRoom(room.id, name);
       setRoom((r) => (r ? { ...r, name: saved.name } : r));
+      track("room_renamed");
     } catch (e) {
       Alert.alert(t("errors.generic"));
       throw e;
@@ -189,6 +202,7 @@ export default function MyRoomScreen() {
 
   const startSelecting = () => {
     Haptics.selectionAsync();
+    track("friend_vote_choose_tapped", { versions: versions.length });
     setPicked([]);
     setSelecting(true);
     scrollRef.current?.scrollTo({ y: Math.max(0, versionsY.current - 12), animated: true });
@@ -218,6 +232,8 @@ export default function MyRoomScreen() {
       setSelecting(false);
       setPicked([]);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track("friend_vote_created", { options: picked.length });
+      track("friend_vote_shared", { again: false });
       openShareSheet(share.url);
     } catch {
       Alert.alert(t("errors.generic"));
@@ -230,7 +246,9 @@ export default function MyRoomScreen() {
     if (!room || stopping) return;
     setStopping(true);
     try {
+      const totalVotes = room.share?.totalVotes ?? null;
       await revokeShare(room.id);
+      track("friend_vote_stopped", { total_votes: totalVotes });
       setRoom((r) => (r ? { ...r, share: null } : r));
       setConfirmStop(false);
     } catch {
@@ -448,7 +466,11 @@ export default function MyRoomScreen() {
             thumbs={thumbs}
             labelOf={(label) => catalogLabel("style", label)}
             onChoose={startSelecting}
-            onShareAgain={() => { if (room.share) openShareSheet(room.share.url); }}
+            onShareAgain={() => {
+              if (!room.share) return;
+              track("friend_vote_shared", { again: true });
+              openShareSheet(room.share.url);
+            }}
             onStop={() => setConfirmStop(true)}
           />
         </View>

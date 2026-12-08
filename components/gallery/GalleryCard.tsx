@@ -38,6 +38,8 @@ export interface GalleryCardProps {
     title: string;
     caption: string;
     favorited: boolean;
+    /** The heart on the card (4.1.0). Omit to draw the favourite as a state only. */
+    onToggleFavorite?: () => void;
     /** ms before the entrance starts, or null to render settled (no entrance). */
     enterDelay: number | null;
     reduceMotion: boolean;
@@ -48,7 +50,7 @@ export interface GalleryCardProps {
 
 export function GalleryCard({
     width, height, imageUrl, headers, kind, qualityTier, title, caption,
-    favorited, enterDelay, reduceMotion, accessibilityLabel, onPress, onLongPress,
+    favorited, onToggleFavorite, enterDelay, reduceMotion, accessibilityLabel, onPress, onLongPress,
 }: GalleryCardProps) {
     const { t } = useTranslation();
     const animateIn = enterDelay !== null && !reduceMotion;
@@ -169,19 +171,37 @@ export function GalleryCard({
                     </View>
                 ) : null}
 
-                {/* Top-right: a state, not a control — toggling lives on the
-                    result screen, as it did before v3. */}
-                {favorited ? (
-                    <View
-                        pointerEvents="none"
+                {/* Top-right: the heart. Until 4.1.0 it was a state only and nothing in the
+                    app could set it — the Favorites chip above the grid filtered a list that
+                    was always empty. It is a control now: 32pt drawn, 44pt to the thumb, and
+                    its own press — the card under it does not open. */}
+                {onToggleFavorite ? (
+                    <Pressable
+                        onPress={onToggleFavorite}
+                        hitSlop={6}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("gallery.filter_favorites")}
+                        accessibilityState={{ selected: favorited }}
                         style={{
-                            position: "absolute", top: 10, right: 10,
+                            position: "absolute", top: 8, right: 8,
                             width: 32, height: 32, borderRadius: 16,
                             backgroundColor: U.photoChrome,
                             alignItems: "center", justifyContent: "center",
                         }}
                     >
-                        <Ionicons name="heart" size={16} color={U.accentBright} />
+                        <Ionicons name={favorited ? "heart" : "heart-outline"} size={17} color={favorited ? U.accentBright : "#fff"} />
+                    </Pressable>
+                ) : favorited ? (
+                    <View
+                        pointerEvents="none"
+                        style={{
+                            position: "absolute", top: 8, right: 8,
+                            width: 32, height: 32, borderRadius: 16,
+                            backgroundColor: U.photoChrome,
+                            alignItems: "center", justifyContent: "center",
+                        }}
+                    >
+                        <Ionicons name="heart" size={17} color={U.accentBright} />
                     </View>
                 ) : null}
             </Pressable>

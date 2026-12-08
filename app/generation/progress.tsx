@@ -227,7 +227,7 @@ export default function GenerationProgressScreen() {
   const handleRetry = () => {
     // Replace, not push: the retry's own progress screen takes this one's place.
     setErrorMessage(null);
-    generate({ replace: true });
+    generate({ replace: true, from: "retry" });
   };
 
   // "About this style" is a first-generation teaching card (2026-07 tester

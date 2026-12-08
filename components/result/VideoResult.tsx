@@ -96,6 +96,11 @@ export function VideoResult({
   const fetchBalance = useCreditStore((s) => s.fetchBalance);
   const [job, setJob] = useState<JobResponse>(initialJob);
   useEffect(() => setJob(initialJob), [initialJob]);
+  // 4.1.0 — the clip's own screen was opened; `status` says whether there was a clip to watch yet.
+  useEffect(() => {
+    track("video_viewed", { status: initialJob.status });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialJob.id]);
 
   useJobPolling(
     isTerminal(job.status) ? null : job.id,

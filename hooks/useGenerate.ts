@@ -9,6 +9,7 @@ import { useCreditCost } from "@/hooks/useCreditCost";
 import { createJob } from "@/services/jobs";
 import { usePendingGenerationStore } from "@/stores/pendingGenerationStore";
 import { aspectRatioFor } from "@/hooks/useImagePicker";
+import { track } from "@/services/analytics";
 import type { CatalogItemResponse, DesignMode } from "@/types/api";
 
 /**
@@ -77,6 +78,8 @@ export type GenerateOverrides = {
   prompt?: string;
   /** Replace the current screen with the progress screen instead of pushing it. */
   replace?: boolean;
+  /** Which screen asked, for `generation_started`. Not sent to the server. */
+  from?: "composer" | "result_restyle" | "smart_edit" | "retry";
 };
 
 export function useGenerate() {
@@ -182,6 +185,19 @@ export function useGenerate() {
       // Generate opens the progress screen at once and the request finishes there
       // (pendingGenerationStore): the plan Claude writes before the server answers
       // takes 40-75 s, too long to hold the user on a frozen composer.
+      // 4.1.0 — a generation was asked for and the wallet could pay: the event the funnel
+      // was missing between "saw the composer" and a job row. Codes only. Analytics never
+      // throws (services/analytics), so nothing here can stand between the tap and the job.
+      track("generation_started", {
+        mode,
+        style: style.code ?? null,
+        room: room.code ?? null,
+        preserve_layout: preserveLayout,
+        pieces: mode === "INPAINT" ? 0 : objectRefs.length,
+        has_palette: Boolean(colorPalette),
+        from: overrides?.from ?? "composer",
+      });
+
       const pendingId = Crypto.randomUUID();
       const pending = usePendingGenerationStore.getState();
       pending.start(pendingId);

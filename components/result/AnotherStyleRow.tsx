@@ -18,8 +18,9 @@ const THUMB = 44;
  *
  * <p>Same doors as before, smaller: two styles the user has not used on this
  * room (each tap re-runs the generation through the screen's handleRestyle —
- * one charge path, see useGenerate), Reference — the PRO one, which taps
- * through to the paywall rather than pretending to be available — and "+",
+ * one charge path, see useGenerate), Reference — "Copy this look": the paywall
+ * for a plan without it, the reference step itself for a plan that has it
+ * (until 4.1.0 it opened the paywall for Pro subscribers too) — and "+",
  * every other style, which opens the composer with the same photo still
  * loaded. The current style is excluded: offering the thing they are already
  * looking at is the one option that cannot be interesting.
@@ -28,7 +29,7 @@ const THUMB = 44;
  * tap.
  */
 export function AnotherStyleRow({
-    currentStyleCode, cost, onPick, onLocked, onMore, busy, pendingCode, seasonal = false,
+    currentStyleCode, cost, onPick, onLocked, onReference, referenceLocked, onMore, busy, pendingCode, seasonal = false,
 }: {
     /** Cozy Christmas (2.5.0): offer the other themes instead of styles, no PRO door. */
     seasonal?: boolean;
@@ -36,6 +37,9 @@ export function AnotherStyleRow({
     cost: number | null | undefined;
     onPick: (code: string) => void;
     onLocked: () => void;
+    /** The plan includes "Copy this look": the thumbnail opens the reference step. */
+    onReference: () => void;
+    referenceLocked: boolean;
     onMore: () => void;
     busy: boolean;
     /** The style whose render is being submitted — it carries the spinner. */
@@ -105,10 +109,10 @@ export function AnotherStyleRow({
                 ))}
 
                 {!seasonal && <Pressable
-                    onPress={onLocked}
+                    onPress={referenceLocked ? onLocked : onReference}
                     disabled={busy}
                     accessibilityRole="button"
-                    accessibilityLabel={`${t("result.reference_style")}. PRO`}
+                    accessibilityLabel={referenceLocked ? `${t("result.reference_style")}. PRO` : t("result.reference_style")}
                     style={{ width: THUMB, height: THUMB, borderRadius: theme.v2Layout.radius.thumb, overflow: "hidden", backgroundColor: U.surface, opacity: busy ? 0.5 : 1 }}
                 >
                     <Image
@@ -116,14 +120,16 @@ export function AnotherStyleRow({
                         style={{ width: "100%", height: "100%" }}
                         contentFit="cover"
                     />
-                    <View style={{
-                        position: "absolute", left: 0, right: 0, bottom: 0,
-                        backgroundColor: U.photoChrome, paddingVertical: 1, alignItems: "center",
-                    }}>
-                        <Text style={{ fontFamily: "Inter-Bold", fontSize: 7.5, letterSpacing: 0.8, color: U.accentBright }}>
-                            PRO
-                        </Text>
-                    </View>
+                    {referenceLocked ? (
+                        <View style={{
+                            position: "absolute", left: 0, right: 0, bottom: 0,
+                            backgroundColor: U.photoChrome, paddingVertical: 1, alignItems: "center",
+                        }}>
+                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 7.5, letterSpacing: 0.8, color: U.accentBright }}>
+                                PRO
+                            </Text>
+                        </View>
+                    ) : null}
                 </Pressable>}
 
                 <Pressable

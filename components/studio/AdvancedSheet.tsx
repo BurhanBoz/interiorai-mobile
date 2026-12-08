@@ -6,6 +6,7 @@ import { theme } from "@/config/theme";
 import { useStudioStore } from "@/stores/studioStore";
 import { usePlanPermission } from "@/hooks/useEntitlement";
 import { BottomSheet } from "./BottomSheet";
+import { track } from "@/services/analytics";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -118,7 +119,10 @@ export function AdvancedSheet({ onClose }: { onClose: () => void }) {
                             label={t("studio.palette_none")}
                             colors={null}
                             selected={!colorPalette}
-                            onPress={() => setColorPalette("")}
+                            onPress={() => {
+                                track("palette_selected", { palette: "none" });
+                                setColorPalette("");
+                            }}
                         />
                         {PALETTE_THEMES.map((p) => {
                             const encoded = encodePalette(p.colors);
@@ -128,7 +132,10 @@ export function AdvancedSheet({ onClose }: { onClose: () => void }) {
                                     label={t(p.labelKey)}
                                     colors={p.colors}
                                     selected={colorPalette === encoded}
-                                    onPress={() => setColorPalette(colorPalette === encoded ? "" : encoded)}
+                                    onPress={() => {
+                                        track("palette_selected", { palette: colorPalette === encoded ? "none" : p.id });
+                                        setColorPalette(colorPalette === encoded ? "" : encoded);
+                                    }}
                                 />
                             );
                         })}
@@ -185,7 +192,13 @@ export function AdvancedSheet({ onClose }: { onClose: () => void }) {
                             <Text style={{ ...V.row, color: U.ink, flex: 1 }}>
                                 {t("studio.preserve_layout")}
                             </Text>
-                            <Toggle value={preserveLayout} onChange={setPreserveLayout} />
+                            <Toggle
+                                value={preserveLayout}
+                                onChange={(on) => {
+                                    track("preserve_layout_toggled", { on });
+                                    setPreserveLayout(on);
+                                }}
+                            />
                         </View>
                     )}
                 </ScrollView>
