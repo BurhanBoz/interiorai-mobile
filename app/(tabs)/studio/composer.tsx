@@ -414,7 +414,7 @@ export default function ComposerScreen() {
                     photo leaves the device, so this button was a second
                     copy of a statement that had already been made. It is
                     still reachable from Settings. */}
-                <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 10 }}>
+                <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 10, paddingBottom: 20 }}>
                     {/* Cozy Christmas has no palette and no intensity to set — the
                         prompt is the theme and the room stays as it is — so the row
                         would open a sheet of controls that do nothing. The tour
@@ -872,7 +872,14 @@ function CreateButton({
 
 /* ── compact rows ───────────────────────────────────────────────────── */
 
-/** Advanced: a label, what is inside it, a chevron. */
+/**
+ * Advanced: a label, what is inside it, a chevron.
+ *
+ * 4.1.0 (owner, 8 Dec 2026): it read as a caption glued to the footer, not as something to
+ * press. It is now a row of its own height with the sliders mark in gold at its head, a gold
+ * hairline and a gold chevron — the same vocabulary as every other door on this screen — and
+ * the block it closes keeps a gap above the footer.
+ */
 function CompactRow({ label, detail, onPress }: { label: string; detail?: string; onPress: () => void }) {
     return (
         <Pressable
@@ -880,29 +887,37 @@ function CompactRow({ label, detail, onPress }: { label: string; detail?: string
             accessibilityRole="button"
             accessibilityLabel={detail ? `${label}, ${detail}` : label}
             style={{
-                minHeight: 48,
-                paddingHorizontal: 16,
+                minHeight: 58,
+                paddingStart: 12,
+                paddingEnd: 14,
                 borderRadius: R.tile,
                 backgroundColor: U.surface,
                 borderWidth: 1,
-                borderColor: U.lineNeutral,
+                borderColor: "rgba(221,180,119,0.35)",
                 flexDirection: "row",
                 alignItems: "center",
-                justifyContent: "space-between",
                 gap: 12,
             }}
         >
-            <Text style={{ ...V.row, color: U.ink }} numberOfLines={1}>
-                {label}
-            </Text>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}>
+            <View
+                style={{
+                    width: 34, height: 34, borderRadius: 17, backgroundColor: U.lineAccent,
+                    alignItems: "center", justifyContent: "center",
+                }}
+            >
+                <Ionicons name="options-outline" size={18} color={U.accentBright} />
+            </View>
+            <View style={{ flex: 1 }}>
+                <Text style={{ ...V.row, color: U.ink }} numberOfLines={1}>
+                    {label}
+                </Text>
                 {detail ? (
-                    <Text style={{ ...V.rowQuiet, color: U.inkMuted, flexShrink: 1 }} numberOfLines={1}>
+                    <Text style={{ ...V.rowQuiet, fontSize: 12.5, lineHeight: 17, color: U.inkMuted }} numberOfLines={1}>
                         {detail}
                     </Text>
                 ) : null}
-                <Chevron color={U.inkMuted} />
             </View>
+            <Chevron color={U.accentBright} />
         </Pressable>
     );
 }
