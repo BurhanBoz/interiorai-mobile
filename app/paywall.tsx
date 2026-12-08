@@ -128,6 +128,13 @@ const SELECT_PACK = "PACK";
  * stays on the same screen, one tap below. Subscribers never see this arrangement.
  */
 const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK]);
+/**
+ * Placements where a pack would NOT buy what was reached for (4.2): the Pro-only tools and the
+ * room video are opened by a plan, not by credits, so the pack is not offered beside them.
+ * Everywhere else a free user finds the one-off pack on the screen — leading at the
+ * PACK_FIRST placements, as the third row at the rest (owner, 8 Dec).
+ */
+const PLAN_ONLY_SOURCES = new Set(["RESULT_STYLE", "FEATURE_TILE", SOURCE_RESULT_VIDEO]);
 /** Placements that arrive with the user's own design, shown before and after as the hero. */
 const OWN_PAIR_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_WATERMARK]);
 
@@ -234,12 +241,12 @@ export default function PaywallScreen() {
     // phone and leaves both plan rows, the button and the terms in view. Never
     // below 220pt — an SE scrolls the picture, never the button.
     const insets = useSafeAreaInsets();
-    const heroHeight = Math.round(Math.min(350, Math.max(220, Dimensions.get("window").height * 0.39)));
+    const heroHeight = Math.round(Math.min(410, Math.max(220, Dimensions.get("window").height * 0.42)));
     const reduceMotion = useReduceMotion();
 
     useEffect(() => {
         if (!plans) fetchPlans().catch(() => {});
-        if (PACK_FIRST_SOURCES.has(source) && packs.length === 0) fetchPacks().catch(() => {});
+        if (!PLAN_ONLY_SOURCES.has(source) && packs.length === 0) fetchPacks().catch(() => {});
         // Idempotent. A boot that raced an offline window left the map empty,
         // and this screen is the one place a missing local price costs a sale.
         useStorePricesStore.getState().hydrate().catch(() => {});
@@ -294,7 +301,7 @@ export default function PaywallScreen() {
      */
     const anythingToBuy = !plans || offersWeekly || offersMonthly;
 
-    const exhaustedPack = PACK_FIRST_SOURCES.has(source)
+    const exhaustedPack = !PLAN_ONLY_SOURCES.has(source)
         ? packs.find((p) => p.code === EXHAUSTED_PACK_CODE) ?? null
         : null;
     const packsLoading = useCreditPacksStore((s) => s.loading);
@@ -304,9 +311,10 @@ export default function PaywallScreen() {
      * retired) the row is not drawn and the screen is the plan screen it always was.
      */
     const packsFailed = useCreditPacksStore((s) => !!s.error);
-    const packFirst = !subscribed && PACK_FIRST_SOURCES.has(source)
+    const packOffered = !subscribed && !PLAN_ONLY_SOURCES.has(source)
         && (!!exhaustedPack || (!packsFailed && (packsLoading || packs.length === 0)));
-    const packSelected = packFirst && selected === SELECT_PACK;
+    const packFirst = packOffered && PACK_FIRST_SOURCES.has(source);
+    const packSelected = packOffered && selected === SELECT_PACK;
 
     // Seçim, gerçekten satın alınabilir olanın içinde kalmalı.
     const planSelected = selected === SELECT_PACK ? PLAN_MONTHLY : selected;
@@ -703,6 +711,29 @@ export default function PaywallScreen() {
     const ctaDisabled = packSelected ? busy || !exhaustedPack : anythingToBuy ? busy || !chosen : false;
     const ctaPrice = packSelected ? chosenPrice : anythingToBuy && chosenPrice && !introPending ? chosenPrice : null;
 
+    const packRow = (
+                        <PaywallPlanRow
+                            label={exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits")}
+                            price={packPrice}
+                            period={t("paywall.one_time")}
+                            then={null}
+                            badge={t("paywall.no_subscription")}
+                            selected={packSelected}
+                            current={false}
+                            locked={false}
+                            currentLabel={t("plans.current_plan")}
+                            a11yLabel={rowA11y(
+                                exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits"),
+                                packPrice, ` ${t("paywall.one_time")}`)}
+                            reduceMotion={reduceMotion}
+                            onPress={() => {
+                                touchedAPlan.current = true;
+                                setSelected(SELECT_PACK);
+                                recordPaywallEvent("PLAN_SELECTED", { source, planCode: EXHAUSTED_PACK_CODE });
+                            }}
+                        />
+    );
+
     return (
         <View style={{ flex: 1, backgroundColor: U.ground }}>
             <ScrollView
@@ -732,32 +763,11 @@ export default function PaywallScreen() {
 
                     {/* 3.1.0: the one-off pack leads for a free user after the first design and on
                         an empty wallet. Same row as a plan — a thing and what it charges today. */}
-                    {packFirst ? (
-                        <PaywallPlanRow
-                            label={exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits")}
-                            price={packPrice}
-                            period={t("paywall.one_time")}
-                            then={null}
-                            badge={t("paywall.no_subscription")}
-                            selected={packSelected}
-                            current={false}
-                            locked={false}
-                            currentLabel={t("plans.current_plan")}
-                            a11yLabel={rowA11y(
-                                exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits"),
-                                packPrice, ` ${t("paywall.one_time")}`)}
-                            reduceMotion={reduceMotion}
-                            onPress={() => {
-                                touchedAPlan.current = true;
-                                setSelected(SELECT_PACK);
-                                recordPaywallEvent("PLAN_SELECTED", { source, planCode: EXHAUSTED_PACK_CODE });
-                            }}
-                        />
-                    ) : null}
+                    {packFirst ? packRow : null}
 
                     {/* İki satır: aynı Pro, iki dönem — her biri BUGÜN ne çekileceğini söylüyor. */}
                     <PaywallPlanRow
-                        label={`Pro · ${t("paywall.monthly")}`}
+                        label={`Pro ${t("paywall.monthly")}`}
                         price={monthlyRowPrice}
                         period={monthlyIntroShown ? t("paywall.first_month") : t("paywall.per_month")}
                         then={monthlyIntroShown && monthlyPrice ? t("paywall.then_price_month", { price: monthlyPrice }) : null}
@@ -781,7 +791,7 @@ export default function PaywallScreen() {
                     />
 
                     <PaywallPlanRow
-                        label={`Pro · ${t("paywall.weekly")}`}
+                        label={`Pro ${t("paywall.weekly")}`}
                         price={weeklyRowPrice}
                         period={weeklyIntroShown ? t("paywall.first_week") : t("paywall.per_week")}
                         then={weeklyIntroShown && weeklyPrice ? t("paywall.then_price_week", { price: weeklyPrice }) : null}
@@ -804,7 +814,8 @@ export default function PaywallScreen() {
                     {/* The out-of-credits placement keeps its low-commitment step:
                         someone who has just run dry is the one person for whom a
                         one-off pack is the right size of decision. */}
-                    {exhaustedPack && !packFirst && (
+                    {packOffered && !packFirst ? packRow : null}
+                    {exhaustedPack && !packOffered && (
                         <Pressable
                             onPress={handlePack}
                             disabled={busy}

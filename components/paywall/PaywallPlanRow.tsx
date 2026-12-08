@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { View, Text, Pressable, Animated, Easing } from "react-native";
 import { useTranslation } from "react-i18next";
 
+import { Ionicons } from "@expo/vector-icons";
+
 import { theme } from "@/config/theme";
 
 const U = theme.umber;
@@ -18,6 +20,11 @@ const U = theme.umber;
  * plan costs; the plan they are on is labelled so the dim row does not read as
  * "sold out". Still a plan and a price and nothing else (owner, 26 Sep): no
  * credit counts, no per-credit price, no feature list.
+ *
+ * <p>Soft pass (4.2, owner 8 Dec): no hard outline on a resting row — a faint
+ * fill only; the chosen row warms up and carries a hairline of gold, its radio
+ * becomes a filled tick, and the label is written in sentence case rather than
+ * tracked capitals. Same content, same hit area.
  *
  * <p>Picking a row springs it (0.97 → 1) and fades its gold ring in; with
  * Reduce Motion the ring simply appears.
@@ -76,10 +83,10 @@ export function PaywallPlanRow({
         >
             <Animated.View
                 style={{
-                    minHeight: 72, borderRadius: theme.v2Layout.radius.card,
-                    paddingVertical: 12, paddingHorizontal: 16,
-                    borderWidth: 1.5, borderColor: current && !selected ? U.lineAccent : U.lineNeutral,
-                    backgroundColor: U.surface,
+                    minHeight: 70, borderRadius: 22,
+                    paddingVertical: 12, paddingHorizontal: 18,
+                    borderWidth: 1, borderColor: current && !selected ? U.lineAccent : "rgba(246,241,231,0.05)",
+                    backgroundColor: "rgba(246,241,231,0.05)",
                     flexDirection: "row", alignItems: "center", gap: 14,
                     // Üstünde olunan plan sönmez — o bir bilgi, bir kısıt değil.
                     opacity: locked && !current ? 0.45 : 1,
@@ -90,23 +97,27 @@ export function PaywallPlanRow({
                 <Animated.View
                     pointerEvents="none"
                     style={{
-                        position: "absolute", top: -1.5, left: -1.5, right: -1.5, bottom: -1.5,
-                        borderRadius: theme.v2Layout.radius.card,
-                        borderWidth: 1.5, borderColor: U.accent,
-                        ...theme.elevation.goldGlow, shadowOpacity: 0.18,
+                        position: "absolute", top: -1, left: -1, right: -1, bottom: -1,
+                        borderRadius: 22,
+                        borderWidth: 1, borderColor: "rgba(221,180,119,0.7)",
+                        backgroundColor: "rgba(221,180,119,0.09)",
                         opacity: ring,
                     }}
                 />
 
                 <View style={{
-                    width: 20, height: 20, borderRadius: 10,
-                    borderWidth: selected ? 6 : 1.5,
-                    borderColor: selected ? U.accentBright : U.inkMuted,
-                }} />
+                    width: 24, height: 24, borderRadius: 12,
+                    alignItems: "center", justifyContent: "center",
+                    borderWidth: selected ? 0 : 1.5,
+                    borderColor: "rgba(168,157,139,0.55)",
+                    backgroundColor: selected ? U.accentBright : "transparent",
+                }}>
+                    {selected ? <Ionicons name="checkmark" size={15} color={U.buttonInk} /> : null}
+                </View>
 
                 <View style={{ flex: 1, gap: 2 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <Text style={{ ...theme.v2.tier, color: U.ink }}>{upper(label)}</Text>
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15.5, lineHeight: 21, color: U.ink }}>{label}</Text>
                         {current ? (
                             <View style={{
                                 paddingHorizontal: 8, paddingVertical: 2, borderRadius: theme.v2Layout.radius.pill,
@@ -118,10 +129,10 @@ export function PaywallPlanRow({
                             </View>
                         ) : badge ? (
                             <View style={{
-                                paddingHorizontal: 8, paddingVertical: 2, borderRadius: theme.v2Layout.radius.pill,
-                                backgroundColor: U.accentBright,
+                                paddingHorizontal: 9, paddingVertical: 3, borderRadius: theme.v2Layout.radius.pill,
+                                backgroundColor: "rgba(221,180,119,0.18)",
                             }}>
-                                <Text style={{ ...theme.v2.captionStrong, color: U.buttonInk }}>{badge}</Text>
+                                <Text style={{ ...theme.v2.captionStrong, color: U.accentBright }}>{badge}</Text>
                             </View>
                         ) : null}
                     </View>

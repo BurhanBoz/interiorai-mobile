@@ -102,16 +102,16 @@ export function PaywallHero({
             <LinearGradient
                 pointerEvents="none"
                 colors={[U.overlayScrim, "transparent", "transparent", U.overlayScrim, U.ground]}
-                locations={[0, 0.3, 0.5, 0.78, 1]}
+                locations={[0, 0.28, 0.46, 0.8, 1]}
                 style={StyleSheet.absoluteFill}
             />
 
             {spec.kind === "pair" ? (
                 <View
                     style={{
-                        position: "absolute", left: 14, top: insetTop, width: 92, height: 116,
-                        borderRadius: theme.v2Layout.radius.thumb, overflow: "hidden",
-                        borderWidth: 2, borderColor: U.ink, backgroundColor: U.surface,
+                        position: "absolute", left: 16, top: insetTop, width: 88, height: 110,
+                        borderRadius: 16, overflow: "hidden",
+                        borderWidth: 1.5, borderColor: "rgba(241,234,223,0.75)", backgroundColor: U.surface,
                         ...theme.elevation.md,
                     }}
                     accessibilityElementsHidden
