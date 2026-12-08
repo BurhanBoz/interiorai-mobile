@@ -241,7 +241,7 @@ export default function PaywallScreen() {
     // phone and leaves both plan rows, the button and the terms in view. Never
     // below 220pt — an SE scrolls the picture, never the button.
     const insets = useSafeAreaInsets();
-    const heroHeight = Math.round(Math.min(410, Math.max(220, Dimensions.get("window").height * 0.42)));
+    const heroHeight = Math.round(Math.min(450, Math.max(220, Dimensions.get("window").height * 0.46)));
     const reduceMotion = useReduceMotion();
 
     useEffect(() => {
@@ -752,11 +752,12 @@ export default function PaywallScreen() {
                     title={headline.title}
                     beforeLabel={t("result.before")}
                     reduceMotion={reduceMotion}
+                    quietTitle
                 />
 
-                <View style={{ paddingHorizontal: theme.v2Layout.gutterWide, paddingTop: 14, gap: 12 }}>
+                <View style={{ paddingHorizontal: theme.v2Layout.gutterWide, paddingTop: 8, gap: 10 }}>
                     {headline.sub ? (
-                        <Text style={{ ...theme.v2.body, fontSize: 14, lineHeight: 21, color: theme.color.onSurfaceVariant }}>
+                        <Text style={{ fontFamily: "Inter", fontSize: 13.5, lineHeight: 19, color: U.inkMuted, marginBottom: 6 }}>
                             {headline.sub}
                         </Text>
                     ) : null}
@@ -856,7 +857,7 @@ export default function PaywallScreen() {
                     accessibilityLabel={ctaPrice ? `${ctaLabel}, ${t("paywall.price_today", { price: ctaPrice })}` : ctaLabel}
                     accessibilityState={{ disabled: ctaDisabled, busy }}
                     style={{
-                        borderRadius: theme.v2Layout.radius.button,
+                        borderRadius: 28,
                         opacity: ctaDisabled ? 0.5 : 1,
                         ...theme.elevation.goldGlowSoft,
                     }}
@@ -866,9 +867,9 @@ export default function PaywallScreen() {
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={{
-                            height: 56, borderRadius: theme.v2Layout.radius.button,
+                            height: 56, borderRadius: 28,
                             flexDirection: "row", alignItems: "center",
-                            justifyContent: "space-between", paddingHorizontal: 22, gap: 12,
+                            justifyContent: "space-between", paddingHorizontal: 26, gap: 12,
                         }}
                     >
                         {busy ? (
@@ -877,13 +878,13 @@ export default function PaywallScreen() {
                             </View>
                         ) : (
                             <>
-                                <Text style={{ ...theme.v2.button, color: U.buttonInk, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
+                                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 16.5, letterSpacing: 0.1, color: U.buttonInk, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
                                     {ctaLabel}
                                 </Text>
                                 {ctaPrice ? (
                                     <FadeSwapText
                                         text={t("paywall.price_today", { price: ctaPrice })}
-                                        style={{ fontFamily: "NotoSerif", fontSize: 17, lineHeight: 23, color: U.buttonInk }}
+                                        style={{ fontFamily: "Inter-Medium", fontSize: 15, lineHeight: 21, color: U.buttonInk, opacity: 0.78 }}
                                         reduceMotion={reduceMotion}
                                     />
                                 ) : null}
@@ -923,13 +924,17 @@ export default function PaywallScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t("common.close")}
                 style={{
-                    position: "absolute", top: insets.top + 8, right: 20,
-                    width: 44, height: 44, borderRadius: 22,
-                    backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder,
-                    alignItems: "center", justifyContent: "center",
+                    position: "absolute", top: insets.top + 6, right: 14,
+                    width: 44, height: 44, alignItems: "center", justifyContent: "center",
                 }}
             >
-                <Ionicons name="close" size={18} color={U.ink} />
+                <View style={{
+                    width: 32, height: 32, borderRadius: 16,
+                    backgroundColor: "rgba(14,13,12,0.42)",
+                    alignItems: "center", justifyContent: "center",
+                }}>
+                    <Ionicons name="close" size={16} color="rgba(241,234,223,0.9)" />
+                </View>
             </Pressable>
 
             {/* 3.0.0: between Apple's sheet closing and the server settling the purchase (a second

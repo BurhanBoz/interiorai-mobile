@@ -1387,7 +1387,7 @@
     "pending_body": "Votre paiement est passé. Nous le confirmons encore avec Apple — votre formule et vos crédits apparaîtront d’ici quelques minutes. Vous ne serez pas débité une seconde fois.",
     "pack_row": "{{credits}} crédits",
     "one_time": "une fois",
-    "no_subscription": "SANS ABONNEMENT",
+    "no_subscription": "Sans abonnement",
     "pack_get": "Obtenir {{credits}} crédits",
     "pack_terms": "Achat unique. Sans abonnement, aucun renouvellement.",
     "pack_first_sub": "Rechargez une fois pour créer votre prochaine pièce, sans abonnement. Ou passez à Pro pour des crédits qui se renouvellent.",

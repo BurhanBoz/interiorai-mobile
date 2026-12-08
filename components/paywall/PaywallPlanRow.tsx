@@ -83,8 +83,8 @@ export function PaywallPlanRow({
         >
             <Animated.View
                 style={{
-                    minHeight: 70, borderRadius: 22,
-                    paddingVertical: 12, paddingHorizontal: 18,
+                    minHeight: 62, borderRadius: 20,
+                    paddingVertical: 10, paddingHorizontal: 16,
                     borderWidth: 1, borderColor: current && !selected ? U.lineAccent : "rgba(246,241,231,0.05)",
                     backgroundColor: "rgba(246,241,231,0.05)",
                     flexDirection: "row", alignItems: "center", gap: 14,
@@ -98,26 +98,26 @@ export function PaywallPlanRow({
                     pointerEvents="none"
                     style={{
                         position: "absolute", top: -1, left: -1, right: -1, bottom: -1,
-                        borderRadius: 22,
-                        borderWidth: 1, borderColor: "rgba(221,180,119,0.7)",
-                        backgroundColor: "rgba(221,180,119,0.09)",
+                        borderRadius: 20,
+                        borderWidth: 1, borderColor: "rgba(221,180,119,0.55)",
+                        backgroundColor: "rgba(221,180,119,0.08)",
                         opacity: ring,
                     }}
                 />
 
                 <View style={{
-                    width: 24, height: 24, borderRadius: 12,
+                    width: 22, height: 22, borderRadius: 11,
                     alignItems: "center", justifyContent: "center",
                     borderWidth: selected ? 0 : 1.5,
-                    borderColor: "rgba(168,157,139,0.55)",
+                    borderColor: "rgba(168,157,139,0.4)",
                     backgroundColor: selected ? U.accentBright : "transparent",
                 }}>
-                    {selected ? <Ionicons name="checkmark" size={15} color={U.buttonInk} /> : null}
+                    {selected ? <Ionicons name="checkmark" size={14} color={U.buttonInk} /> : null}
                 </View>
 
                 <View style={{ flex: 1, gap: 2 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15.5, lineHeight: 21, color: U.ink }}>{label}</Text>
+                        <Text style={{ fontFamily: "Inter-Medium", fontSize: 15.5, lineHeight: 21, color: U.ink }}>{label}</Text>
                         {current ? (
                             <View style={{
                                 paddingHorizontal: 8, paddingVertical: 2, borderRadius: theme.v2Layout.radius.pill,
@@ -130,7 +130,7 @@ export function PaywallPlanRow({
                         ) : badge ? (
                             <View style={{
                                 paddingHorizontal: 9, paddingVertical: 3, borderRadius: theme.v2Layout.radius.pill,
-                                backgroundColor: "rgba(221,180,119,0.18)",
+                                backgroundColor: "rgba(221,180,119,0.14)",
                             }}>
                                 <Text style={{ ...theme.v2.captionStrong, color: U.accentBright }}>{badge}</Text>
                             </View>
@@ -141,13 +141,13 @@ export function PaywallPlanRow({
                     ) : null}
                 </View>
 
-                <View style={{ alignItems: "flex-end" }}>
+                <View style={{ flexDirection: "row", alignItems: "baseline", gap: period.startsWith("/") ? 1 : 5 }}>
                     {price ? (
-                        <Text style={{ ...theme.v2.displayS, color: U.ink }}>{price}</Text>
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 17, lineHeight: 23, color: U.ink }}>{price}</Text>
                     ) : (
                         <PriceSkeleton />
                     )}
-                    <Text style={{ ...theme.v2.caption, color: U.inkMuted }}>{period}</Text>
+                    <Text style={{ fontFamily: "Inter", fontSize: 12.5, lineHeight: 17, color: U.inkMuted }}>{period}</Text>
                 </View>
             </Animated.View>
         </Pressable>
@@ -167,7 +167,7 @@ export function PriceSkeleton() {
     }, []);
     return (
         <Animated.View
-            style={{ width: 66, height: 24, borderRadius: 6, backgroundColor: U.lineAccent, opacity: pulse, marginBottom: 4 }}
+            style={{ width: 58, height: 18, borderRadius: 6, backgroundColor: U.lineAccent, opacity: pulse }}
         />
     );
 }
