@@ -32,8 +32,6 @@ import { planTier, tierRank } from "@/utils/planTier";
 import type { PlanResponse } from "@/types/api";
 import { usePostPurchaseStore } from "@/stores/postPurchaseStore";
 import { useStudioStore } from "@/stores/studioStore";
-import { useCatalogStore } from "@/stores/catalogStore";
-import { seasonMedia, seasonTitle } from "@/components/studio/seasonMedia";
 
 const U = theme.umber;
 
@@ -128,6 +126,13 @@ const SELECT_PACK = "PACK";
  * stays on the same screen, one tap below. Subscribers never see this arrangement.
  */
 const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK]);
+/**
+ * Placements where a pack would NOT buy what was reached for (4.2): the Pro-only tools and the
+ * room video are opened by a plan, not by credits, so the pack is not offered beside them.
+ * Everywhere else a free user finds the one-off pack on the screen — leading at the
+ * PACK_FIRST placements, as the third row at the rest (owner, 8 Dec).
+ */
+const PLAN_ONLY_SOURCES = new Set(["RESULT_STYLE", "FEATURE_TILE", SOURCE_RESULT_VIDEO]);
 /** Placements that arrive with the user's own design, shown before and after as the hero. */
 const OWN_PAIR_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_WATERMARK]);
 
@@ -141,13 +146,7 @@ const SAMPLE_AFTER = require("@/assets/features/paywall_after.jpg");
 const INTRO_WAIT_MS = 1200;
 
 export default function PaywallScreen() {
-    const { t, i18n } = useTranslation();
-    // Build 117 (owner, 14 Oct): the paywall's sample is the open season when there is one
-    // (Halloween now, Christmas from 1 Nov), the empty room furnished otherwise.
-    const leadingSeason = useCatalogStore((s) => s.seasons[0] ?? null);
-    const ensureCatalog = useCatalogStore((s) => s.ensureLoaded);
-    // The launch offer can open before Studio ever asked for the catalogue; a cached copy paints at once.
-    useEffect(() => { void ensureCatalog(); }, [ensureCatalog]);
+    const { t } = useTranslation();
     const plans = useSubscriptionStore((s) => s.plans);
     const fetchPlans = useSubscriptionStore((s) => s.fetchPlans);
     const fetchSubscription = useSubscriptionStore((s) => s.fetchSubscription);
@@ -234,12 +233,12 @@ export default function PaywallScreen() {
     // phone and leaves both plan rows, the button and the terms in view. Never
     // below 220pt — an SE scrolls the picture, never the button.
     const insets = useSafeAreaInsets();
-    const heroHeight = Math.round(Math.min(350, Math.max(220, Dimensions.get("window").height * 0.39)));
+    const heroHeight = Math.round(Math.min(450, Math.max(220, Dimensions.get("window").height * 0.46)));
     const reduceMotion = useReduceMotion();
 
     useEffect(() => {
         if (!plans) fetchPlans().catch(() => {});
-        if (PACK_FIRST_SOURCES.has(source) && packs.length === 0) fetchPacks().catch(() => {});
+        if (!PLAN_ONLY_SOURCES.has(source) && packs.length === 0) fetchPacks().catch(() => {});
         // Idempotent. A boot that raced an offline window left the map empty,
         // and this screen is the one place a missing local price costs a sale.
         useStorePricesStore.getState().hydrate().catch(() => {});
@@ -294,7 +293,7 @@ export default function PaywallScreen() {
      */
     const anythingToBuy = !plans || offersWeekly || offersMonthly;
 
-    const exhaustedPack = PACK_FIRST_SOURCES.has(source)
+    const exhaustedPack = !PLAN_ONLY_SOURCES.has(source)
         ? packs.find((p) => p.code === EXHAUSTED_PACK_CODE) ?? null
         : null;
     const packsLoading = useCreditPacksStore((s) => s.loading);
@@ -304,9 +303,10 @@ export default function PaywallScreen() {
      * retired) the row is not drawn and the screen is the plan screen it always was.
      */
     const packsFailed = useCreditPacksStore((s) => !!s.error);
-    const packFirst = !subscribed && PACK_FIRST_SOURCES.has(source)
+    const packOffered = !subscribed && !PLAN_ONLY_SOURCES.has(source)
         && (!!exhaustedPack || (!packsFailed && (packsLoading || packs.length === 0)));
-    const packSelected = packFirst && selected === SELECT_PACK;
+    const packFirst = packOffered && PACK_FIRST_SOURCES.has(source);
+    const packSelected = packOffered && selected === SELECT_PACK;
 
     // Seçim, gerçekten satın alınabilir olanın içinde kalmalı.
     const planSelected = selected === SELECT_PACK ? PLAN_MONTHLY : selected;
@@ -602,15 +602,10 @@ export default function PaywallScreen() {
     };
 
     // ── The moment that opened the screen ────────────────────────────
-    // Build 117: the Style Transfer + Outdoor pair is retired from the paywall. Its place —
-    // and the default — is the open season's before/after, or the empty room without one.
-    const seasonPair = leadingSeason ? seasonMedia(leadingSeason) : null;
-    const proTools: PaywallHeroSpec = seasonPair
-        ? { kind: "pair", before: seasonPair.before as never, after: seasonPair.after as never }
-        : { kind: "pair", before: SAMPLE_BEFORE, after: SAMPLE_AFTER };
-    const seasonHeadline = seasonPair && leadingSeason
-        ? { title: seasonTitle(leadingSeason, i18n.language), sub: t("studio.feature_seasonal_desc") }
-        : null;
+    // 4.2 (owner, 8 Dec): where the screen has no design of the user's own to show, the picture is
+    // always our Empty Room work — the empty room as the "before", furnished as the hero. The open
+    // season's pair (build 117) no longer takes this place.
+    const proTools: PaywallHeroSpec = { kind: "pair", before: SAMPLE_BEFORE, after: SAMPLE_AFTER };
     const hero: PaywallHeroSpec = (() => {
         if (PRO_TOOL_SOURCES.has(source)) return proTools;
         if (OWN_PAIR_SOURCES.has(source) && ownAfter) {
@@ -657,7 +652,7 @@ export default function PaywallScreen() {
                 sub: reloadNote,
             };
         }
-        if (PRO_TOOL_SOURCES.has(source)) return seasonHeadline ?? { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
+        if (PRO_TOOL_SOURCES.has(source)) return { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
         if (source === SOURCE_FIRST_RESULT) return { title: t("paywall.hero_first_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_first_sub") };
         if (source === SOURCE_RESULT_VIDEO) return { title: t("paywall.hero_video_title"), sub: t("paywall.hero_video_sub") };
         if (source === SOURCE_CREDITS_EXHAUSTED) {
@@ -669,7 +664,7 @@ export default function PaywallScreen() {
         }
         // Their own last design on screen (3.0.0): the next-room sentence, as on out-of-credits.
         if (lastOwn) return { title: t("paywall.hero_next_title"), sub: t("paywall.hero_default_sub") };
-        return seasonHeadline ?? { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
+        return { title: t("paywall.hero_default_title"), sub: t("paywall.hero_default_sub") };
     })();
 
     // ── Money lines ──────────────────────────────────────────────────
@@ -703,36 +698,7 @@ export default function PaywallScreen() {
     const ctaDisabled = packSelected ? busy || !exhaustedPack : anythingToBuy ? busy || !chosen : false;
     const ctaPrice = packSelected ? chosenPrice : anythingToBuy && chosenPrice && !introPending ? chosenPrice : null;
 
-    return (
-        <View style={{ flex: 1, backgroundColor: U.ground }}>
-            <ScrollView
-                style={{ flex: 1 }}
-                contentContainerStyle={{ paddingBottom: 14 }}
-                showsVerticalScrollIndicator={false}
-                bounces={false}
-            >
-                <PaywallHero
-                    spec={hero}
-                    height={heroHeight}
-                    topInset={insets.top}
-                    // The product's name, not copy — same as the "Roomframe"
-                    // lockup this screen always drew untranslated.
-                    kicker={packFirst ? "Roomframe AI" : "Roomframe Pro"}
-                    title={headline.title}
-                    beforeLabel={t("result.before")}
-                    reduceMotion={reduceMotion}
-                />
-
-                <View style={{ paddingHorizontal: theme.v2Layout.gutterWide, paddingTop: 14, gap: 12 }}>
-                    {headline.sub ? (
-                        <Text style={{ ...theme.v2.body, fontSize: 14, lineHeight: 21, color: theme.color.onSurfaceVariant }}>
-                            {headline.sub}
-                        </Text>
-                    ) : null}
-
-                    {/* 3.1.0: the one-off pack leads for a free user after the first design and on
-                        an empty wallet. Same row as a plan — a thing and what it charges today. */}
-                    {packFirst ? (
+    const packRow = (
                         <PaywallPlanRow
                             label={exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits")}
                             price={packPrice}
@@ -753,11 +719,43 @@ export default function PaywallScreen() {
                                 recordPaywallEvent("PLAN_SELECTED", { source, planCode: EXHAUSTED_PACK_CODE });
                             }}
                         />
+    );
+
+    return (
+        <View style={{ flex: 1, backgroundColor: U.ground }}>
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{ paddingBottom: 14 }}
+                showsVerticalScrollIndicator={false}
+                bounces={false}
+            >
+                <PaywallHero
+                    spec={hero}
+                    height={heroHeight}
+                    topInset={insets.top}
+                    // The product's name, not copy — same as the "Roomframe"
+                    // lockup this screen always drew untranslated.
+                    kicker={packFirst ? "Roomframe AI" : "Roomframe Pro"}
+                    title={headline.title}
+                    beforeLabel={t("result.before")}
+                    reduceMotion={reduceMotion}
+                    quietTitle
+                />
+
+                <View style={{ paddingHorizontal: theme.v2Layout.gutterWide, paddingTop: 8, gap: 10 }}>
+                    {headline.sub ? (
+                        <Text style={{ fontFamily: "Inter", fontSize: 13.5, lineHeight: 19, color: U.inkMuted, marginBottom: 6 }}>
+                            {headline.sub}
+                        </Text>
                     ) : null}
+
+                    {/* 3.1.0: the one-off pack leads for a free user after the first design and on
+                        an empty wallet. Same row as a plan — a thing and what it charges today. */}
+                    {packFirst ? packRow : null}
 
                     {/* İki satır: aynı Pro, iki dönem — her biri BUGÜN ne çekileceğini söylüyor. */}
                     <PaywallPlanRow
-                        label={`Pro · ${t("paywall.monthly")}`}
+                        label={`Pro ${t("paywall.monthly")}`}
                         price={monthlyRowPrice}
                         period={monthlyIntroShown ? t("paywall.first_month") : t("paywall.per_month")}
                         then={monthlyIntroShown && monthlyPrice ? t("paywall.then_price_month", { price: monthlyPrice }) : null}
@@ -781,7 +779,7 @@ export default function PaywallScreen() {
                     />
 
                     <PaywallPlanRow
-                        label={`Pro · ${t("paywall.weekly")}`}
+                        label={`Pro ${t("paywall.weekly")}`}
                         price={weeklyRowPrice}
                         period={weeklyIntroShown ? t("paywall.first_week") : t("paywall.per_week")}
                         then={weeklyIntroShown && weeklyPrice ? t("paywall.then_price_week", { price: weeklyPrice }) : null}
@@ -804,7 +802,8 @@ export default function PaywallScreen() {
                     {/* The out-of-credits placement keeps its low-commitment step:
                         someone who has just run dry is the one person for whom a
                         one-off pack is the right size of decision. */}
-                    {exhaustedPack && !packFirst && (
+                    {packOffered && !packFirst ? packRow : null}
+                    {exhaustedPack && !packOffered && (
                         <Pressable
                             onPress={handlePack}
                             disabled={busy}
@@ -845,7 +844,7 @@ export default function PaywallScreen() {
                     accessibilityLabel={ctaPrice ? `${ctaLabel}, ${t("paywall.price_today", { price: ctaPrice })}` : ctaLabel}
                     accessibilityState={{ disabled: ctaDisabled, busy }}
                     style={{
-                        borderRadius: theme.v2Layout.radius.button,
+                        borderRadius: 28,
                         opacity: ctaDisabled ? 0.5 : 1,
                         ...theme.elevation.goldGlowSoft,
                     }}
@@ -855,9 +854,9 @@ export default function PaywallScreen() {
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={{
-                            height: 56, borderRadius: theme.v2Layout.radius.button,
+                            height: 56, borderRadius: 28,
                             flexDirection: "row", alignItems: "center",
-                            justifyContent: "space-between", paddingHorizontal: 22, gap: 12,
+                            justifyContent: "space-between", paddingHorizontal: 26, gap: 12,
                         }}
                     >
                         {busy ? (
@@ -866,13 +865,13 @@ export default function PaywallScreen() {
                             </View>
                         ) : (
                             <>
-                                <Text style={{ ...theme.v2.button, color: U.buttonInk, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
+                                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 16.5, letterSpacing: 0.1, color: U.buttonInk, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit>
                                     {ctaLabel}
                                 </Text>
                                 {ctaPrice ? (
                                     <FadeSwapText
                                         text={t("paywall.price_today", { price: ctaPrice })}
-                                        style={{ fontFamily: "NotoSerif", fontSize: 17, lineHeight: 23, color: U.buttonInk }}
+                                        style={{ fontFamily: "Inter-Medium", fontSize: 15, lineHeight: 21, color: U.buttonInk, opacity: 0.78 }}
                                         reduceMotion={reduceMotion}
                                     />
                                 ) : null}
@@ -912,13 +911,17 @@ export default function PaywallScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t("common.close")}
                 style={{
-                    position: "absolute", top: insets.top + 8, right: 20,
-                    width: 44, height: 44, borderRadius: 22,
-                    backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder,
-                    alignItems: "center", justifyContent: "center",
+                    position: "absolute", top: insets.top + 6, right: 14,
+                    width: 44, height: 44, alignItems: "center", justifyContent: "center",
                 }}
             >
-                <Ionicons name="close" size={18} color={U.ink} />
+                <View style={{
+                    width: 32, height: 32, borderRadius: 16,
+                    backgroundColor: "rgba(14,13,12,0.42)",
+                    alignItems: "center", justifyContent: "center",
+                }}>
+                    <Ionicons name="close" size={16} color="rgba(241,234,223,0.9)" />
+                </View>
             </Pressable>
 
             {/* 3.0.0: between Apple's sheet closing and the server settling the purchase (a second

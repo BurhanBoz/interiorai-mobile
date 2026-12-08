@@ -32,7 +32,7 @@ export type PaywallHeroSpec =
  * the X must never scroll away, so the screen pins it over everything.
  */
 export function PaywallHero({
-    spec, height, topInset, kicker, title, beforeLabel, reduceMotion,
+    spec, height, topInset, kicker, title, beforeLabel, reduceMotion, quietTitle,
 }: {
     spec: PaywallHeroSpec;
     height: number;
@@ -42,6 +42,8 @@ export function PaywallHero({
     title: string;
     beforeLabel: string;
     reduceMotion: boolean;
+    /** The paywall (4.2): one small line instead of a two-line display headline. */
+    quietTitle?: boolean;
 }) {
     const drift = useRef(new Animated.Value(0)).current;
     useEffect(() => {
@@ -102,16 +104,16 @@ export function PaywallHero({
             <LinearGradient
                 pointerEvents="none"
                 colors={[U.overlayScrim, "transparent", "transparent", U.overlayScrim, U.ground]}
-                locations={[0, 0.3, 0.5, 0.78, 1]}
+locations={quietTitle ? [0, 0.24, 0.55, 0.86, 1] : [0, 0.3, 0.5, 0.78, 1]}
                 style={StyleSheet.absoluteFill}
             />
 
             {spec.kind === "pair" ? (
                 <View
                     style={{
-                        position: "absolute", left: 14, top: insetTop, width: 92, height: 116,
-                        borderRadius: theme.v2Layout.radius.thumb, overflow: "hidden",
-                        borderWidth: 2, borderColor: U.ink, backgroundColor: U.surface,
+                        position: "absolute", left: 16, top: insetTop, width: 88, height: 110,
+                        borderRadius: 16, overflow: "hidden",
+                        borderWidth: 1.5, borderColor: "rgba(241,234,223,0.75)", backgroundColor: U.surface,
                         ...theme.elevation.md,
                     }}
                     accessibilityElementsHidden
@@ -142,17 +144,24 @@ export function PaywallHero({
 
             <View
                 pointerEvents="none"
-                style={{ position: "absolute", left: 20, right: 20, bottom: 6, gap: 4 }}
+                style={{ position: "absolute", left: quietTitle ? 24 : 20, right: quietTitle ? 24 : 20, bottom: quietTitle ? 2 : 6, gap: quietTitle ? 6 : 4 }}
             >
-                <Text style={{ ...theme.v2.kicker, color: U.accent }} accessibilityElementsHidden importantForAccessibility="no">
+                <Text
+                    style={quietTitle
+                        ? { fontFamily: "Inter-SemiBold", fontSize: 10.5, letterSpacing: tracking(1.8), textTransform: "uppercase", color: U.accent, opacity: 0.9 }
+                        : { ...theme.v2.kicker, color: U.accent }}
+                    accessibilityElementsHidden importantForAccessibility="no"
+                >
                     {kicker}
                 </Text>
                 <Text
-                    style={{ ...theme.v2.displayM, color: U.ink }}
+                    style={quietTitle
+                        ? { fontFamily: "NotoSerif", fontSize: 21, lineHeight: 27, letterSpacing: -0.1, color: U.ink }
+                        : { ...theme.v2.displayM, color: U.ink }}
                     accessibilityRole="header"
-                    numberOfLines={2}
+                    numberOfLines={quietTitle ? 1 : 2}
                     adjustsFontSizeToFit
-                    minimumFontScale={0.8}
+                    minimumFontScale={quietTitle ? 0.75 : 0.8}
                 >
                     {title}
                 </Text>
