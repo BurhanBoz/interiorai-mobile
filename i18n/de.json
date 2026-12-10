@@ -939,6 +939,7 @@
     "expand_zoom_15": "1,5× herauszoomen",
     "expand_zoom_2": "2× herauszoomen",
     "expand_square": "Quadratisch machen",
+    "locked_preview_a11y": "Gesperrtes Design: {{style}}. Entsperren",
     "try_another_style": "Anderen Stil testen",
     "try_another_theme": "Anderes Thema probieren",
     "save_to_photos": "In Fotos sichern",

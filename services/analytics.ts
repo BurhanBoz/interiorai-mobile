@@ -260,10 +260,15 @@ export type AnalyticsEvent =
     | "home_tile_tapped"        // rooms — the "My home" tile
     // The generation itself, whatever screen started it.
     | "generation_started"      // mode, style, room, preserve_layout, pieces, has_palette, from
-    | "result_viewed"           // feature, mode, style, nth
+    | "result_viewed"           // feature, mode, style, nth, balance, refills
+    // The locked preview (4.2.0): made by the server, blurred under a lock on the result screen.
+    | "locked_preview_shown"    // style
+    | "locked_preview_tapped"   // style
+    | "locked_preview_paywall"  // style — the wallet could not pay, the purchase screen opened
+    | "locked_preview_unlocked" // style, after_paywall
     | "result_saved"            // style, feature
     | "result_fullscreen_opened" // feature
-    | "result_restyle_tapped"   // style, seasonal, door (pick / more / reference)
+    | "result_restyle_tapped"   // style, seasonal, door (pick / more / reference), locked
     | "result_menu_action"      // action (add_furniture / new_design / reminder / open_room)
     | "watermark_remove_tapped" // clean
     | "favorite_toggled"        // on, surface (result / gallery_peek)

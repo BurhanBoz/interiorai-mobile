@@ -127,7 +127,7 @@ const SELECT_PACK = "PACK";
  * design, and when the wallet runs dry, the one-off pack leads and comes selected; Pro
  * stays on the same screen, one tap below. Subscribers never see this arrangement.
  */
-const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK]);
+const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK, "LOCKED_PREVIEW"]);
 /**
  * Placements where a pack would NOT buy what was reached for (4.2): the Pro-only tools and the
  * room video are opened by a plan, not by credits, so the pack is not offered beside them.
@@ -223,6 +223,7 @@ export default function PaywallScreen() {
         reported.current = true;
         track("paywall_viewed", {
             source,
+            style: typeof params.style === "string" ? params.style : null,
             seconds: Math.round((Date.now() - openedAt.current) / 1000),
             touched_a_plan: touchedAPlan.current,
             outcome: outcome.current,

@@ -933,6 +933,7 @@
     "expand_zoom_15": "1.5×ズームアウト",
     "expand_zoom_2": "2×ズームアウト",
     "expand_square": "正方形にする",
+    "locked_preview_a11y": "ロック中のデザイン：{{style}}。ロックを解除",
     "try_another_style": "別のスタイルを試す",
     "try_another_theme": "別のテーマを試す",
     "save_to_photos": "写真に保存",

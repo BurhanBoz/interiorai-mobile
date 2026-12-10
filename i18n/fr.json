@@ -939,6 +939,7 @@
     "expand_zoom_15": "Dézoomer 1,5×",
     "expand_zoom_2": "Dézoomer 2×",
     "expand_square": "Format carré",
+    "locked_preview_a11y": "Design verrouillé : {{style}}. Déverrouiller",
     "try_another_style": "Essayer un autre style",
     "try_another_theme": "Essayer un autre thème",
     "save_to_photos": "Enregistrer dans Photos",

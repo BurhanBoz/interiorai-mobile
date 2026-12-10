@@ -939,6 +939,7 @@
     "expand_zoom_15": "1,5× uitzoomen",
     "expand_zoom_2": "2× uitzoomen",
     "expand_square": "Vierkant maken",
+    "locked_preview_a11y": "Vergrendeld ontwerp: {{style}}. Ontgrendelen",
     "try_another_style": "Probeer een andere stijl",
     "try_another_theme": "Probeer een ander thema",
     "save_to_photos": "Bewaren in Foto's",

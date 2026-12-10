@@ -939,6 +939,7 @@
     "expand_zoom_15": "Zoom out 1.5×",
     "expand_zoom_2": "Zoom out 2×",
     "expand_square": "Make square",
+    "locked_preview_a11y": "Locked design: {{style}}. Unlock",
     "try_another_style": "Try another style",
     "try_another_theme": "Try another theme",
     "save_to_photos": "Save to Photos",

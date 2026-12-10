@@ -938,6 +938,7 @@
     "expand_zoom_15": "1,5× uzaklaştır",
     "expand_zoom_2": "2× uzaklaştır",
     "expand_square": "Kare yap",
+    "locked_preview_a11y": "Kilitli tasarım: {{style}}. Kilidi aç",
     "try_another_style": "Başka stil dene",
     "try_another_theme": "Başka bir tema dene",
     "save_to_photos": "Fotoğraflara Kaydet",
