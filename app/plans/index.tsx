@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useEffect, useMemo, useState } from "react";
 import { useSubscriptionStore } from "@/stores/subscriptionStore";
 import { useStorePricesStore } from "@/stores/storePricesStore";
+import { useCreditStore } from "@/stores/creditStore";
 import { planTier } from "@/utils/planTier";
 import { formatProductPrice, type StorePriceMap } from "@/utils/price";
 import { manageSubscription } from "@/services/manageSubscription";
@@ -432,6 +433,7 @@ function PlanCard({
 }) {
     const { t } = useTranslation();
     const storePrices = useStorePricesStore((s) => s.prices);
+    const freeCreditRecurs = useCreditStore((s) => s.freeCreditRecurring);
 
     const tier = plan.modelTier ?? "ENTRY";
     // Annual plans grant the SAME monthly allocation every month for the
@@ -439,7 +441,7 @@ function PlanCard({
     // · billed yearly" rather than a misleading "1,800 credits/year".
     const subtitle =
         plan.code === "FREE"
-            ? t("plans.plan_subtitle_daily")
+            ? t(freeCreditRecurs ? "plans.plan_subtitle_daily" : "plans.plan_subtitle_once")
             : plan.billingPeriod === "YEARLY"
             ? t("plans.plan_subtitle_yearly", { credits: plan.monthlyCredits })
             : plan.billingPeriod === "WEEKLY"

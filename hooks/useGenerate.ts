@@ -172,7 +172,14 @@ export function useGenerate() {
         // first and a one-time pack beneath them.
         // resume: after a purchase, the screen this came from says "carry on"
         // beside its button (useResumeNote) — it does not generate by itself.
-        router.push({ pathname: "/paywall", params: { source: "CREDITS_EXHAUSTED", resume: "GENERATE" } });
+        // A style tapped under a finished design (4.2.0): the paywall names it — "this room in Japandi".
+        router.push({
+          pathname: "/paywall",
+          params: {
+            source: "CREDITS_EXHAUSTED", resume: "GENERATE",
+            ...(overrides?.from === "result_restyle" && style?.code ? { style: style.code } : {}),
+          },
+        });
         return;
       }
 

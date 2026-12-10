@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useCatalogStore } from "@/stores/catalogStore";
+import { catalogName } from "@/utils/catalogI18n";
 import {
     View, Text, Pressable, ScrollView, ActivityIndicator, Alert, Linking, Dimensions,
 } from "react-native";
@@ -125,7 +127,7 @@ const SELECT_PACK = "PACK";
  * design, and when the wallet runs dry, the one-off pack leads and comes selected; Pro
  * stays on the same screen, one tap below. Subscribers never see this arrangement.
  */
-const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK]);
+const PACK_FIRST_SOURCES = new Set([SOURCE_FIRST_RESULT, SOURCE_CREDITS_EXHAUSTED, SOURCE_WATERMARK, "LOCKED_PREVIEW"]);
 /**
  * Placements where a pack would NOT buy what was reached for (4.2): the Pro-only tools and the
  * room video are opened by a plan, not by credits, so the pack is not offered beside them.
@@ -162,7 +164,10 @@ export default function PaywallScreen() {
     // out-of-credits hero shows it, so the screen is about THEIR room.
     const pendingPhoto = useStudioStore((s) => s.photo?.uri ?? null);
 
-    const params = useLocalSearchParams<{ source?: string; beforeUrl?: string; afterUrl?: string; resume?: string; clean?: string }>();
+    const params = useLocalSearchParams<{ source?: string; beforeUrl?: string; afterUrl?: string; resume?: string; clean?: string; style?: string }>();
+    // The style the user tapped under their design before the wallet ran dry (4.2.0).
+    const wantedStyle = useCatalogStore((s) =>
+        typeof params.style === "string" ? s.designStyles.find((d) => d.code === params.style) ?? null : null);
     const source = (typeof params.source === "string" && params.source ? params.source : SOURCE_ONBOARDING).toUpperCase();
     // The task a purchase should hand back to. Usually the placement itself;
     // the video button opens the credits placement but wants its video back.
@@ -218,6 +223,7 @@ export default function PaywallScreen() {
         reported.current = true;
         track("paywall_viewed", {
             source,
+            style: typeof params.style === "string" ? params.style : null,
             seconds: Math.round((Date.now() - openedAt.current) / 1000),
             touched_a_plan: touchedAPlan.current,
             outcome: outcome.current,
@@ -657,6 +663,12 @@ export default function PaywallScreen() {
         if (source === SOURCE_RESULT_VIDEO) return { title: t("paywall.hero_video_title"), sub: t("paywall.hero_video_sub") };
         if (source === SOURCE_CREDITS_EXHAUSTED) {
             // Their own last design on screen: one sentence about the next one, not about credits.
+            if (lastOwn && wantedStyle) {
+                return {
+                    title: t("paywall.hero_style_title", { style: catalogName(t, "style", wantedStyle) }),
+                    sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_next_sub"),
+                };
+            }
             if (lastOwn) return { title: t("paywall.hero_next_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_next_sub") };
             return hero.kind === "photo" && !ownAfter
                 ? { title: t("paywall.hero_room_title"), sub: t(packFirst ? "paywall.pack_first_sub" : "paywall.hero_room_sub") }

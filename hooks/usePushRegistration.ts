@@ -7,6 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { registerPushToken } from "@/services/telemetry";
 import { isPostPurchaseQuiet } from "@/stores/postPurchaseStore";
 import { track } from "@/services/analytics";
+import { useCreditStore } from "@/stores/creditStore";
 
 /**
  * APNs registration (V63).
@@ -256,7 +257,7 @@ export function usePushPermissionAsk(generating: boolean): boolean {
             // without spending Apple's prompt, and reach it already decided.
             track("push_preprompt_shown", { provisional: canDeliverPush(existing) });
             const proceed = await new Promise<boolean>((resolve) =>
-                Alert.alert(t("push.preprompt_title"), t("push.preprompt_body"), [
+                Alert.alert(t("push.preprompt_title"), t(useCreditStore.getState().freeCreditRecurring ? "push.preprompt_body" : "push.preprompt_body_once"), [
                     { text: t("push.preprompt_later"), style: "cancel", onPress: () => resolve(false) },
                     { text: t("push.preprompt_yes"), onPress: () => resolve(true) },
                 ]),

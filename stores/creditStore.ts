@@ -22,6 +22,8 @@ interface CreditState {
     nextFreeCreditAt: string | null;
     /** Server's FREE ceiling; falls back to FREE_CREDIT_CEILING for older servers. */
     freeCreditCeiling: number;
+    /** False = one free credit, once: nothing on screen may promise a refill. */
+    freeCreditRecurring: boolean;
     fetchBalance: () => Promise<void>;
     canAfford: (cost: number) => boolean;
     /**
@@ -35,7 +37,7 @@ interface CreditState {
 const initialCreditState = (): Pick<
     CreditState,
     "balance" | "monthlyLimit" | "planCode" | "welcomeBonusExpiresAt" | "welcomeBonusActive"
-    | "flatRateApplies" | "pricingPlanCode" | "effectiveCreditRules" | "nextFreeCreditAt" | "freeCreditCeiling"
+    | "flatRateApplies" | "pricingPlanCode" | "effectiveCreditRules" | "nextFreeCreditAt" | "freeCreditCeiling" | "freeCreditRecurring"
 > => ({
     balance: 0,
     monthlyLimit: 0,
@@ -47,6 +49,7 @@ const initialCreditState = (): Pick<
     effectiveCreditRules: [],
     nextFreeCreditAt: null,
     freeCreditCeiling: FREE_CREDIT_CEILING,
+    freeCreditRecurring: true,
 });
 
 export const useCreditStore = create<CreditState>((set, get) => ({
@@ -67,6 +70,7 @@ export const useCreditStore = create<CreditState>((set, get) => ({
             effectiveCreditRules: data.creditRules ?? [],
             nextFreeCreditAt: data.nextFreeCreditAt ?? null,
             freeCreditCeiling: data.freeCreditCeiling ?? FREE_CREDIT_CEILING,
+            freeCreditRecurring: data.freeCreditRecurring ?? true,
         });
     },
 

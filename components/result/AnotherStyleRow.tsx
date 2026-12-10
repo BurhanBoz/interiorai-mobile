@@ -30,7 +30,14 @@ const THUMB = 44;
  */
 export function AnotherStyleRow({
     currentStyleCode, cost, onPick, onLocked, onReference, referenceLocked, onMore, busy, pendingCode, seasonal = false,
+    outOfCredits = false,
 }: {
+    /**
+     * The wallet cannot pay for another look (4.2.0, one free credit and no refill): three styles
+     * instead of two, each under a small lock, in the same four slots — "Copy this look" gives its
+     * slot to the third style. A tap still goes through onPick, which opens the paywall naming it.
+     */
+    outOfCredits?: boolean;
     /** Cozy Christmas (2.5.0): offer the other themes instead of styles, no PRO door. */
     seasonal?: boolean;
     currentStyleCode: string | null;
@@ -61,14 +68,14 @@ export function AnotherStyleRow({
         const byCode = new Map(styles.map((s) => [s.code?.toUpperCase(), s]));
         const out: { code: string; name: string }[] = [];
         for (const code of preferred) {
-            if (out.length === 2) break;
+            if (out.length === (outOfCredits && !seasonal ? 3 : 2)) break;
             if (code === currentStyleCode?.toUpperCase()) continue;
             const s = byCode.get(code);
             // The composer's name for it, in the user's language.
             if (s) out.push({ code: s.code, name: catalogName(t, "style", s) });
         }
         return out;
-    }, [styles, themes, seasonal, currentStyleCode, t]);
+    }, [styles, themes, seasonal, currentStyleCode, outOfCredits, t]);
 
     return (
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
@@ -97,6 +104,14 @@ export function AnotherStyleRow({
                         {getStyleImage(p.code) ? (
                             <Image source={getStyleImage(p.code)!} style={{ width: "100%", height: "100%" }} contentFit="cover" />
                         ) : null}
+                        {outOfCredits && pendingCode !== p.code ? (
+                            <View style={{
+                                position: "absolute", right: 3, bottom: 3, width: 16, height: 16, borderRadius: 8,
+                                backgroundColor: U.photoChrome, alignItems: "center", justifyContent: "center",
+                            }}>
+                                <Ionicons name="lock-closed" size={9} color={U.accentBright} />
+                            </View>
+                        ) : null}
                         {pendingCode === p.code ? (
                             <View style={{
                                 position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
@@ -108,7 +123,7 @@ export function AnotherStyleRow({
                     </Pressable>
                 ))}
 
-                {!seasonal && <Pressable
+                {!seasonal && !outOfCredits && <Pressable
                     onPress={referenceLocked ? onLocked : onReference}
                     disabled={busy}
                     accessibilityRole="button"

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -11,6 +11,7 @@ import { useCreditStore } from "@/stores/creditStore";
 import { useStudioStore } from "@/stores/studioStore";
 import { planTier } from "@/utils/planTier";
 import { track } from "@/services/analytics";
+import { listJobs } from "@/services/jobs";
 
 const U = theme.umber;
 
@@ -52,9 +53,23 @@ export default function PlanWelcomeScreen() {
         track("plan_welcome_viewed", { source, plan: boughtCode });
     }, []);
 
+    // 4.2.0 — what a buyer got, in their own room: the photo they last designed, where every style
+    // they make of it sits side by side (my-room "Versions").
+    const [roomFileId, setRoomFileId] = useState<string | null>(null);
+    useEffect(() => {
+        let cancelled = false;
+        listJobs(0, 10).then((page) => {
+            const done = page.content.find((j) => j.status === "COMPLETED" && !j.parentJobId && j.inputFile?.id);
+            if (!cancelled && done?.inputFile?.id) setRoomFileId(done.inputFile.id);
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
+
     const isPack = boughtCode.startsWith("CREDITS");
     const tier = isPack ? planTier(subscription?.planCode) : planTier(boughtCode);
     const credits = balance ?? 0;
+    // A pack makes the account a customer: everything it has made is served without the watermark.
+    const clean = isPack || subscription?.watermark === false;
 
     const title = isPack
         ? t("plan_welcome.title_pack")
@@ -81,6 +96,16 @@ export default function PlanWelcomeScreen() {
     };
 
     const tries: { key: string; icon: keyof typeof Ionicons.glyphMap; label: string; sub?: string; onPress: () => void }[] = [];
+    if (roomFileId) {
+        tries.push({
+            key: "room", icon: "albums-outline", label: t("gallery.another_style_on_room"),
+            onPress: () => {
+                track("plan_welcome_try", { mode: "ROOM_STYLES" });
+                router.dismissTo("/(tabs)/studio" as never);
+                router.push(`/my-room/${roomFileId}` as never);
+            },
+        });
+    }
     if (!isPack || tier !== "FREE") {
         tries.push({
             key: "video", icon: "film-outline", label: t("plan_welcome.try_video"),
@@ -122,6 +147,9 @@ export default function PlanWelcomeScreen() {
                     paddingVertical: 18, paddingHorizontal: 18, gap: 6,
                 }}>
                     <Text style={{ ...theme.v2.price, color: U.ink }}>{t("plan_welcome.balance", { count: credits })}</Text>
+                    {clean ? (
+                        <Text style={{ ...theme.v2.rowQuiet, color: U.inkMuted }}>{t("plan_welcome.clean")}</Text>
+                    ) : null}
                 </View>
 
 

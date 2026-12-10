@@ -85,6 +85,7 @@ import { WalkThroughCard } from "@/components/result/WalkThroughCard";
 import { ShareCard, SHARE_CARD_W, SHARE_CARD_H } from "@/components/result/ShareCard";
 import { captureRef } from "react-native-view-shot";
 import { AnotherStyleRow } from "@/components/result/AnotherStyleRow";
+import { LockedPreviewCard } from "@/components/result/LockedPreviewCard";
 import { HeaderButton } from "@/components/ui/HeaderButton";
 import { ShopTheLook } from "@/components/result/ShopTheLook";
 import { outputCacheKey } from "@/utils/outputCacheKey";
@@ -240,6 +241,8 @@ export default function ResultDetailScreen() {
     ?? effectiveFeatures.find((f) => f.featureCode === "ROOM_VIDEO")?.creditsPerUse
     ?? null;
   const canAfford = useCreditStore((s) => s.canAfford);
+  // Subscribed to the number itself: the row under the design re-renders when a purchase lands.
+  const balanceNow = useCreditStore((s) => s.balance);
   const fetchBalance = useCreditStore((s) => s.fetchBalance);
   // The clip is created on its own screen now (video-progress); nothing here is ever mid-request.
   const videoSubmitting = false;
@@ -485,6 +488,9 @@ export default function ResultDetailScreen() {
       mode: job.designMode ?? null,
       style: job.designStyleName ?? null,
       nth: successCount,
+      // 4.2.0: can this wallet pay for another look, and does it refill (one free credit, no refill)?
+      balance: balanceNow,
+      refills: useCreditStore.getState().freeCreditRecurring,
     });
     // successCount settles a tick after the outputs arrive; the first value is good enough
     // to tell a first result from a later one, which is all `nth` is for.
@@ -680,7 +686,10 @@ export default function ResultDetailScreen() {
     const style = designStyles.find((s) => s.code === code);
     if (!style || restyling || videoSubmitting) return;
     Haptics.selectionAsync();
-    track("result_restyle_tapped", { style: code, seasonal: seasonalJob, door: "pick" });
+    track("result_restyle_tapped", {
+      style: code, seasonal: seasonalJob, door: "pick",
+      locked: restyleCost != null && balanceNow < restyleCost,
+    });
     setRestyleCode(code);
     setDesignStyle(style);
     try {
@@ -832,11 +841,14 @@ export default function ResultDetailScreen() {
         run: handleAddFurniture,
       },
       { label: t("result.new_design"), action: "new_design", run: handleNewDesign },
-      {
-        label: remind ? t("result.reminder_turn_off") : t("result.remind_me"),
-        action: "reminder",
-        run: () => { void handleRemindChange(!remind); },
-      },
+      // "Remind me when credits refill" — only while a free credit does come back.
+      ...(useCreditStore.getState().freeCreditRecurring
+        ? [{
+            label: remind ? t("result.reminder_turn_off") : t("result.remind_me"),
+            action: "reminder",
+            run: () => { void handleRemindChange(!remind); },
+          }]
+        : []),
     ];
     const done = (i: number | undefined) => {
       menuOnScreen.current = false;
@@ -1211,6 +1223,24 @@ export default function ResultDetailScreen() {
             the one the studio holds any more — the row would then render
             a different room and charge for it. So it shows only when the
             two match, which is always true straight after a generation. */}
+        {/* 4.2.0 — the locked preview: this room in one more style, already made. The server decides who gets
+            one (a never-paying account, once); for everyone else the card renders nothing. */}
+        {!job.parentJobId && job.jobType !== "VIDEO" && (
+          <Rise shown={actionsShown} index={4} reduceMotion={reduceMotion} style={{ marginTop: 16 }}>
+            <LockedPreviewCard
+              jobId={job.id}
+              fresh={showRestyle}
+              onUnlocked={(id) => {
+                fetchBalance().catch(() => {});
+                router.push(`/result/${id}` as never);
+              }}
+              onNeedCredits={(style) =>
+                router.push(`/paywall?source=LOCKED_PREVIEW${style ? `&style=${encodeURIComponent(style)}` : ""}` as never)
+              }
+            />
+          </Rise>
+        )}
+
         {showRestyle && (
           <Rise shown={actionsShown} index={4} reduceMotion={reduceMotion} style={{ marginTop: 16 }}>
             {resumeRestyle && (
@@ -1224,6 +1254,7 @@ export default function ResultDetailScreen() {
                 designStyles.find((s) => s.name === job.designStyleName)?.code ?? null
               }
               cost={restyleCost}
+              outOfCredits={restyleCost != null && balanceNow < restyleCost}
               onPick={handleRestyle}
               onLocked={() => {
                 track("result_restyle_tapped", { style: null, seasonal: seasonalJob, door: "reference_locked" });
