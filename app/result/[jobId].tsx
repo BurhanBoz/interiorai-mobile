@@ -240,6 +240,8 @@ export default function ResultDetailScreen() {
     ?? effectiveFeatures.find((f) => f.featureCode === "ROOM_VIDEO")?.creditsPerUse
     ?? null;
   const canAfford = useCreditStore((s) => s.canAfford);
+  // Subscribed to the number itself: the row under the design re-renders when a purchase lands.
+  const balanceNow = useCreditStore((s) => s.balance);
   const fetchBalance = useCreditStore((s) => s.fetchBalance);
   // The clip is created on its own screen now (video-progress); nothing here is ever mid-request.
   const videoSubmitting = false;
@@ -1227,6 +1229,7 @@ export default function ResultDetailScreen() {
                 designStyles.find((s) => s.name === job.designStyleName)?.code ?? null
               }
               cost={restyleCost}
+              outOfCredits={restyleCost != null && balanceNow < restyleCost}
               onPick={handleRestyle}
               onLocked={() => {
                 track("result_restyle_tapped", { style: null, seasonal: seasonalJob, door: "reference_locked" });
