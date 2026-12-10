@@ -292,5 +292,6 @@ export type AnalyticsEvent =
     // The edges of the first session.
     | "onboarding_viewed"
     | "onboarding_start_tapped" // ok
+    | "welcome_skipped"         // ok — build 139: the launch made the guest account itself
     | "consent_answer"          // answer (accept / decline), version
     | "language_changed";       // from, to

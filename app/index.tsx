@@ -7,6 +7,8 @@ import { useSubscriptionStore } from "@/stores/subscriptionStore";
 import { tierAtLeast } from "@/utils/planTier";
 import { isFlagSet, setFlag, readCounter, writeCounter } from "@/utils/oneShotFlag";
 import { firstResultOfferFlag } from "@/hooks/useFirstResultPaywall";
+import { track } from "@/services/analytics";
+import { SKIP_WELCOME } from "@/utils/launch";
 
 /**
  * How long a launch will wait for the answers it routes on (subscription
@@ -62,6 +64,32 @@ export default function RootIndex() {
   const [openedBefore, setOpenedBefore] = useState<boolean | null>(null);
   /** Epoch ms of that first launch (17 Oct); 0 when the identity predates the stamp. */
   const [firstOpenAt, setFirstOpenAt] = useState<number | null>(null);
+
+  // Build 139 (owner, 10 Dec): the launch no longer stops at the welcome screen. A device
+  // with no identity gets its silent guest account here — the same call the welcome
+  // screen's button made — and goes on to Studio.
+  // Two cases still meet the welcome screen, on purpose:
+  //  - a returning account holder whose session died (the last_registered_email hint):
+  //    a silent guest would fork them into an empty account; they need the sign-in door;
+  //  - the guest account could not be made (offline, server down): the screen is the retry.
+  const [silentStartFailed, setSilentStartFailed] = useState(false);
+  useEffect(() => {
+    if (!SKIP_WELCOME || isLoading || isAuthenticated || silentStartFailed) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const hadAccount = await SecureStore.getItemAsync("last_registered_email").catch(() => null);
+        if (cancelled) return;
+        if (hadAccount) { setSilentStartFailed(true); return; }
+        await useAuthStore.getState().guestLogin();
+        track("welcome_skipped", { ok: true });
+      } catch {
+        track("welcome_skipped", { ok: false });
+        if (!cancelled) setSilentStartFailed(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isLoading, isAuthenticated, silentStartFailed]);
 
   useEffect(() => {
     const timer = setTimeout(() => setWaitedLongEnough(true), SUBSCRIPTION_WAIT_MS);
@@ -128,8 +156,12 @@ export default function RootIndex() {
 
   if (isLoading) return spinner;
 
-  // No identity yet — onboarding creates one, then hands back here.
-  if (!isAuthenticated) return <Redirect href="/(auth)/onboarding" />;
+  // No identity yet. Until build 139 the welcome screen made one behind its button; now the
+  // launch makes it silently (see SKIP_WELCOME) and the welcome screen is only the fallback.
+  if (!isAuthenticated) {
+    if (SKIP_WELCOME && !silentStartFailed) return spinner;
+    return <Redirect href="/(auth)/onboarding" />;
+  }
 
   if (!offerShownThisLaunch) {
     const answersPending = !subscriptionResolved || metFirstOffer === null || openedBefore === null;

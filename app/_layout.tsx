@@ -1,4 +1,5 @@
 import { useFonts } from "expo-font";
+import { SKIP_WELCOME } from "@/utils/launch";
 import { Stack, useRouter, useSegments } from "expo-router";
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
@@ -283,7 +284,11 @@ export default function RootLayout() {
         (segments as string[])[1] === "privacy");
 
     if (!isAuthenticated && !inAuthGroup && !inPublicLegal) {
-      router.replace("/(auth)/onboarding");
+      // Build 139: the launch gate (app/index.tsx) makes the silent guest account itself, so
+      // an unauthenticated arrival goes there, not to the welcome screen. Already on the
+      // index (no segments): leave it alone, or the replace would loop.
+      if (!SKIP_WELCOME) router.replace("/(auth)/onboarding");
+      else if ((segments as string[]).length > 0) router.replace("/");
     } else if (isAuthenticated && inAuthGroup && !isPasswordReset && !isUpgradeReachable) {
       router.replace("/(tabs)/studio");
     }
