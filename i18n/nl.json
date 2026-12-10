@@ -314,7 +314,7 @@
     "home_title": "Laten we beginnen",
     "feature_try": "Probeer het",
     "feature_redesign_desc": "Upload een foto, kies een stijl — AI ontwerpt de kamer opnieuw.",
-    "feature_empty_room_desc": "Richt een lege ruimte helemaal opnieuw in.",
+    "feature_empty_room_desc": "Richt een lege kamer in: voor een nieuw huis of een advertentie.",
     "feature_inpaint_desc": "Schilder over een gebied — alleen wat je selecteert verandert.",
     "feature_style_transfer_desc": "Laat een referentiefoto zien en pas die stijl toe op je kamer.",
     "room_type_required": "Kies een kamertype om door te gaan.",
@@ -748,7 +748,7 @@
     "ledger_today": "Vandaag",
     "ledger_yesterday": "Gisteren",
     "ledger_feature_room_video": "Kamervideo",
-    "ledger_feature_seasonal_decor": "Gezellige kerst",
+    "ledger_feature_seasonal_decor": "Seizoensdecoratie",
     "ref_room_video": "Kamervideo (8 s)"
   },
   "credit_packs": {
@@ -1260,6 +1260,12 @@
     "style_XMAS_NORDIC": "Noords",
     "style_XMAS_WOODLAND": "Bos",
     "style_XMAS_WHITE": "Sneeuwwit",
+    "style_NY_FRESH": "Frisse start",
+    "style_NY_HYGGE": "Winters gezellig",
+    "style_NY_GREEN": "Groen thuis",
+    "style_VAL_ROMANTIC": "Romantisch",
+    "style_VAL_BLUSH": "Zachtroze",
+    "style_VAL_BURGUNDY": "Bordeaux & goud",
     "style_HW_CLASSIC": "Klassiek",
     "style_HW_GOTHIC": "Gotisch",
     "style_HW_HARVEST": "Oogst",
@@ -1442,6 +1448,7 @@
   "plan_welcome": {
     "title_pro": "Welkom bij Pro",
     "title_base": "Welkom bij Base",
+    "clean": "Je ontwerpen hebben geen watermerk meer",
     "title_pack": "Je credits zijn binnen",
     "balance_one": "{{count}} credit klaar",
     "balance_other": "{{count}} credits klaar",

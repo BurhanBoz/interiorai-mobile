@@ -314,7 +314,7 @@
     "home_title": "لنبدأ",
     "feature_try": "جرّبه",
     "feature_redesign_desc": "حمّل صورة واختر نمطًا — سيعيد الذكاء الاصطناعي تصميم الغرفة.",
-    "feature_empty_room_desc": "أثّث مساحة فارغة من الصفر.",
+    "feature_empty_room_desc": "افرش غرفة فارغة: لبيت جديد أو لإعلان عقاري.",
     "feature_inpaint_desc": "لوّن منطقة — يتغيّر ما تحدده فقط.",
     "feature_style_transfer_desc": "أرِ صورة مرجعية وطبّق نمطها على غرفتك.",
     "room_type_required": "اختر نوع الغرفة للمتابعة.",
@@ -744,7 +744,7 @@
     "ledger_today": "اليوم",
     "ledger_yesterday": "أمس",
     "ledger_feature_room_video": "فيديو الغرفة",
-    "ledger_feature_seasonal_decor": "أجواء عيد الميلاد",
+    "ledger_feature_seasonal_decor": "ديكور موسمي",
     "ref_room_video": "فيديو الغرفة (8 ث)"
   },
   "credit_packs": {
@@ -1259,6 +1259,12 @@
     "style_XMAS_NORDIC": "إسكندنافي",
     "style_XMAS_WOODLAND": "الغابة",
     "style_XMAS_WHITE": "أبيض ثلجي",
+    "style_NY_FRESH": "بداية منعشة",
+    "style_NY_HYGGE": "دفء الشتاء",
+    "style_NY_GREEN": "بيت أخضر",
+    "style_VAL_ROMANTIC": "رومانسي",
+    "style_VAL_BLUSH": "وردي ناعم",
+    "style_VAL_BURGUNDY": "عنابي وذهبي",
     "style_HW_CLASSIC": "كلاسيكي",
     "style_HW_GOTHIC": "قوطي",
     "style_HW_HARVEST": "حصاد",
@@ -1441,6 +1447,7 @@
   "plan_welcome": {
     "title_pro": "مرحبًا بك في Pro",
     "title_base": "مرحبًا بك في Base",
+    "clean": "تصاميمك الآن بلا علامة مائية",
     "title_pack": "وصل رصيدك",
     "balance_one": "رصيد {{count}} جاهز للاستخدام",
     "balance_other": "رصيد {{count}} جاهز للاستخدام",

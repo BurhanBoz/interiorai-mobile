@@ -314,7 +314,7 @@
     "home_title": "Los geht's",
     "feature_try": "Ausprobieren",
     "feature_redesign_desc": "Foto hochladen, Stil wählen — die KI gestaltet den Raum neu.",
-    "feature_empty_room_desc": "Richte einen leeren Raum von Grund auf ein.",
+    "feature_empty_room_desc": "Richte einen leeren Raum ein: fürs neue Zuhause oder ein Inserat.",
     "feature_inpaint_desc": "Übermale einen Bereich — nur die Auswahl ändert sich.",
     "feature_style_transfer_desc": "Zeig ein Referenzfoto — sein Stil kommt in deinen Raum.",
     "room_type_required": "Wähle einen Raumtyp, um fortzufahren.",
@@ -745,7 +745,7 @@
     "ledger_today": "Heute",
     "ledger_yesterday": "Gestern",
     "ledger_feature_room_video": "Raumvideo",
-    "ledger_feature_seasonal_decor": "Weihnachtszauber",
+    "ledger_feature_seasonal_decor": "Saisondeko",
     "ref_room_video": "Raumvideo (8 s)"
   },
   "credit_packs": {
@@ -1260,6 +1260,12 @@
     "style_XMAS_NORDIC": "Nordisch",
     "style_XMAS_WOODLAND": "Wald",
     "style_XMAS_WHITE": "Schneeweiß",
+    "style_NY_FRESH": "Frischer Start",
+    "style_NY_HYGGE": "Wintergemütlich",
+    "style_NY_GREEN": "Grünes Zuhause",
+    "style_VAL_ROMANTIC": "Romantisch",
+    "style_VAL_BLUSH": "Zartrosa",
+    "style_VAL_BURGUNDY": "Burgund & Gold",
     "style_HW_CLASSIC": "Klassisch",
     "style_HW_GOTHIC": "Gotisch",
     "style_HW_HARVEST": "Erntezeit",
@@ -1442,6 +1448,7 @@
   "plan_welcome": {
     "title_pro": "Willkommen bei Pro",
     "title_base": "Willkommen bei Base",
+    "clean": "Deine Designs sind jetzt ohne Wasserzeichen",
     "title_pack": "Deine Credits sind da",
     "balance_one": "{{count}} Credit bereit",
     "balance_other": "{{count}} Credits bereit",

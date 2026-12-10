@@ -314,7 +314,7 @@
     "home_title": "さあ、始めよう",
     "feature_try": "試す",
     "feature_redesign_desc": "写真をアップしてスタイルを選ぶと、AIが部屋をデザインします。",
-    "feature_empty_room_desc": "何もない空間をゼロからコーディネート。",
+    "feature_empty_room_desc": "空き部屋を家具でコーディネート。新居にも物件掲載にも。",
     "feature_inpaint_desc": "塗った場所だけを変更できます。",
     "feature_style_transfer_desc": "参考写真のスタイルをあなたの部屋に適用します。",
     "room_type_required": "続行するには部屋のタイプを選択してください。",
@@ -739,7 +739,7 @@
     "ledger_today": "今日",
     "ledger_yesterday": "昨日",
     "ledger_feature_room_video": "部屋の動画",
-    "ledger_feature_seasonal_decor": "コージークリスマス",
+    "ledger_feature_seasonal_decor": "季節のデコレーション",
     "ref_room_video": "部屋の動画（8秒）"
   },
   "credit_packs": {
@@ -1254,6 +1254,12 @@
     "style_XMAS_NORDIC": "ノルディック",
     "style_XMAS_WOODLAND": "ウッドランド",
     "style_XMAS_WHITE": "スノーホワイト",
+    "style_NY_FRESH": "フレッシュスタート",
+    "style_NY_HYGGE": "冬のぬくもり",
+    "style_NY_GREEN": "グリーンホーム",
+    "style_VAL_ROMANTIC": "ロマンティック",
+    "style_VAL_BLUSH": "ブラッシュピンク",
+    "style_VAL_BURGUNDY": "バーガンディ＆ゴールド",
     "style_HW_CLASSIC": "クラシック",
     "style_HW_GOTHIC": "ゴシック",
     "style_HW_HARVEST": "ハーベスト",
@@ -1436,6 +1442,7 @@
   "plan_welcome": {
     "title_pro": "Proへようこそ",
     "title_base": "Baseへようこそ",
+    "clean": "デザインの透かしがなくなりました",
     "title_pack": "クレジットが追加されました",
     "balance_one": "{{count}}クレジット利用可能",
     "balance_other": "{{count}}クレジット利用可能",

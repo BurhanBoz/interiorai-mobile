@@ -314,7 +314,7 @@
     "home_title": "Hadi başlayalım",
     "feature_try": "Dene",
     "feature_redesign_desc": "Fotoğraf yükle, stil seç — AI odayı yeniden tasarlasın.",
-    "feature_empty_room_desc": "Boş bir alanı sıfırdan döşe.",
+    "feature_empty_room_desc": "Boş odayı döşe: yeni ev ya da ilan için.",
     "feature_inpaint_desc": "Bir bölgeyi boya — yalnızca seçtiğin yer değişsin.",
     "feature_style_transfer_desc": "Referans bir fotoğraf göster, stili odana uygulansın.",
     "room_type_required": "Devam etmek için bir oda tipi seç.",
@@ -747,7 +747,7 @@
     "ledger_today": "Bugün",
     "ledger_yesterday": "Dün",
     "ledger_feature_room_video": "Oda videosu",
-    "ledger_feature_seasonal_decor": "Yılbaşı Keyfi",
+    "ledger_feature_seasonal_decor": "Mevsim dekoru",
     "ref_room_video": "Oda videosu (8 sn)"
   },
   "credit_packs": {
@@ -1259,6 +1259,12 @@
     "style_XMAS_NORDIC": "İskandinav",
     "style_XMAS_WOODLAND": "Orman",
     "style_XMAS_WHITE": "Karlı Beyaz",
+    "style_NY_FRESH": "Taze Başlangıç",
+    "style_NY_HYGGE": "Kış Sıcaklığı",
+    "style_NY_GREEN": "Yeşil Ev",
+    "style_VAL_ROMANTIC": "Romantik",
+    "style_VAL_BLUSH": "Pudra Pembe",
+    "style_VAL_BURGUNDY": "Bordo ve Altın",
     "style_HW_CLASSIC": "Klasik",
     "style_HW_GOTHIC": "Gotik",
     "style_HW_HARVEST": "Hasat",
@@ -1441,6 +1447,7 @@
   "plan_welcome": {
     "title_pro": "Pro'ya hoş geldin",
     "title_base": "Base'e hoş geldin",
+    "clean": "Tasarımların artık filigransız",
     "title_pack": "Kredilerin yüklendi",
     "balance_one": "{{count}} kredi hazır",
     "balance_other": "{{count}} kredi hazır",

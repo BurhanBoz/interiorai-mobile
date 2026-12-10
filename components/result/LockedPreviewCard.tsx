@@ -97,6 +97,17 @@ export function LockedPreviewCard({
         if (busy) return;
         setBusy(true);
         try {
+            if (afterPaywall) {
+                // A purchase can change what a design costs this account. Never charge a price the card
+                // did not show: put the new one on the card and wait for a tap.
+                const now = await getLockedPreview(jobId);
+                if (!alive.current) return;
+                if (now.status === "READY" && now.cost !== preview?.cost) {
+                    wantsUnlock.current = false;
+                    setPreview(now);
+                    return;
+                }
+            }
             const p = await unlockLockedPreview(jobId);
             if (!alive.current) return;
             setPreview(p);
@@ -117,7 +128,7 @@ export function LockedPreviewCard({
         } finally {
             if (alive.current) setBusy(false);
         }
-    }, [busy, jobId, styleCode, onUnlocked, onNeedCredits]);
+    }, [busy, jobId, styleCode, preview?.cost, onUnlocked, onNeedCredits]);
 
     // Back from the purchase screen: finish the unlock they asked for, once. Without credits it stays locked.
     useFocusEffect(

@@ -314,7 +314,7 @@
     "home_title": "Empecemos",
     "feature_try": "Probar",
     "feature_redesign_desc": "Sube una foto, elige un estilo y la IA rediseña la habitación.",
-    "feature_empty_room_desc": "Amuebla un espacio vacío desde cero.",
+    "feature_empty_room_desc": "Amuebla una habitación vacía: casa nueva o anuncio.",
     "feature_inpaint_desc": "Pinta una zona: cambia solo lo que selecciones.",
     "feature_style_transfer_desc": "Muestra una foto de referencia y aplica su estilo a tu habitación.",
     "room_type_required": "Elige un tipo de habitación para continuar.",
@@ -745,7 +745,7 @@
     "ledger_today": "Hoy",
     "ledger_yesterday": "Ayer",
     "ledger_feature_room_video": "Vídeo de la habitación",
-    "ledger_feature_seasonal_decor": "Navidad acogedora",
+    "ledger_feature_seasonal_decor": "Decoración de temporada",
     "ref_room_video": "Vídeo de la habitación (8 s)"
   },
   "credit_packs": {
@@ -1260,6 +1260,12 @@
     "style_XMAS_NORDIC": "Nórdico",
     "style_XMAS_WOODLAND": "Bosque",
     "style_XMAS_WHITE": "Blanco nevado",
+    "style_NY_FRESH": "Nuevo comienzo",
+    "style_NY_HYGGE": "Invierno acogedor",
+    "style_NY_GREEN": "Casa verde",
+    "style_VAL_ROMANTIC": "Romántico",
+    "style_VAL_BLUSH": "Rosa empolvado",
+    "style_VAL_BURGUNDY": "Burdeos y oro",
     "style_HW_CLASSIC": "Clásico",
     "style_HW_GOTHIC": "Gótico",
     "style_HW_HARVEST": "Cosecha",
@@ -1442,6 +1448,7 @@
   "plan_welcome": {
     "title_pro": "Te damos la bienvenida a Pro",
     "title_base": "Te damos la bienvenida a Base",
+    "clean": "Tus diseños ya no llevan marca de agua",
     "title_pack": "Tus créditos ya están aquí",
     "balance_one": "{{count}} crédito listo",
     "balance_other": "{{count}} créditos listos",
