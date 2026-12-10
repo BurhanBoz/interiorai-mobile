@@ -655,6 +655,7 @@
     "per_year": "/ yıl",
     "plan_subtitle_yearly": "Ayda {{credits}} kredi · yıllık faturalanır",
     "plan_subtitle_daily": "Her hafta 1 ücretsiz kredi — kart gerekmez",
+    "plan_subtitle_once": "Denemen için 1 ücretsiz tasarım — kart gerekmez",
     "annual_savings_basic": "Aylığa göre %27 tasarruf",
     "annual_savings_pro": "Aylığa göre %29 tasarruf",
     "annual_savings_max": "Aylığa göre %30 tasarruf",
@@ -1420,6 +1421,7 @@
   "push": {
     "preprompt_title": "Hatırlatalım mı?",
     "preprompt_body": "Bir sonraki ücretsiz tasarımın hazır olduğunda ve tasarımların bittiğinde haber veririz. Gece asla.",
+    "preprompt_body_once": "Tasarımların bittiğinde haber veririz. Gece asla.",
     "preprompt_yes": "Hatırlat",
     "preprompt_later": "Şimdi değil"
   },

@@ -656,6 +656,7 @@
     "per_year": "/ سنة",
     "plan_subtitle_yearly": "{{credits}} رصيدًا شهريًا · فوترة سنوية",
     "plan_subtitle_daily": "رصيد مجاني واحد أسبوعيًا — بلا بطاقة",
+    "plan_subtitle_once": "تصميم مجاني واحد للتجربة — بلا بطاقة",
     "annual_savings_basic": "وفّر 27% مقابل الشهري",
     "annual_savings_pro": "وفّر 29% مقابل الشهري",
     "annual_savings_max": "وفّر 30% مقابل الشهري",
@@ -1420,6 +1421,7 @@
   "push": {
     "preprompt_title": "هل تريد تذكيرًا؟",
     "preprompt_body": "سنخبرك عندما يصبح تصميمك المجاني التالي جاهزًا وعندما تنتهي تصاميمك. ليس ليلًا أبدًا.",
+    "preprompt_body_once": "سنخبرك عندما تنتهي تصاميمك. ليس ليلًا أبدًا.",
     "preprompt_yes": "ذكّرني",
     "preprompt_later": "ليس الآن"
   },

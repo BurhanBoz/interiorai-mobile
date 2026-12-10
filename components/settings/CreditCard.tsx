@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { theme } from "@/config/theme";
 import { useCountUp } from "@/components/settings/settingsMotion";
+import { useCreditStore } from "@/stores/creditStore";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -45,7 +46,8 @@ export function CreditCard({
     const secondaryLabel = t(isFree ? "profile.credits_label" : "profile.manage_plan");
     // Build 116 (owner, 14 Oct): the PRO side line read as a stray "kredi" next to the number;
     // only FREE keeps its one useful word.
-    const sideLine = isFree ? t("profile.refills_daily", { defaultValue: "refills daily" }) : "";
+    const recurs = useCreditStore((s) => s.freeCreditRecurring);
+    const sideLine = isFree && recurs ? t("profile.refills_daily", { defaultValue: "refills daily" }) : "";
 
     return (
         <View

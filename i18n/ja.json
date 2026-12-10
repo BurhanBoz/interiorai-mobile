@@ -651,6 +651,7 @@
     "per_year": "/ 年",
     "plan_subtitle_yearly": "月{{credits}}クレジット · 年払い",
     "plan_subtitle_daily": "毎週1クレジット無料 — カード不要",
+    "plan_subtitle_once": "お試しデザイン1回無料 — カード不要",
     "annual_savings_basic": "月額より27%お得",
     "annual_savings_pro": "月額より29%お得",
     "annual_savings_max": "月額より30%お得",
@@ -1415,6 +1416,7 @@
   "push": {
     "preprompt_title": "リマインドしますか？",
     "preprompt_body": "次の無料デザインの準備ができたときと、デザインが完成したときにお知らせします。夜間には送りません。",
+    "preprompt_body_once": "デザインが完成したときにお知らせします。夜間には送りません。",
     "preprompt_yes": "リマインドする",
     "preprompt_later": "今はしない"
   },

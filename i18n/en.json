@@ -656,6 +656,7 @@
     "per_year": "/ year",
     "plan_subtitle_yearly": "{{credits}} credits/month · billed yearly",
     "plan_subtitle_daily": "1 free credit a week — no card needed",
+    "plan_subtitle_once": "1 free design to try — no card needed",
     "annual_savings_basic": "Save 27% vs monthly",
     "annual_savings_pro": "Save 29% vs monthly",
     "annual_savings_max": "Save 30% vs monthly",
@@ -1421,6 +1422,7 @@
   "push": {
     "preprompt_title": "Want a reminder?",
     "preprompt_body": "We'll tell you when your next free design is ready and when your designs finish. Never at night.",
+    "preprompt_body_once": "We'll tell you when your designs finish. Never at night.",
     "preprompt_yes": "Remind me",
     "preprompt_later": "Not now"
   },

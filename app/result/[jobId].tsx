@@ -832,11 +832,14 @@ export default function ResultDetailScreen() {
         run: handleAddFurniture,
       },
       { label: t("result.new_design"), action: "new_design", run: handleNewDesign },
-      {
-        label: remind ? t("result.reminder_turn_off") : t("result.remind_me"),
-        action: "reminder",
-        run: () => { void handleRemindChange(!remind); },
-      },
+      // "Remind me when credits refill" — only while a free credit does come back.
+      ...(useCreditStore.getState().freeCreditRecurring
+        ? [{
+            label: remind ? t("result.reminder_turn_off") : t("result.remind_me"),
+            action: "reminder",
+            run: () => { void handleRemindChange(!remind); },
+          }]
+        : []),
     ];
     const done = (i: number | undefined) => {
       menuOnScreen.current = false;

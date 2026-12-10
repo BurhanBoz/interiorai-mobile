@@ -651,6 +651,7 @@
     "per_year": "/ 년",
     "plan_subtitle_yearly": "월 {{credits}}크레딧 · 연간 결제",
     "plan_subtitle_daily": "매주 무료 크레딧 1개 — 카드 불필요",
+    "plan_subtitle_once": "체험용 무료 디자인 1회 — 카드 불필요",
     "annual_savings_basic": "월간 대비 27% 절약",
     "annual_savings_pro": "월간 대비 29% 절약",
     "annual_savings_max": "월간 대비 30% 절약",
@@ -1415,6 +1416,7 @@
   "push": {
     "preprompt_title": "알림을 받을까요?",
     "preprompt_body": "다음 무료 디자인이 준비되면, 디자인이 완성되면 알려 드려요. 밤에는 보내지 않아요.",
+    "preprompt_body_once": "디자인이 완성되면 알려 드려요. 밤에는 보내지 않아요.",
     "preprompt_yes": "알림 받기",
     "preprompt_later": "나중에"
   },

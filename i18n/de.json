@@ -656,6 +656,7 @@
     "per_year": "/ Jahr",
     "plan_subtitle_yearly": "{{credits}} Credits/Monat · jährlich abgerechnet",
     "plan_subtitle_daily": "1 kostenloser Credit pro Woche — ohne Karte",
+    "plan_subtitle_once": "1 kostenloses Design zum Ausprobieren — ohne Karte",
     "annual_savings_basic": "27% sparen vs monatlich",
     "annual_savings_pro": "29% sparen vs monatlich",
     "annual_savings_max": "30% sparen vs monatlich",
@@ -1421,6 +1422,7 @@
   "push": {
     "preprompt_title": "Erinnerung gewünscht?",
     "preprompt_body": "Wir sagen dir Bescheid, wenn dein nächstes kostenloses Design bereit ist und deine Designs fertig sind. Nie nachts.",
+    "preprompt_body_once": "Wir sagen dir Bescheid, wenn deine Designs fertig sind. Nie nachts.",
     "preprompt_yes": "Erinnern",
     "preprompt_later": "Nicht jetzt"
   },

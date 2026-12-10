@@ -8,6 +8,7 @@ import { theme } from "@/config/theme";
 import { useCountUp } from "@/components/settings/settingsMotion";
 import { ChevronIcon } from "@/components/settings/SettingsIcons";
 import { listJobs } from "@/services/jobs";
+import { useCreditStore } from "@/stores/creditStore";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -53,7 +54,8 @@ export function PlanCard({
 
     const primaryLabel = t(isFree ? "profile.get_pro" : "profile.buy_credits");
     const secondaryLabel = t(isFree ? "profile.credits_label" : "profile.manage_plan");
-    const sideLine = isFree ? t("profile.refills_daily", { defaultValue: "refills daily" }) : "";
+    const recurs = useCreditStore((s) => s.freeCreditRecurring);
+    const sideLine = isFree && recurs ? t("profile.refills_daily", { defaultValue: "refills daily" }) : "";
 
     return (
         <View style={{ borderRadius: 18, overflow: "hidden", backgroundColor: U.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: U.accent }}>

@@ -656,6 +656,7 @@
     "per_year": "/ jaar",
     "plan_subtitle_yearly": "{{credits}} credits/maand · jaarlijks gefactureerd",
     "plan_subtitle_daily": "Elke week 1 gratis credit — geen kaart nodig",
+    "plan_subtitle_once": "1 gratis ontwerp om te proberen — geen kaart nodig",
     "annual_savings_basic": "Bespaar 27% t.o.v. maandelijks",
     "annual_savings_pro": "Bespaar 29% t.o.v. maandelijks",
     "annual_savings_max": "Bespaar 30% t.o.v. maandelijks",
@@ -1421,6 +1422,7 @@
   "push": {
     "preprompt_title": "Herinnering ontvangen?",
     "preprompt_body": "We laten het je weten als je volgende gratis ontwerp klaar is en als je ontwerpen af zijn. Nooit 's nachts.",
+    "preprompt_body_once": "We laten het je weten als je ontwerpen af zijn. Nooit 's nachts.",
     "preprompt_yes": "Herinner me",
     "preprompt_later": "Niet nu"
   },

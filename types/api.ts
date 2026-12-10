@@ -397,6 +397,11 @@ export interface CreditBalanceResponse {
     /** The most the FREE bucket holds (app.daily-drip.ceiling). Older servers omit it. */
     freeCreditCeiling?: number;
     /**
+     * Whether a spent FREE credit ever comes back (app.daily-drip.recurring). False since
+     * 2026-12-10: one free credit, once. Older servers omit it (they still refill weekly).
+     */
+    freeCreditRecurring?: boolean;
+    /**
      * True when every design job bills a flat 1 credit for this account — the
      * FREE rate (JobServiceImpl.freeFlatRateApplies). Server-evaluated on
      * purpose: it depends on plan, trial state AND whether a bought pack is
