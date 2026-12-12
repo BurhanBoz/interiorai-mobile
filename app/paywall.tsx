@@ -18,6 +18,7 @@ import { useSubscriptionStore } from "@/stores/subscriptionStore";
 import { useStorePricesStore } from "@/stores/storePricesStore";
 import { useCreditPacksStore } from "@/stores/creditPacksStore";
 import { useCreditStore } from "@/stores/creditStore";
+import { designsFor } from "@/hooks/useCostLabel";
 import { useAuthHeaders } from "@/hooks/useAuthHeaders";
 import { formatProductPrice } from "@/utils/price";
 import * as iap from "@/services/iap";
@@ -158,6 +159,9 @@ export default function PaywallScreen() {
     const fetchPacks = useCreditPacksStore((s) => s.fetchPacks);
     const purchasePack = useCreditPacksStore((s) => s.purchase);
     const fetchBalance = useCreditStore((s) => s.fetchBalance);
+    // 4.3.0 (owner 12 Dec, "kredi = tasarım"): a pack says how many designs it is. Replaces the 26 Sep
+    // "no ≈ designs" rule — since V212 every design is the same price, so the number is exact, not "≈".
+    const designCredits = useCreditStore((s) => s.designCredits);
     const authHeaders = useAuthHeaders();
     const storeStatus = useStorePricesStore((s) => s.status);
     // The photo the user was about to redesign when the wallet ran dry — the
@@ -710,9 +714,16 @@ export default function PaywallScreen() {
     const ctaDisabled = packSelected ? busy || !exhaustedPack : anythingToBuy ? busy || !chosen : false;
     const ctaPrice = packSelected ? chosenPrice : anythingToBuy && chosenPrice && !introPending ? chosenPrice : null;
 
+    const packDesigns = designsFor(exhaustedPack?.credits, designCredits);
+    const packLabel = exhaustedPack
+        ? packDesigns > 0
+            ? t("paywall.pack_row_designs", { credits: exhaustedPack.credits, count: packDesigns })
+            : t("paywall.pack_row", { credits: exhaustedPack.credits })
+        : t("profile.buy_credits");
+
     const packRow = (
                         <PaywallPlanRow
-                            label={exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits")}
+                            label={packLabel}
                             price={packPrice}
                             period={t("paywall.one_time")}
                             then={null}
@@ -722,7 +733,7 @@ export default function PaywallScreen() {
                             locked={false}
                             currentLabel={t("plans.current_plan")}
                             a11yLabel={rowA11y(
-                                exhaustedPack ? t("paywall.pack_row", { credits: exhaustedPack.credits }) : t("profile.buy_credits"),
+                                packLabel,
                                 packPrice, ` ${t("paywall.one_time")}`)}
                             reduceMotion={reduceMotion}
                             onPress={() => {
@@ -829,7 +840,9 @@ export default function PaywallScreen() {
                             }}
                         >
                             <Text style={{ ...theme.v2.row, color: U.ink, flex: 1 }}>
-                                {t("paywall.pack_line", { credits: exhaustedPack.credits })}
+                                {packDesigns > 0
+                                    ? t("paywall.pack_line_designs", { credits: exhaustedPack.credits, count: packDesigns })
+                                    : t("paywall.pack_line", { credits: exhaustedPack.credits })}
                             </Text>
                             <Text style={{ ...theme.v2.row, color: U.accentBright }}>
                                 {priceOfPack(exhaustedPack)}

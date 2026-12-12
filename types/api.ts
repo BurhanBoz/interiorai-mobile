@@ -401,6 +401,8 @@ export interface CreditBalanceResponse {
      * 2026-12-10: one free credit, once. Older servers omit it (they still refill weekly).
      */
     freeCreditRecurring?: boolean;
+    /** One design's price for a paying account (V212: 5). Absent on older servers. */
+    designCredits?: number;
     /**
      * True when every design job bills a flat 1 credit for this account — the
      * FREE rate (JobServiceImpl.freeFlatRateApplies). Server-evaluated on
