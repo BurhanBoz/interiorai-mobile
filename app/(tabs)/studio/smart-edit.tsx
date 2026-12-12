@@ -29,6 +29,7 @@ import { createMask, type MaskMode, type MaskStroke } from "@/services/files";
 import { getStyleImage } from "@/components/studio/styleImages";
 import { catalogName } from "@/utils/catalogI18n";
 import { track } from "@/services/analytics";
+import { useCostLabel } from "@/hooks/useCostLabel";
 import type { CatalogItemResponse } from "@/types/api";
 
 /**
@@ -109,6 +110,7 @@ export default function SmartEditScreen() {
   const designStyles = useCatalogStore(s => s.designStyles);
   const setDesignStyle = useStudioStore(s => s.setDesignStyle);
   const { generate, isSubmitting, cost } = useGenerate();
+  const costLabel = useCostLabel()(cost);
   const authHeaders = useAuthHeaders();
   useEffect(() => { ensureCatalog().catch(() => {}); }, [ensureCatalog]);
   /** Keep (board 10): the style the rest of the room gets; null = "All styles" → composer. */
@@ -527,7 +529,7 @@ export default function SmartEditScreen() {
           disabled={busy}
           accessibilityRole="button"
           accessibilityState={{ disabled: !ready }}
-          accessibilityLabel={generatesHere ? `${ctaLabel}, ${t("studio.credit_cost", { count: cost })}` : ctaLabel}
+          accessibilityLabel={generatesHere && costLabel ? `${ctaLabel}, ${costLabel}` : ctaLabel}
           style={{
             height: 54,
             borderRadius: R.button,
@@ -545,9 +547,9 @@ export default function SmartEditScreen() {
           ) : (
             <>
               <Text style={{ ...V.button, color: ready ? U.buttonInk : U.inkMuted }}>{ctaLabel}</Text>
-              {generatesHere && (
+              {generatesHere && costLabel && (
                 <Text style={{ ...V.rowQuiet, color: ready ? U.buttonInk : U.inkMuted, opacity: 0.75 }}>
-                  · {t("studio.credit_cost", { count: cost })}
+                  · {costLabel}
                 </Text>
               )}
             </>

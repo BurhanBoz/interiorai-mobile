@@ -16,6 +16,7 @@ import { useCatalogStore } from "@/stores/catalogStore";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { useGenerate } from "@/hooks/useGenerate";
 import { useCreditCost } from "@/hooks/useCreditCost";
+import { useCostLabel, DESIGN_FEATURES } from "@/hooks/useCostLabel";
 import { furnitureService } from "@/services/furniture";
 import { getRoomGuess } from "@/services/files";
 import type { FurnitureItem } from "@/types/api";
@@ -144,7 +145,8 @@ export default function ComposerScreen() {
     const { generate, isSubmitting } = useGenerate();
     // Back from a purchase this screen's Generate button started (2.0.0).
     const [resumeShown, hideResume] = useResumeNote(["GENERATE"]);
-    const { cost } = useCreditCost();
+    const { cost, featureCode, paidExtras } = useCreditCost();
+    const costLabel = useCostLabel()(cost, { design: DESIGN_FEATURES.has(featureCode), extras: paidExtras });
 
     const [sheet, setSheet] = useState<null | "advanced">(null);
 
@@ -520,9 +522,11 @@ export default function ComposerScreen() {
                             ) : null}
                         </Text>
                         {/* The only statement of cost anywhere in the app. */}
-                        <Text style={{ fontFamily: "Inter-Bold", fontSize: 12.5, color: U.accentBright }}>
-                            {t("studio.credit_cost", { count: cost })}
-                        </Text>
+                        {costLabel ? (
+                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 12.5, color: U.accentBright }}>
+                                {costLabel}
+                            </Text>
+                        ) : null}
                     </View>
 
                     <CreateButton

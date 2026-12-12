@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCreditPacksStore } from "@/stores/creditPacksStore";
 import { useCreditStore } from "@/stores/creditStore";
+import { designsFor } from "@/hooks/useCostLabel";
 import { useSubscriptionStore } from "@/stores/subscriptionStore";
 import { useStorePricesStore } from "@/stores/storePricesStore";
 import { formatProductPrice } from "@/utils/price";
@@ -55,6 +56,7 @@ export default function CreditPacksScreen() {
     const fetchPacks = useCreditPacksStore((s) => s.fetchPacks);
     const purchase = useCreditPacksStore((s) => s.purchase);
     const balance = useCreditStore((s) => s.balance);
+    const designCredits = useCreditStore((s) => s.designCredits);
     const { height: screenH } = useWindowDimensions();
     const subscription = useSubscriptionStore((s) => s.subscription);
     const creditPackBonusPct = useSubscriptionStore((s) => s.creditPackBonusPct);
@@ -240,7 +242,9 @@ export default function CreditPacksScreen() {
                             const total = pack.credits + bonus;
                             const creditsLine = bonus > 0
                                 ? t("credit_packs.credits_with_bonus", { total, bonus })
-                                : t("credit_packs.credits_plain", { count: pack.credits });
+                                : designsFor(pack.credits, designCredits) > 0
+                                    ? t("paywall.pack_row_designs", { credits: pack.credits, count: designsFor(pack.credits, designCredits) })
+                                    : t("credit_packs.credits_plain", { count: pack.credits });
                             const price = priceOfPack(pack);
                             return (
                                 <PackRow

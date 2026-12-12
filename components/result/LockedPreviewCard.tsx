@@ -9,6 +9,7 @@ import { theme } from "@/config/theme";
 import { track } from "@/services/analytics";
 import { useCatalogStore } from "@/stores/catalogStore";
 import { catalogName } from "@/utils/catalogI18n";
+import { useCostLabel } from "@/hooks/useCostLabel";
 import {
     ensureLockedPreview, getLockedPreview, lockedPreviewImage, markLockedPreviewSeen, unlockLockedPreview,
     type LockedPreview,
@@ -38,6 +39,8 @@ export function LockedPreviewCard({
     const { t } = useTranslation();
     const styles = useCatalogStore((s) => s.designStyles);
     const [preview, setPreview] = useState<LockedPreview | null>(null);
+    // Unlocking is a design: shown as "Free design" while the free one is there, else the price it will cost (4.3.0).
+    const costText = useCostLabel()(preview?.cost, { design: true });
     const [image, setImage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const seen = useRef(false);
@@ -177,9 +180,9 @@ export function LockedPreviewCard({
                 flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8,
             }}>
                 <Text style={{ ...theme.v2.row, color: "#FFFFFF", flexShrink: 1 }} numberOfLines={1}>{name}</Text>
-                {preview?.cost != null ? (
+                {costText ? (
                     <Text style={{ ...theme.v2.captionStrong, color: U.accentBright }}>
-                        {t("studio.credit_cost", { count: preview.cost })}
+                        {costText}
                     </Text>
                 ) : null}
             </View>

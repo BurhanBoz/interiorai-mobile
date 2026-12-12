@@ -61,5 +61,9 @@ export function useCreditCost() {
     const includedPiece = flatRateApplies && objectRefs.length > 0 ? 1 : 0;
     const extraRefCount = extraStyleRefs.length + objectRefs.length - includedPiece;
 
-    return { cost: clamped + extraRefCount, featureCode };
+    // What the same request costs at the paid rate, less the design itself: every piece and style reference,
+    // none included (useCostLabel adds the server's design price to it).
+    const paidExtras = extraStyleRefs.length + objectRefs.length;
+
+    return { cost: clamped + extraRefCount, featureCode, paidExtras };
 }
