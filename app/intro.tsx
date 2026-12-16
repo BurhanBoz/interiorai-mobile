@@ -16,6 +16,7 @@ import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { HexMark } from "@/components/brand/HexMark";
 import { ShimmerButton } from "@/components/ui/ShimmerButton";
 import { track } from "@/services/analytics";
+import { useCreditStore } from "@/stores/creditStore";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -42,6 +43,10 @@ export default function Intro() {
     const seasons = useCatalogStore((s) => s.seasons);
     const [page, setPage] = useState(0);
     const [hintGone, setHintGone] = useState(false);
+
+    // "Your first design is free" only while it is: the free design can be switched off on the
+    // server (4.3.0), and then the first result comes through the plan's trial.
+    const freeDesign = useCreditStore((s) => s.flatRateApplies && s.freeCreditCeiling > 0 && s.balance > 0);
 
     const season = seasons[0] ?? null;
     const media = season ? seasonMedia(season) : null;
@@ -132,7 +137,7 @@ export default function Intro() {
                     <View style={{ height: 56, alignItems: "center", justifyContent: "center" }}>
                         {/* One line in every language: French and Dutch run long in capitals. */}
                         <Text style={{ ...V.button, color: U.buttonInk, paddingHorizontal: 16 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
-                            {t("intro.cta")}
+                            {t(freeDesign ? "intro.cta" : "auth.trial_cta_primary")}
                         </Text>
                     </View>
                 </ShimmerButton>

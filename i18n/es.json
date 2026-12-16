@@ -1072,9 +1072,9 @@
     "help_mail_subject": "Interior AI — Solicitud de soporte",
     "help_mail_body": "Hola equipo de Interior AI,\n\n[Describa su consulta aquí]\n\n---\nVersión: {{version}}\nPlan: {{plan}}\nID de usuario: {{userId}}",
     "help_faq_q1_q": "¿Cómo funcionan los créditos?",
-    "help_faq_q1_a": "Cada render consume créditos; el coste aparece sobre el botón Generar antes de empezar. En Free empiezas con 2 créditos gratis y luego recibes 1 más cada día, hasta un máximo de 2. Pro incluye 75 créditos a la semana, o 300 cada 30 días en el plan mensual; los créditos semanales sin usar se acumulan hasta 2× tu cantidad semanal.",
+    "help_faq_q1_a": "Cada diseño consume créditos; el coste aparece sobre el botón Generar antes de empezar. Pro Semanal incluye 75 créditos a la semana; los que no uses se acumulan hasta 2× tu cantidad semanal. Pro Anual incluye 60 créditos cada mes. Los paquetes de créditos son una recarga única.",
     "help_faq_q2_q": "¿Cuál es la diferencia entre planes?",
-    "help_faq_q2_a": "Todos los planes usan nuestros mejores modelos de IA. Free te da 1 crédito a la semana (no se acumula), con marca de agua: cada render cuesta 1 crédito. Pro (75 créditos/semana o 300/mes) quita la marca de agua y desbloquea los vídeos de tus habitaciones, Transferencia de Estilo y Diseño Exterior.",
+    "help_faq_q2_a": "Todos los planes usan nuestros mejores modelos de IA. Pro quita la marca de agua y desbloquea los vídeos de tus habitaciones, Transferencia de Estilo y Diseño Exterior. Sin plan ni paquete de créditos, los diseños llevan marca de agua.",
     "help_faq_q3_q": "¿Cómo uso Style Transfer?",
     "help_faq_q3_a": "En el plan Pro, elige Style Transfer en la pantalla de Studio, sube tu habitación y añade una foto de referencia. Tu habitación se rediseña con la estética de la referencia.",
     "help_faq_q4_q": "¿Puedo usar los diseños comercialmente?",
@@ -1339,7 +1339,7 @@
     "best_value": "MEJOR VALOR",
     "title_first_result": "¿Te gusta? Sigue, sin marca de agua.",
     "title_out_of_credits": "Sin créditos: sigue diseñando",
-    "trial_badge": "{{days}} DÍAS GRATIS",
+    "trial_badge": "{{days}} días gratis",
     "trial_cta": "Prueba {{days}} días gratis · luego {{price}}/semana",
     "renewal_note_trial": "Gratis {{days}} días, luego se renueva cada semana hasta que canceles. Cancela cuando quieras en Ajustes; te avisamos el día antes.",
     "pack_cta": "Solo esta habitación: {{credits}} créditos · {{price}}",
@@ -1411,7 +1411,11 @@
     "pack_first_sub": "Recarga una vez para diseñar tu próxima habitación, sin suscripción. O pásate a Pro para tener créditos que se renuevan.",
     "hero_watermark_title": "Quédatelo sin marca de agua",
     "hero_watermark_sub": "Cualquier paquete de créditos o Pro quita la marca de agua de todos tus diseños.",
-    "hero_watermark_sub_new": "Con cualquier paquete de créditos o Pro, tus nuevos diseños llegan sin marca de agua."
+    "hero_watermark_sub_new": "Con cualquier paquete de créditos o Pro, tus nuevos diseños llegan sin marca de agua.",
+    "trial_cta_short": "Prueba gratis {{days}} días",
+    "today": "hoy",
+    "trial_charge_line": "Hoy no pagas nada. Primer cobro el {{date}}: {{price}}.",
+    "trial_terms": "Después, {{price}} a la semana; se renueva automáticamente. Cancela en Ajustes al menos 24 h antes del {{date}} y no pagas nada."
   },
   "purchase_errors": {
     "sheet_title": "No se abrió la pantalla de pago de Apple",
@@ -1550,5 +1554,15 @@
     "find_similar": "Buscar parecidos",
     "save": "Guardar en la lista de compras",
     "remove": "Quitar de la lista de compras"
+  },
+  "trial_limit": {
+    "title": "Tu prueba incluye {{count}} diseños",
+    "title_one": "Tu prueba incluye {{count}} diseño",
+    "title_other": "Tu prueba incluye {{count}} diseños",
+    "title_plain": "Ya usaste los diseños de tu prueba",
+    "body": "Tus créditos semanales completos llegan el {{date}}, cuando termina la prueba.",
+    "body_plain": "Tus créditos semanales completos llegan cuando termina la prueba.",
+    "switch_yearly": "Cambiar a Anual",
+    "terms": "El plan anual empieza hoy: {{price}} al año, se renueva automáticamente; cancela cuando quieras en Ajustes. El paquete de créditos es una compra única."
   }
 }

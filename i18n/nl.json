@@ -1072,9 +1072,9 @@
     "help_mail_subject": "Roomframe AI — Supportverzoek",
     "help_mail_body": "Beste Roomframe AI-team,\n\n[Beschrijf hier je probleem]\n\n---\nApp-versie: {{version}}\nAbonnement: {{plan}}\nGebruikers-ID: {{userId}}",
     "help_faq_q1_q": "Hoe werken credits?",
-    "help_faq_q1_a": "Elke render kost credits; de kosten staan boven de knop Genereren voordat je begint. Op Gratis begin je met 2 gratis credits en krijg je daarna elke dag 1 credit erbij, tot maximaal 2. Pro bevat 75 credits per week, of 300 per 30 dagen met het maandabonnement; ongebruikte weekcredits blijven staan tot maximaal 2× je weekbedrag.",
+    "help_faq_q1_a": "Elk ontwerp kost credits; de kosten staan boven de knop Genereren voordat je begint. Pro Wekelijks bevat 75 credits per week; ongebruikte credits blijven staan tot maximaal 2× je weekbedrag. Pro Jaarlijks bevat elke maand 60 credits. Creditpakketten zijn een eenmalige aanvulling.",
     "help_faq_q2_q": "Wat is het verschil tussen de abonnementen?",
-    "help_faq_q2_a": "Elk abonnement draait op onze beste AI-modellen. Gratis geeft je 1 credit per week (stapelt niet op), met een watermerk — en elke render kost 1 credit. Pro (75 credits per week of 300 per maand) haalt het watermerk weg en ontgrendelt kamervideo's, Stijloverdracht en Buitenontwerp.",
+    "help_faq_q2_a": "Elk abonnement draait op onze beste AI-modellen. Pro haalt het watermerk weg en ontgrendelt kamervideo's, Stijloverdracht en Buitenontwerp. Zonder abonnement of creditpakket hebben ontwerpen een watermerk.",
     "help_faq_q3_q": "Hoe gebruik ik Stijloverdracht?",
     "help_faq_q3_a": "Kies met het Pro-abonnement Stijloverdracht op het startscherm van de Studio, upload je kamer en voeg daarna een referentiefoto toe. Je kamer wordt opnieuw ontworpen in de stijl van die referentie.",
     "help_faq_q4_q": "Mag ik gegenereerde ontwerpen commercieel gebruiken?",
@@ -1339,7 +1339,7 @@
     "best_value": "BESTE PRIJS",
     "title_first_result": "Mooi gelukt? Ga door, zonder watermerk.",
     "title_out_of_credits": "Geen credits meer — blijf ontwerpen",
-    "trial_badge": "{{days}} DAGEN GRATIS",
+    "trial_badge": "{{days}} dagen gratis",
     "trial_cta": "Probeer {{days}} dagen gratis · daarna {{price}}/week",
     "renewal_note_trial": "{{days}} dagen gratis, daarna wekelijkse automatische verlenging tot je opzegt. Opzeggen kan altijd in Instellingen — we herinneren je er de dag ervoor aan.",
     "pack_cta": "Maak deze kamer gewoon af: {{credits}} credits · {{price}}",
@@ -1411,7 +1411,11 @@
     "pack_first_sub": "Laad één keer op om je volgende kamer te ontwerpen, zonder abonnement. Of kies Pro voor credits die worden aangevuld.",
     "hero_watermark_title": "Bewaar het zonder watermerk",
     "hero_watermark_sub": "Elk creditpakket of Pro haalt het watermerk van al je ontwerpen.",
-    "hero_watermark_sub_new": "Met elk creditpakket of Pro komen je nieuwe ontwerpen zonder watermerk."
+    "hero_watermark_sub_new": "Met elk creditpakket of Pro komen je nieuwe ontwerpen zonder watermerk.",
+    "trial_cta_short": "Probeer {{days}} dagen gratis",
+    "today": "vandaag",
+    "trial_charge_line": "Vandaag niets. Eerste betaling op {{date}}: {{price}}.",
+    "trial_terms": "Daarna {{price}} per week, automatisch verlengd. Zeg uiterlijk 24 uur vóór {{date}} op in Instellingen en je betaalt niets."
   },
   "purchase_errors": {
     "sheet_title": "Het betaalscherm van Apple ging niet open",
@@ -1550,5 +1554,15 @@
     "find_similar": "Vergelijkbare zoeken",
     "save": "Op de boodschappenlijst zetten",
     "remove": "Van de boodschappenlijst halen"
+  },
+  "trial_limit": {
+    "title": "Je proefperiode bevat {{count}} ontwerpen",
+    "title_one": "Je proefperiode bevat {{count}} ontwerp",
+    "title_other": "Je proefperiode bevat {{count}} ontwerpen",
+    "title_plain": "Je proefontwerpen zijn op",
+    "body": "Je volledige weekcredits komen op {{date}}, als de proefperiode eindigt.",
+    "body_plain": "Je volledige weekcredits komen als de proefperiode eindigt.",
+    "switch_yearly": "Overstappen naar Jaarlijks",
+    "terms": "Jaarlijks start vandaag: {{price}} per jaar, wordt automatisch verlengd; opzeggen kan altijd in Instellingen. Het creditpakket is een eenmalige aankoop."
   }
 }

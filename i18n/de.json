@@ -1072,9 +1072,9 @@
     "help_mail_subject": "Interior AI — Support-Anfrage",
     "help_mail_body": "Hallo Interior AI Team,\n\n[Beschreibe dein Anliegen hier]\n\n---\nVersion: {{version}}\nPlan: {{plan}}\nUser ID: {{userId}}",
     "help_faq_q1_q": "Wie funktionieren Credits?",
-    "help_faq_q1_a": "Jede Generierung kostet Credits; die Kosten stehen vor dem Start über der Schaltfläche „Generieren“. Bei Free startest du mit 2 kostenlosen Credits und bekommst dann jeden Tag 1 dazu, bis maximal 2. Pro enthält 75 Credits pro Woche oder im Monatsplan 300 alle 30 Tage; ungenutzte Wochen-Credits werden bis zum 2-Fachen deiner Wochenmenge übertragen.",
+    "help_faq_q1_a": "Jedes Design kostet Credits; die Kosten stehen vor dem Start über der Schaltfläche „Generieren“. Pro Wöchentlich enthält 75 Credits pro Woche; ungenutzte werden bis zum 2-Fachen deiner Wochenmenge übertragen. Pro Jährlich enthält jeden Monat 60 Credits. Credit-Pakete sind eine einmalige Aufladung.",
     "help_faq_q2_q": "Was ist der Unterschied zwischen den Plänen?",
-    "help_faq_q2_a": "Jeder Plan läuft auf unseren besten KI-Modellen. Free gibt dir 1 Credit pro Woche (sammelt sich nicht an), mit Wasserzeichen — jede Generierung kostet 1 Credit. Pro (75 Credits/Woche oder 300/Monat) entfernt das Wasserzeichen und schaltet Raumvideos, Stilübertragung und Außenbereich frei.",
+    "help_faq_q2_a": "Jeder Plan läuft auf unseren besten KI-Modellen. Pro entfernt das Wasserzeichen und schaltet Raumvideos, Stilübertragung und Außenbereich frei. Ohne Plan oder Credit-Paket tragen Designs ein Wasserzeichen.",
     "help_faq_q3_q": "Wie nutze ich Style Transfer?",
     "help_faq_q3_a": "Wähle im Pro-Plan auf dem Studio-Startbildschirm Style Transfer, lade deinen Raum hoch und füge ein Referenzfoto hinzu. Dein Raum wird im Stil der Referenz neu gestaltet.",
     "help_faq_q4_q": "Darf ich Designs kommerziell nutzen?",
@@ -1339,7 +1339,7 @@
     "best_value": "BESTER WERT",
     "title_first_result": "Gefällt's dir? Weiter geht's, ohne Wasserzeichen.",
     "title_out_of_credits": "Keine Credits mehr — weiter gestalten",
-    "trial_badge": "{{days}} TAGE GRATIS",
+    "trial_badge": "{{days}} Tage gratis",
     "trial_cta": "{{days}} Tage gratis testen · dann {{price}}/Woche",
     "renewal_note_trial": "{{days}} Tage gratis, danach wöchentliche Verlängerung bis zur Kündigung. Jederzeit in den Einstellungen kündbar — wir erinnern dich am Vortag.",
     "pack_cta": "Nur diesen Raum fertig machen: {{credits}} Credits · {{price}}",
@@ -1411,7 +1411,11 @@
     "pack_first_sub": "Einmal aufladen und den nächsten Raum gestalten, ohne Abo. Oder Pro wählen: Credits, die sich erneuern.",
     "hero_watermark_title": "Behalte es ohne Wasserzeichen",
     "hero_watermark_sub": "Jedes Credit-Paket oder Pro entfernt das Wasserzeichen von allen deinen Designs.",
-    "hero_watermark_sub_new": "Mit jedem Credit-Paket oder Pro kommen deine neuen Designs ohne Wasserzeichen."
+    "hero_watermark_sub_new": "Mit jedem Credit-Paket oder Pro kommen deine neuen Designs ohne Wasserzeichen.",
+    "trial_cta_short": "{{days}} Tage gratis testen",
+    "today": "heute",
+    "trial_charge_line": "Heute nichts. Erste Abbuchung am {{date}}: {{price}}.",
+    "trial_terms": "Danach {{price}} pro Woche, verlängert sich automatisch. Kündige in den Einstellungen spätestens 24 Std. vor dem {{date}} und du zahlst nichts."
   },
   "purchase_errors": {
     "sheet_title": "Apples Zahlungsfenster hat sich nicht geöffnet",
@@ -1550,5 +1554,15 @@
     "find_similar": "Ähnliches finden",
     "save": "Auf die Einkaufsliste",
     "remove": "Von der Einkaufsliste entfernen"
+  },
+  "trial_limit": {
+    "title": "Dein Test enthält {{count}} Designs",
+    "title_one": "Dein Test enthält {{count}} Design",
+    "title_other": "Dein Test enthält {{count}} Designs",
+    "title_plain": "Deine Test-Designs sind aufgebraucht",
+    "body": "Deine vollen Wochen-Credits kommen am {{date}}, wenn der Test endet.",
+    "body_plain": "Deine vollen Wochen-Credits kommen, wenn der Test endet.",
+    "switch_yearly": "Zu Jährlich wechseln",
+    "terms": "Jährlich startet heute: {{price}} pro Jahr, verlängert sich automatisch; jederzeit in den Einstellungen kündbar. Das Credit-Paket ist ein einmaliger Kauf."
   }
 }

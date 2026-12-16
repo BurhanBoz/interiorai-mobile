@@ -10,6 +10,8 @@ import { createJob } from "@/services/jobs";
 import { usePendingGenerationStore } from "@/stores/pendingGenerationStore";
 import { aspectRatioFor } from "@/hooks/useImagePicker";
 import { track } from "@/services/analytics";
+import { currentTrialState } from "@/hooks/useTrialState";
+import { useTrialLimitStore } from "@/stores/trialLimitStore";
 import type { CatalogItemResponse, DesignMode } from "@/types/api";
 
 /**
@@ -166,6 +168,13 @@ export function useGenerate() {
       }
 
       if (balance < cost) {
+        // 4.3.0: inside a free trial the answer is not the paywall. The trial came with a set number
+        // of designs; the sheet says when the plan's full credits arrive and offers the two things
+        // that give credits today. It charges nothing by itself.
+        if (currentTrialState().inTrial) {
+          useTrialLimitStore.getState().open();
+          return;
+        }
         // The wallet is empty and the user's thumb is on Generate: the single
         // highest-intent moment in the app. It used to open a dead-end
         // interstitial; it now opens the paywall with its own placement, plans

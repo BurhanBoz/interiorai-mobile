@@ -24,18 +24,22 @@ export function useCostLabel() {
     const flat = useCreditStore((s) => s.flatRateApplies);
     const balance = useCreditStore((s) => s.balance);
     const designCredits = useCreditStore((s) => s.designCredits);
+    const freeCeiling = useCreditStore((s) => s.freeCreditCeiling);
 
     return useCallback(
         (cost: number | null | undefined, opts?: { design?: boolean; extras?: number }): string | null => {
             if (cost == null) return null;
             if (!flat) return t("studio.credit_cost", { count: cost });
-            if (balance >= cost) return t("studio.free_cost", { count: cost });
+            // "Free design" only while the server hands out a free design at all (4.3.0: the free
+            // credit can be switched off server-side — ceiling 0). Credits a free account still holds
+            // then are a balance like any other, shown as what the design takes from it.
+            if (balance >= cost) return t(freeCeiling > 0 ? "studio.free_cost" : "studio.credit_cost", { count: cost });
             if (opts?.design && designCredits > 0) {
                 return t("studio.credit_cost", { count: designCredits + Math.max(0, opts.extras ?? 0) });
             }
             return null;
         },
-        [flat, balance, designCredits, t],
+        [flat, balance, designCredits, freeCeiling, t],
     );
 }
 

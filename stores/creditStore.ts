@@ -29,6 +29,10 @@ interface CreditState {
      * that does not say: nothing is shown in designs then.
      */
     designCredits: number;
+    /** 4.3.0 trial state as the balance endpoint reports it; null = the server did not say. */
+    inTrial: boolean | null;
+    trialEndsAt: string | null;
+    trialDesigns: number | null;
     fetchBalance: () => Promise<void>;
     canAfford: (cost: number) => boolean;
     /**
@@ -43,6 +47,7 @@ const initialCreditState = (): Pick<
     CreditState,
     "balance" | "monthlyLimit" | "planCode" | "welcomeBonusExpiresAt" | "welcomeBonusActive"
     | "flatRateApplies" | "pricingPlanCode" | "effectiveCreditRules" | "nextFreeCreditAt" | "freeCreditCeiling" | "freeCreditRecurring" | "designCredits"
+    | "inTrial" | "trialEndsAt" | "trialDesigns"
 > => ({
     balance: 0,
     monthlyLimit: 0,
@@ -56,6 +61,9 @@ const initialCreditState = (): Pick<
     freeCreditCeiling: FREE_CREDIT_CEILING,
     freeCreditRecurring: true,
     designCredits: 0,
+    inTrial: null,
+    trialEndsAt: null,
+    trialDesigns: null,
 });
 
 export const useCreditStore = create<CreditState>((set, get) => ({
@@ -78,6 +86,9 @@ export const useCreditStore = create<CreditState>((set, get) => ({
             freeCreditCeiling: data.freeCreditCeiling ?? FREE_CREDIT_CEILING,
             freeCreditRecurring: data.freeCreditRecurring ?? true,
             designCredits: data.designCredits ?? 0,
+            inTrial: typeof data.inTrial === "boolean" ? data.inTrial : null,
+            trialEndsAt: data.trialEndsAt ?? null,
+            trialDesigns: typeof data.trialDesigns === "number" ? data.trialDesigns : null,
         });
     },
 

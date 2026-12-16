@@ -20,7 +20,8 @@ import { useCreditPacksStore } from "@/stores/creditPacksStore";
 import { useCreditStore } from "@/stores/creditStore";
 import { designsFor } from "@/hooks/useCostLabel";
 import { useAuthHeaders } from "@/hooks/useAuthHeaders";
-import { formatProductPrice } from "@/utils/price";
+import { formatProductPrice, isFreeTrial, trialDays, trialEndFrom } from "@/utils/price";
+import { useTrialState } from "@/hooks/useTrialState";
 import * as iap from "@/services/iap";
 import { recordPaywallEvent } from "@/services/telemetry";
 import { listJobs } from "@/services/jobs";
@@ -76,17 +77,16 @@ const TERMS_URL = "https://roomframeai.com/terms";
 const PRIVACY_URL = "https://roomframeai.com/privacy";
 
 /**
- * Pro only — weekly or monthly (V196, 2.3.0; owner, 2026-10-05).
+ * Pro, weekly or yearly (4.3.0; owner, 16 Dec 2026).
  *
- * <p>Base and the annual plans are gone from sale: from launch to 5 October the
- * paying users were all on weekly plans (4 Base, 6 Pro), nobody bought a year,
- * and the annual row's only effect was a $239.99 sheet people backed out of.
- * The two rows are the same Pro, two billing periods, each with its own first-
- * period price from the store. New App Store products, so new plan codes —
- * the old PRO_WEEKLY stays live for 2.2.0 and its subscribers.
+ * <p>The monthly plan is no longer sold: weekly ($7.99, with a 3-day free trial once App Store
+ * Connect carries it) and a new yearly ($39.99, credits every month). Both rows are the same Pro.
+ * The server lists the yearly plan only for 4.3.0 and later; where it is not listed the row is not
+ * drawn. A subscriber still on the monthly plan sees their plan named in the headline and may move
+ * to either row — nothing here sells monthly again.
  */
 const PLAN_WEEKLY = "PRO_V2_WEEKLY";
-const PLAN_MONTHLY = "PRO_V2_MONTHLY";
+const PLAN_YEARLY = "PRO_V2_YEARLY";
 
 /**
  * Where the paywall was opened from — stored as {@code paywall_events.source}
@@ -149,7 +149,7 @@ const SAMPLE_AFTER = require("@/assets/features/paywall_after.jpg");
 const INTRO_WAIT_MS = 1200;
 
 export default function PaywallScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const plans = useSubscriptionStore((s) => s.plans);
     const fetchPlans = useSubscriptionStore((s) => s.fetchPlans);
     const fetchSubscription = useSubscriptionStore((s) => s.fetchSubscription);
@@ -205,9 +205,10 @@ export default function PaywallScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [source]);
 
-    // 3.0.0: monthly comes selected (owner, 20 Oct). All 10 paying users so far chose weekly from a
-    // weekly-first screen; the monthly row now leads and is the default, weekly a tap below.
-    const [selected, setSelected] = useState<string>(PACK_FIRST_SOURCES.has(source) ? SELECT_PACK : PLAN_MONTHLY);
+    // What the user tapped; null until they do. The default is worked out below, once the store has
+    // said whether this Apple ID may take the trial (4.3.0): weekly when it may, yearly otherwise.
+    const [picked, setPicked] = useState<string | null>(null);
+    const trial = useTrialState();
 
     // How long the paywall actually held someone, and whether they touched it
     // at all. The server already records SHOWN and DISMISSED — what it cannot
@@ -261,7 +262,7 @@ export default function PaywallScreen() {
     }, []);
 
     const weekly = useMemo(() => plans?.find((p) => p.code === PLAN_WEEKLY), [plans]);
-    const monthly = useMemo(() => plans?.find((p) => p.code === PLAN_MONTHLY), [plans]);
+    const yearly = useMemo(() => plans?.find((p) => p.code === PLAN_YEARLY), [plans]);
 
     /**
      * Never sell someone what they already own.
@@ -294,14 +295,60 @@ export default function PaywallScreen() {
         code !== currentCode && tierRank(code) >= currentRank;
 
     const offersWeekly = !!weekly && buyable(PLAN_WEEKLY);
-    const offersMonthly = !!monthly && buyable(PLAN_MONTHLY);
+    const offersYearly = !!yearly && buyable(PLAN_YEARLY);
 
     /**
-     * 🔴 Plan satırları ARTIK HER ZAMAN çiziliyor — satın alınabilir olsun ya
-     * da olmasın. Satılamayan satır sönük ve dokunulamaz; üstünde de hangisi
-     * olduğu yazıyor.
+     * 🔴 The weekly row is ALWAYS drawn — for sale or not. A row that cannot be bought is dimmed and
+     * says which plan the user is on. The yearly row is drawn wherever the server lists the plan.
      */
-    const anythingToBuy = !plans || offersWeekly || offersMonthly;
+    const anythingToBuy = !plans || offersWeekly || offersYearly;
+
+    /**
+     * What the store attaches to the weekly plan (4.3.0): a FREE TRIAL (price 0 — three days, as App
+     * Store Connect has it) or the paid first week it replaces. Read from StoreKit, never assumed:
+     * with neither configured the row is a plan and a price, as it always was.
+     *
+     * <p>Shown only when THIS Apple ID may take it — Apple gives an introductory offer once per
+     * subscription group. Until the eligibility answer arrives the regular price is shown, never the
+     * other way round: a trial we cannot honour at Apple's sheet is the one thing this screen must
+     * not promise.
+     */
+    const weeklyOffer = weekly?.appleProductId ? storePrices[weekly.appleProductId]?.intro ?? null : null;
+    const weeklyTrial = isFreeTrial(weeklyOffer) ? weeklyOffer : null;
+    const weeklyIntro = !weeklyTrial && weeklyOffer && weeklyOffer.price > 0 && weeklyOffer.cycles === 1
+        && ((weeklyOffer.periodUnit === "WEEK" && weeklyOffer.periodUnits === 1)
+            || (weeklyOffer.periodUnit === "DAY" && weeklyOffer.periodUnits === 7))
+        ? weeklyOffer : null;
+    const weeklyAnyOffer = weeklyTrial ?? weeklyIntro;
+    const [introEligible, setIntroEligible] = useState<Record<string, boolean> | null>(null);
+    const [introWaitOver, setIntroWaitOver] = useState(false);
+    useEffect(() => {
+        const id = weeklyAnyOffer ? weekly?.appleProductId : null;
+        if (!id || subscribed) {
+            setIntroEligible({});
+            return;
+        }
+        let cancelled = false;
+        // The price waits for the answer — briefly; after the wait the regular
+        // price stands and a late "eligible" still upgrades it (StoreKit applies
+        // the offer at the sheet either way, so under-promising is safe).
+        const timer = setTimeout(() => { if (!cancelled) setIntroWaitOver(true); }, INTRO_WAIT_MS);
+        iap.fetchIntroEligibility([id])
+            .then((m) => { if (!cancelled) setIntroEligible(m); })
+            .catch(() => { if (!cancelled) setIntroEligible({}); });
+        return () => { cancelled = true; clearTimeout(timer); };
+    }, [weeklyAnyOffer?.priceString, weeklyAnyOffer?.price, weekly?.appleProductId, subscribed]);
+    const weeklyEligible = !!weekly?.appleProductId && introEligible?.[weekly.appleProductId] === true && offersWeekly;
+    const weeklyTrialShown = !!weeklyTrial && weeklyEligible;
+    const weeklyIntroShown = !!weeklyIntro && weeklyEligible;
+    const introPending = !!weeklyAnyOffer && introEligible === null && !introWaitOver
+        && !subscribed && anythingToBuy;
+    /**
+     * The trial leads the screen for whoever may take it: the weekly row comes selected and the
+     * one-off pack steps down to the last row. Held while the answer is on its way too, so the rows
+     * do not change places under the thumb for the usual case (a new Apple ID is eligible).
+     */
+    const trialLeads = weeklyTrialShown || (!!weeklyTrial && introPending);
 
     const exhaustedPack = !PLAN_ONLY_SOURCES.has(source)
         ? packs.find((p) => p.code === EXHAUSTED_PACK_CODE) ?? null
@@ -311,25 +358,31 @@ export default function PaywallScreen() {
      * The pack leads for a free user at these placements. While the catalogue is on its
      * way the row is drawn with a price skeleton; if it never arrives (offline, pack
      * retired) the row is not drawn and the screen is the plan screen it always was.
+     * 4.3.0: someone inside a trial is offered it as a row as well — until the trial converts, a
+     * pack is the one thing that gives them credits at once.
      */
     const packsFailed = useCreditPacksStore((s) => !!s.error);
-    const packOffered = !subscribed && !PLAN_ONLY_SOURCES.has(source)
+    const packOffered = (!subscribed || trial.inTrial) && !PLAN_ONLY_SOURCES.has(source)
         && (!!exhaustedPack || (!packsFailed && (packsLoading || packs.length === 0)));
-    const packFirst = packOffered && PACK_FIRST_SOURCES.has(source);
+    const packFirst = packOffered && PACK_FIRST_SOURCES.has(source) && !trialLeads;
+
+    // The default (owner, 16 Dec): weekly for whoever may take the trial, yearly otherwise; where
+    // the one-off pack leads, the pack. A tap overrides it and stays.
+    const selected = picked ?? (trialLeads ? PLAN_WEEKLY : packFirst ? SELECT_PACK : PLAN_YEARLY);
     const packSelected = packOffered && selected === SELECT_PACK;
 
     // Seçim, gerçekten satın alınabilir olanın içinde kalmalı.
-    const planSelected = selected === SELECT_PACK ? PLAN_MONTHLY : selected;
+    const planSelected = selected === SELECT_PACK ? (trialLeads ? PLAN_WEEKLY : PLAN_YEARLY) : selected;
     const effectiveSelected = packSelected
         ? SELECT_PACK
-        : offersWeekly && offersMonthly
+        : offersWeekly && offersYearly
             ? planSelected
-            : offersMonthly ? PLAN_MONTHLY : PLAN_WEEKLY;
+            : offersYearly ? PLAN_YEARLY : PLAN_WEEKLY;
     const chosen = packSelected
         ? undefined
         : effectiveSelected === PLAN_WEEKLY
             ? (offersWeekly ? weekly : undefined)
-            : (offersMonthly ? monthly : undefined);
+            : (offersYearly ? yearly : undefined);
 
     /** When the subscriber's own weekly allocation comes back. */
     const reloadNote = useMemo(() => {
@@ -381,61 +434,10 @@ export default function PaywallScreen() {
         exit();
     };
 
-    /**
-     * Pro's first week at a lower price (2.0.0) — as the STORE reports it.
-     *
-     * <p>No free trial any more: a trial caps the credits a new subscriber gets
-     * (V72), which is exactly how Guest 149 hit a wall minutes after paying.
-     * A paid first week carries the full weekly allowance (the backend caps
-     * only period_type=TRIAL).
-     *
-     * <p>Shown only when three things hold: the store has the offer, it is the
-     * one-week shape this copy describes, and THIS Apple ID may take it —
-     * Apple gives an introductory offer once per subscription group. Until the
-     * eligibility answer arrives the regular price is shown, never the other
-     * way round: a price we cannot honour at Apple's sheet is the one thing
-     * this screen must not display.
-     */
-    const introFor = (plan: PlanResponse | undefined, unit: "WEEK" | "MONTH") => {
-        const intro = plan?.appleProductId ? storePrices[plan.appleProductId]?.intro ?? null : null;
-        if (!intro || intro.cycles !== 1) return null;
-        const one = unit === "WEEK"
-            ? (intro.periodUnit === "WEEK" && intro.periodUnits === 1) || (intro.periodUnit === "DAY" && intro.periodUnits === 7)
-            : intro.periodUnit === "MONTH" && intro.periodUnits === 1;
-        return one ? intro : null;
-    };
-    const weeklyIntro = introFor(weekly, "WEEK");
-    const monthlyIntro = introFor(monthly, "MONTH");
-    const [introEligible, setIntroEligible] = useState<Record<string, boolean> | null>(null);
-    const [introWaitOver, setIntroWaitOver] = useState(false);
-    useEffect(() => {
-        const ids = [
-            weeklyIntro ? weekly?.appleProductId : null,
-            monthlyIntro ? monthly?.appleProductId : null,
-        ].filter((x): x is string => !!x);
-        if (ids.length === 0 || subscribed) {
-            setIntroEligible({});
-            return;
-        }
-        let cancelled = false;
-        // The price waits for the answer — briefly; after the wait the regular
-        // price stands and a late "eligible" still upgrades it (StoreKit applies
-        // the offer at the sheet either way, so under-promising is safe).
-        const timer = setTimeout(() => { if (!cancelled) setIntroWaitOver(true); }, INTRO_WAIT_MS);
-        iap.fetchIntroEligibility(ids)
-            .then((m) => { if (!cancelled) setIntroEligible(m); })
-            .catch(() => { if (!cancelled) setIntroEligible({}); });
-        return () => { cancelled = true; clearTimeout(timer); };
-    }, [weeklyIntro?.priceString, monthlyIntro?.priceString, weekly?.appleProductId, monthly?.appleProductId, subscribed]);
-    const weeklyIntroShown = !!weeklyIntro && !!weekly?.appleProductId
-        && introEligible?.[weekly.appleProductId] === true && offersWeekly;
-    const monthlyIntroShown = !!monthlyIntro && !!monthly?.appleProductId
-        && introEligible?.[monthly.appleProductId] === true && offersMonthly;
     const chosenIntro = effectiveSelected === PLAN_WEEKLY
-        ? (weeklyIntroShown ? weeklyIntro : null)
-        : (monthlyIntroShown ? monthlyIntro : null);
-    const introPending = (!!weeklyIntro || !!monthlyIntro) && introEligible === null && !introWaitOver
-        && !subscribed && anythingToBuy;
+        ? (weeklyTrialShown ? weeklyTrial : weeklyIntroShown ? weeklyIntro : null)
+        : null;
+    const chosenTrial = isFreeTrial(chosenIntro) ? chosenIntro : null;
 
     const handlePack = async () => {
         if (!exhaustedPack || busy) return;
@@ -579,7 +581,7 @@ export default function PaywallScreen() {
      */
     const pricesLoading = !plans || storeStatus === "idle" || storeStatus === "loading";
     const weeklyPrice = pricesLoading ? null : priceOf(weekly);
-    const monthlyPrice = pricesLoading ? null : priceOf(monthly);
+    const yearlyPrice = pricesLoading ? null : priceOf(yearly);
 
     /** A price as a number, and whether it came from the store (same currency) or the backend (USD). */
     const numericPrice = (plan?: PlanResponse) => {
@@ -589,13 +591,36 @@ export default function PaywallScreen() {
         return plan.priceCents > 0 ? { value: plan.priceCents / 100, store: false } : null;
     };
 
-    /** What a month costs against 52/12 weeks of weekly, from this storefront's own prices. */
-    const monthlySaving = (() => {
+    /** What a year costs against 52 weeks of weekly, from this storefront's own prices — rounded down. */
+    const yearlySaving = (() => {
         const w = numericPrice(weekly);
-        const m = numericPrice(monthly);
-        if (!w || !m || w.store !== m.store) return null;
-        const pct = Math.floor((1 - m.value / (w.value * 52 / 12)) * 100);
+        const y = numericPrice(yearly);
+        if (!w || !y || w.store !== y.store) return null;
+        const pct = Math.floor((1 - y.value / (w.value * 52)) * 100);
         return pct >= 5 ? pct : null;
+    })();
+
+    /** The yearly price as a week of it, in the storefront's own currency. Null when it cannot be said. */
+    const yearlyPerWeek = (() => {
+        const sp = yearly?.appleProductId ? storePrices[yearly.appleProductId] : undefined;
+        if (!sp || !(sp.price > 0)) return null;
+        if (sp.pricePerWeekString) return sp.pricePerWeekString;
+        try {
+            return new Intl.NumberFormat(i18n.language, { style: "currency", currency: sp.currencyCode }).format(sp.price / 52);
+        } catch {
+            return null;
+        }
+    })();
+
+    /** "19 December" — the day a trial started now is first charged, in the user's language. */
+    const trialChargeDate = (() => {
+        if (!weeklyTrial) return null;
+        const end = trialEndFrom(weeklyTrial);
+        try {
+            return end.toLocaleDateString(i18n.language, { day: "numeric", month: "long" });
+        } catch {
+            return end.toDateString();
+        }
     })();
 
     /** "−25%": a first-period offer against the same product's regular price. */
@@ -607,6 +632,7 @@ export default function PaywallScreen() {
         return pct >= 5 ? pct : null;
     };
     const introBadge = (plan: PlanResponse | undefined, intro: typeof weeklyIntro) => {
+        if (isFreeTrial(intro)) return t("paywall.trial_badge", { days: trialDays(intro) });
         const pct = introPctOf(plan, intro);
         return pct != null ? t("paywall.intro_badge", { pct }) : t("paywall.intro_badge_plain");
     };
@@ -693,24 +719,36 @@ export default function PaywallScreen() {
     const renewal = (() => {
         // A pack is bought once: say so where the renewal terms would be (nothing renews).
         if (packSelected) return exhaustedPack ? t("paywall.pack_terms") : null;
-        if (!anythingToBuy || !chosen || pricesLoading || introPending) return null;
-        const isWeekly = effectiveSelected === PLAN_WEEKLY;
+        if (!anythingToBuy || !chosen || pricesLoading || introPending || chosenTrial) return null;
+        if (effectiveSelected === PLAN_YEARLY) return t("paywall.renewal_year", { price: priceOf(chosen) });
         if (chosenIntro) {
-            return t(isWeekly ? "paywall.renewal_intro_week" : "paywall.renewal_intro_month",
-                { intro: chosenIntro.priceString, price: priceOf(chosen) });
+            return t("paywall.renewal_intro_week", { intro: chosenIntro.priceString, price: priceOf(chosen) });
         }
-        return t(isWeekly ? "paywall.renewal_week" : "paywall.renewal_month", { price: priceOf(chosen) });
+        return t("paywall.renewal_week", { price: priceOf(chosen) });
     })();
+    /**
+     * Under a trial the terms lead with the one thing people are caught out by elsewhere: the day
+     * the first charge happens, and that cancelling before it costs nothing (owner, 16 Dec).
+     */
+    const trialNote = chosenTrial && chosen && !pricesLoading && !introPending && trialChargeDate
+        ? {
+            lead: t("paywall.trial_charge_line", { price: priceOf(chosen), date: trialChargeDate }),
+            rest: t("paywall.trial_terms", { price: priceOf(chosen), date: trialChargeDate }),
+        }
+        : null;
 
     const ctaLabel = packSelected
         ? t("paywall.pack_get", { credits: exhaustedPack?.credits ?? "" }).trim()
-        : anythingToBuy ? t("paywall.start_pro") : t("profile.buy_credits");
+        : !anythingToBuy ? t("profile.buy_credits")
+            : chosenTrial ? t("paywall.trial_cta_short", { days: trialDays(chosenTrial) })
+                : t("paywall.start_pro");
 
     const rowA11y = (tier: string, price: string | null, period: string) =>
         [tier, price ? `${price}${period}` : null].filter(Boolean).join(", ");
 
-    const weeklyRowPrice = introPending ? null : weeklyIntroShown ? weeklyIntro!.priceString : weeklyPrice;
-    const monthlyRowPrice = introPending ? null : monthlyIntroShown ? monthlyIntro!.priceString : monthlyPrice;
+    const weeklyShownOffer = weeklyTrialShown ? weeklyTrial : weeklyIntroShown ? weeklyIntro : null;
+    const weeklyRowPrice = introPending ? null : weeklyShownOffer ? weeklyShownOffer.priceString : weeklyPrice;
+    const weeklyRowPeriod = weeklyTrialShown ? t("paywall.today") : weeklyIntroShown ? t("paywall.first_week") : t("paywall.per_week");
     const ctaDisabled = packSelected ? busy || !exhaustedPack : anythingToBuy ? busy || !chosen : false;
     const ctaPrice = packSelected ? chosenPrice : anythingToBuy && chosenPrice && !introPending ? chosenPrice : null;
 
@@ -738,7 +776,7 @@ export default function PaywallScreen() {
                             reduceMotion={reduceMotion}
                             onPress={() => {
                                 touchedAPlan.current = true;
-                                setSelected(SELECT_PACK);
+                                setPicked(SELECT_PACK);
                                 recordPaywallEvent("PLAN_SELECTED", { source, planCode: EXHAUSTED_PACK_CODE });
                             }}
                         />
@@ -776,52 +814,59 @@ export default function PaywallScreen() {
                         an empty wallet. Same row as a plan — a thing and what it charges today. */}
                     {packFirst ? packRow : null}
 
-                    {/* İki satır: aynı Pro, iki dönem — her biri BUGÜN ne çekileceğini söylüyor. */}
-                    <PaywallPlanRow
-                        label={`Pro ${t("paywall.monthly")}`}
-                        price={monthlyRowPrice}
-                        period={monthlyIntroShown ? t("paywall.first_month") : t("paywall.per_month")}
-                        then={monthlyIntroShown && monthlyPrice ? t("paywall.then_price_month", { price: monthlyPrice }) : null}
-                        badge={monthlyIntroShown
-                            ? introBadge(monthly, monthlyIntro)
-                            : monthlySaving != null ? t("paywall.save_pct", { pct: monthlySaving }) : t("paywall.best_value")}
-                        selected={offersMonthly && effectiveSelected === PLAN_MONTHLY}
-                        current={currentCode === PLAN_MONTHLY}
-                        locked={!offersMonthly}
-                        currentLabel={t("plans.current_plan")}
-                        a11yLabel={rowA11y(`Pro ${t("paywall.monthly")}`,
-                            monthlyIntroShown ? monthlyIntro!.priceString : monthlyPrice,
-                            monthlyIntroShown ? ` ${t("paywall.first_month")}` : t("paywall.per_month"))}
-                        reduceMotion={reduceMotion}
-                        onPress={() => {
-                            if (!offersMonthly) return;
-                            touchedAPlan.current = true;
-                            setSelected(PLAN_MONTHLY);
-                            recordPaywallEvent("PLAN_SELECTED", { source, planCode: PLAN_MONTHLY });
-                        }}
-                    />
-
+                    {/* İki satır: aynı Pro, iki dönem — her biri BUGÜN ne çekileceğini söylüyor.
+                        Haftalık, deneme hakkı olana "3 gün ücretsiz" ve sonraki fiyatı gösterir. */}
                     <PaywallPlanRow
                         label={`Pro ${t("paywall.weekly")}`}
                         price={weeklyRowPrice}
-                        period={weeklyIntroShown ? t("paywall.first_week") : t("paywall.per_week")}
-                        then={weeklyIntroShown && weeklyPrice ? t("paywall.then_price_week", { price: weeklyPrice }) : null}
-                        badge={weeklyIntroShown ? introBadge(weekly, weeklyIntro) : null}
+                        period={weeklyRowPeriod}
+                        then={weeklyShownOffer && weeklyPrice ? t("paywall.then_price_week", { price: weeklyPrice }) : null}
+                        badge={weeklyShownOffer ? introBadge(weekly, weeklyShownOffer) : null}
                         selected={offersWeekly && effectiveSelected === PLAN_WEEKLY}
                         current={currentCode === PLAN_WEEKLY}
                         locked={!offersWeekly}
                         currentLabel={t("plans.current_plan")}
-                        a11yLabel={rowA11y(`Pro ${t("paywall.weekly")}`,
-                            weeklyIntroShown ? weeklyIntro!.priceString : weeklyPrice,
-                            weeklyIntroShown ? ` ${t("paywall.first_week")}` : t("paywall.per_week"))}
+                        a11yLabel={[
+                            rowA11y(`Pro ${t("paywall.weekly")}`, weeklyRowPrice,
+                                weeklyShownOffer ? ` ${weeklyRowPeriod}` : weeklyRowPeriod),
+                            weeklyShownOffer ? introBadge(weekly, weeklyShownOffer) : null,
+                            weeklyShownOffer && weeklyPrice ? t("paywall.then_price_week", { price: weeklyPrice }) : null,
+                        ].filter(Boolean).join(", ")}
                         reduceMotion={reduceMotion}
                         onPress={() => {
                             if (!offersWeekly) return;
                             touchedAPlan.current = true;
-                            setSelected(PLAN_WEEKLY);
+                            setPicked(PLAN_WEEKLY);
                             recordPaywallEvent("PLAN_SELECTED", { source, planCode: PLAN_WEEKLY });
                         }}
                     />
+
+                    {/* Yıllık: sunucu planı listeliyorsa. Rozet haftalığa göre tasarrufu, alt satır
+                        haftalık karşılığını mağazanın kendi fiyatlarından söyler. */}
+                    {!plans || yearly ? (
+                        <PaywallPlanRow
+                            label={`Pro ${t("paywall.annual")}`}
+                            price={yearlyPrice}
+                            period={t("paywall.per_year")}
+                            then={yearlyPerWeek && !pricesLoading ? `≈ ${yearlyPerWeek}${t("paywall.per_week")}` : null}
+                            badge={yearlySaving != null ? t("paywall.save_pct", { pct: yearlySaving }) : null}
+                            selected={offersYearly && effectiveSelected === PLAN_YEARLY}
+                            current={currentCode === PLAN_YEARLY}
+                            locked={!offersYearly}
+                            currentLabel={t("plans.current_plan")}
+                            a11yLabel={[
+                                rowA11y(`Pro ${t("paywall.annual")}`, yearlyPrice, t("paywall.per_year")),
+                                yearlySaving != null ? t("paywall.save_pct", { pct: yearlySaving }) : null,
+                            ].filter(Boolean).join(", ")}
+                            reduceMotion={reduceMotion}
+                            onPress={() => {
+                                if (!offersYearly) return;
+                                touchedAPlan.current = true;
+                                setPicked(PLAN_YEARLY);
+                                recordPaywallEvent("PLAN_SELECTED", { source, planCode: PLAN_YEARLY });
+                            }}
+                        />
+                    ) : null}
                     {/* The out-of-credits placement keeps its low-commitment step:
                         someone who has just run dry is the one person for whom a
                         one-off pack is the right size of decision. */}
@@ -909,7 +954,16 @@ export default function PaywallScreen() {
                     renews, and how to stop it — next to the button, every time
                     a subscription can be bought. With the first-week offer the
                     regular price is spelled out in the same sentence. */}
-                {renewal ? (
+                {trialNote ? (
+                    <View style={{ marginTop: 10, gap: 3 }}>
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, lineHeight: 18, color: U.ink, textAlign: "center" }}>
+                            {trialNote.lead}
+                        </Text>
+                        <Text style={{ ...theme.v2.caption, color: U.inkMuted, textAlign: "center" }}>
+                            {trialNote.rest}
+                        </Text>
+                    </View>
+                ) : renewal ? (
                     <Text style={{ ...theme.v2.caption, color: U.inkMuted, marginTop: 10, textAlign: "center" }}>
                         {renewal}
                     </Text>

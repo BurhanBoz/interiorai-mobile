@@ -236,6 +236,8 @@ export type AnalyticsEvent =
      * it. The answer itself goes to the server; this is the funnel around it.
      */
     | "cancel_survey_shown"
+    /** 4.3.0 — inside a free trial, out of its designs: the sheet that offers a pack or the yearly plan. */
+    | "trial_limit_shown"
     /**
      * 4.0.0 — "Shop this look". The furniture list costs a model call per
      * design and a section on the result screen; whether anyone taps through

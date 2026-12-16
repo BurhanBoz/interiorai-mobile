@@ -73,7 +73,8 @@ function highlightsFor(plan: PlanResponse | undefined, t: TFunction): PlanHighli
 
 /** "/month" or "/ year" — must match the plan actually being confirmed. */
 function periodSuffix(plan: PlanResponse, t: TFunction): string {
-    return plan.billingPeriod === "YEARLY" ? t("plans.per_year") : t("plans.per_month");
+    if (plan.billingPeriod === "YEARLY") return t("plans.per_year");
+    return plan.billingPeriod === "WEEKLY" ? t("plans.per_week") : t("plans.per_month");
 }
 
 export default function PlanConfirmScreen() {
