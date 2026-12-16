@@ -1072,9 +1072,9 @@
     "help_mail_subject": "Roomframe AI — Demande d'assistance",
     "help_mail_body": "Bonjour l'équipe Roomframe AI,\n\n[Décrivez votre problème ici]\n\n---\nVersion de l'app : {{version}}\nOffre : {{plan}}\nIdentifiant utilisateur : {{userId}}",
     "help_faq_q1_q": "Comment fonctionnent les crédits ?",
-    "help_faq_q1_a": "Chaque rendu consomme des crédits ; le coût s'affiche au-dessus du bouton Générer avant de commencer. Avec Free, vous commencez avec 2 crédits gratuits, puis recevez 1 crédit de plus chaque jour, jusqu'à 2 au maximum. Pro inclut 75 crédits par semaine, ou 300 tous les 30 jours avec l'offre mensuelle ; les crédits hebdomadaires non utilisés se reportent jusqu'à 2× votre montant hebdomadaire.",
+    "help_faq_q1_a": "Chaque design consomme des crédits ; le coût s'affiche au-dessus du bouton Générer avant de commencer. Pro Hebdomadaire inclut 75 crédits par semaine ; les crédits non utilisés se reportent jusqu'à 2× votre montant hebdomadaire. Pro Annuel inclut 60 crédits chaque mois. Les packs de crédits sont une recharge unique.",
     "help_faq_q2_q": "Quelle est la différence entre les offres ?",
-    "help_faq_q2_a": "Tous les forfaits utilisent nos meilleurs modèles d'IA. Free offre 1 crédit par semaine (non cumulable), avec filigrane — chaque rendu coûte 1 crédit. Pro (75 crédits/semaine ou 300/mois) retire le filigrane et débloque les vidéos de vos pièces, Transfert de style et Design extérieur.",
+    "help_faq_q2_a": "Tous les forfaits utilisent nos meilleurs modèles d'IA. Pro retire le filigrane et débloque les vidéos de vos pièces, Transfert de style et Design extérieur. Sans forfait ni pack de crédits, les designs portent un filigrane.",
     "help_faq_q3_q": "Comment utiliser le transfert de style ?",
     "help_faq_q3_a": "Avec l'offre Pro, choisissez Transfert de style depuis l'accueil du Studio, importez votre pièce, puis ajoutez une photo de référence. Votre pièce est réaménagée selon l'esthétique de la référence.",
     "help_faq_q4_q": "Puis-je utiliser les créations à des fins commerciales ?",
@@ -1339,7 +1339,7 @@
     "best_value": "MEILLEUR CHOIX",
     "title_first_result": "Ça vous plaît ? Continuez, sans filigrane.",
     "title_out_of_credits": "Plus de crédits — continuez à créer",
-    "trial_badge": "{{days}} JOURS GRATUITS",
+    "trial_badge": "{{days}} jours gratuits",
     "trial_cta": "Essai gratuit {{days}} jours · puis {{price}}/semaine",
     "renewal_note_trial": "Gratuit {{days}} jours, puis renouvellement hebdomadaire jusqu'à annulation. Annulez à tout moment dans Réglages — on vous prévient la veille.",
     "pack_cta": "Juste cette pièce : {{credits}} crédits · {{price}}",
@@ -1411,7 +1411,11 @@
     "pack_first_sub": "Rechargez une fois pour créer votre prochaine pièce, sans abonnement. Ou passez à Pro pour des crédits qui se renouvellent.",
     "hero_watermark_title": "Gardez-le sans filigrane",
     "hero_watermark_sub": "Un pack de crédits ou Pro retire le filigrane de tous vos designs.",
-    "hero_watermark_sub_new": "Avec un pack de crédits ou Pro, vos nouveaux designs arrivent sans filigrane."
+    "hero_watermark_sub_new": "Avec un pack de crédits ou Pro, vos nouveaux designs arrivent sans filigrane.",
+    "trial_cta_short": "Essai gratuit de {{days}} jours",
+    "today": "aujourd'hui",
+    "trial_charge_line": "Rien aujourd'hui. Premier prélèvement le {{date}} : {{price}}.",
+    "trial_terms": "Ensuite {{price}} par semaine, renouvellement automatique. Résiliez dans les Réglages au moins 24 h avant le {{date}} et vous ne payez rien."
   },
   "purchase_errors": {
     "sheet_title": "L'écran de paiement d'Apple ne s'est pas ouvert",
@@ -1550,5 +1554,15 @@
     "find_similar": "Trouver un article similaire",
     "save": "Ajouter à la liste d'achats",
     "remove": "Retirer de la liste d'achats"
+  },
+  "trial_limit": {
+    "title": "Votre essai inclut {{count}} designs",
+    "title_one": "Votre essai inclut {{count}} design",
+    "title_other": "Votre essai inclut {{count}} designs",
+    "title_plain": "Vous avez utilisé les designs de votre essai",
+    "body": "Vos crédits hebdomadaires complets arrivent le {{date}}, à la fin de l'essai.",
+    "body_plain": "Vos crédits hebdomadaires complets arrivent à la fin de l'essai.",
+    "switch_yearly": "Passer à l'Annuel",
+    "terms": "L'offre annuelle démarre aujourd'hui : {{price}} par an, renouvellement automatique ; résiliable à tout moment dans les Réglages. Le pack de crédits est un achat unique."
   }
 }

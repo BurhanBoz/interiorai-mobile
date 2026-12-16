@@ -16,7 +16,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSubscriptionStore } from "@/stores/subscriptionStore";
 import { useStorePricesStore } from "@/stores/storePricesStore";
 import { useCreditStore } from "@/stores/creditStore";
-import { planTier } from "@/utils/planTier";
+import { planTier, isAnnualPlan } from "@/utils/planTier";
 import { formatProductPrice, type StorePriceMap } from "@/utils/price";
 import { manageSubscription } from "@/services/manageSubscription";
 import { TopBar } from "@/components/layout/TopBar";
@@ -619,7 +619,7 @@ export default function PlansScreen() {
         hydrateStorePrices();
     }, [hydrateStorePrices]);
     const [sheetPlan, setSheetPlan] = useState<PlanResponse | null>(null);
-    const isUserOnAnnual = (subscription?.planCode ?? "").endsWith("_ANNUAL");
+    const isUserOnAnnual = isAnnualPlan(subscription?.planCode);
     // Pricing V4 (2026-08-11): the storefront sells WEEKLY + ANNUAL. The
     // first segment falls back to MONTHLY only while the backend has no
     // weekly SKUs yet (transition safety — an empty paywall is worse than a
@@ -639,7 +639,7 @@ export default function PlansScreen() {
     const currentCode = subscription?.planCode ?? "FREE";
 
     const hasAnnualPlans = useMemo(
-        () => (plans ?? []).some((p) => p.code.endsWith("_ANNUAL")),
+        () => (plans ?? []).some((p) => isAnnualPlan(p.code)),
         [plans],
     );
     // V4: weekly SKUs exist once V59 is live. Until then the first segment
@@ -659,7 +659,7 @@ export default function PlansScreen() {
                 // showing it on the paywall only dilutes the Base/Pro choice.
                 // The user's balance/trial state lives on Profile & Settings.
                 if (p.code === "FREE") return false;
-                if (mode === "ANNUAL") return p.code.endsWith("_ANNUAL");
+                if (mode === "ANNUAL") return isAnnualPlan(p.code);
                 // Periodic segment: weekly when available, else legacy monthly.
                 return hasWeeklyPlans
                     ? p.billingPeriod === "WEEKLY"

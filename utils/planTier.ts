@@ -71,7 +71,8 @@ export function planTier(code: string | null | undefined): PlanTier {
 /** True when the code is an annual SKU (used for billing-period UI only). */
 export function isAnnualPlan(code: string | null | undefined): boolean {
     const c = (code ?? "").toUpperCase().trim();
-    return c.endsWith(ANNUAL_SUFFIX) || c.endsWith(ANNUAL_SUFFIX + LEGACY_SUFFIX);
+    // 4.3.0: the yearly plan sold from this version is PRO_V2_YEARLY — the same period, a new suffix.
+    return c.endsWith(ANNUAL_SUFFIX) || c.endsWith(ANNUAL_SUFFIX + LEGACY_SUFFIX) || c.endsWith("_YEARLY");
 }
 
 /** Numeric rank of a code's tier (FREE 0 < BASE 1 < PRO 2). */

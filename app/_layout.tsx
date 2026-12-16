@@ -21,6 +21,7 @@ import { syncPushTokenIfPermitted } from "@/hooks/usePushRegistration";
 import { AppSplash } from "@/components/ui/AppSplash";
 import { AiConsentSheet } from "@/components/ui/AiConsentSheet";
 import { CancelReasonSheet } from "@/components/ui/CancelReasonSheet";
+import { TrialLimitSheet } from "@/components/ui/TrialLimitSheet";
 import { useCancellationDetect } from "@/hooks/useCancellationDetect";
 import { useEntitlementReconcile } from "@/hooks/useEntitlementReconcile";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -333,6 +334,8 @@ export default function RootLayout() {
             {/* 2.0.0: "why are you leaving" — opened by useCancellationDetect
                 and by the manage-subscription rows. */}
             <CancelReasonSheet />
+            {/* 4.3.0: inside a free trial with too few credits for a design — opened by useGenerate. */}
+            <TrialLimitSheet />
           </QueryClientProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>

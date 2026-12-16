@@ -1072,9 +1072,9 @@
     "help_mail_subject": "Interior AI — Support Request",
     "help_mail_body": "Hi Interior AI team,\n\n[Please describe your issue here]\n\n---\nApp version: {{version}}\nPlan: {{plan}}\nUser ID: {{userId}}",
     "help_faq_q1_q": "How do credits work?",
-    "help_faq_q1_a": "Every render uses credits, and the cost is shown above the Generate button before you start. On Free you start with 2 free credits, then get 1 more each day, stacking up to 2. Pro includes 75 credits a week, or 300 every 30 days on the monthly plan; unused weekly credits roll over up to 2× your weekly amount.",
+    "help_faq_q1_a": "Every design uses credits, and the cost is shown above the Generate button before you start. Pro Weekly includes 75 credits a week; unused ones roll over up to 2× your weekly amount. Pro Yearly includes 60 credits every month. Credit packs are a one-time top-up.",
     "help_faq_q2_q": "What's the difference between the plans?",
-    "help_faq_q2_a": "Every plan runs on our best AI models. Free gives you 1 credit a week (it doesn't stack), with a watermark — and every render costs 1 credit. Pro (75 credits a week, or 300 a month) removes the watermark and unlocks room videos, Style Transfer and Outdoor Design.",
+    "help_faq_q2_a": "Every plan runs on our best AI models. Pro removes the watermark and unlocks room videos, Style Transfer and Outdoor Design. Without a plan or a credit pack, designs carry a watermark.",
     "help_faq_q3_q": "How do I use Style Transfer?",
     "help_faq_q3_a": "On the Pro plan, choose Style Transfer from the Studio home, upload your room, then add a reference photo. Your room is redesigned using the reference's aesthetic.",
     "help_faq_q4_q": "Can I use generated designs commercially?",
@@ -1339,7 +1339,7 @@
     "best_value": "BEST VALUE",
     "title_first_result": "Like it? Keep going, without the watermark.",
     "title_out_of_credits": "Out of credits — keep designing",
-    "trial_badge": "{{days}} DAYS FREE",
+    "trial_badge": "{{days}} days free",
     "trial_cta": "Try {{days}} days free · then {{price}}/week",
     "renewal_note_trial": "Free for {{days}} days, then auto-renews weekly until cancelled. Cancel anytime in Settings — we'll remind you the day before.",
     "pack_cta": "Just finish this room: {{credits}} credits · {{price}}",
@@ -1411,7 +1411,11 @@
     "pack_first_sub": "Top up once to design your next room, no subscription. Or go Pro for credits that refill.",
     "hero_watermark_title": "Keep it without the watermark",
     "hero_watermark_sub": "Any credit pack or Pro removes the watermark from all your designs.",
-    "hero_watermark_sub_new": "Any credit pack or Pro makes your new designs come without the watermark."
+    "hero_watermark_sub_new": "Any credit pack or Pro makes your new designs come without the watermark.",
+    "trial_cta_short": "Try free for {{days}} days",
+    "today": "today",
+    "trial_charge_line": "Nothing today. First charge {{price}} on {{date}}.",
+    "trial_terms": "Then {{price}} a week, renewing automatically. Cancel in Settings at least 24 h before {{date}} and you pay nothing."
   },
   "purchase_errors": {
     "sheet_title": "Apple's payment screen didn't open",
@@ -1550,5 +1554,15 @@
     "find_similar": "Find similar",
     "save": "Save to shopping list",
     "remove": "Remove from shopping list"
+  },
+  "trial_limit": {
+    "title": "Your trial includes {{count}} designs",
+    "title_one": "Your trial includes {{count}} design",
+    "title_other": "Your trial includes {{count}} designs",
+    "title_plain": "You've used your trial designs",
+    "body": "Your full weekly credits arrive on {{date}}, when the trial ends.",
+    "body_plain": "Your full weekly credits arrive when the trial ends.",
+    "switch_yearly": "Switch to Yearly",
+    "terms": "Yearly starts today at {{price}} a year and renews automatically; cancel anytime in Settings. The credit pack is a one-time purchase."
   }
 }

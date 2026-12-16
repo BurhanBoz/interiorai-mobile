@@ -34,27 +34,50 @@ export interface StorePrice {
      * by the SDK for the device locale. Null for consumables/monthly.
      */
     pricePerMonthString: string | null;
+    /** Localized per-week price of a subscription (a year ÷ 52), formatted by the SDK. Null for consumables. */
+    pricePerWeekString?: string | null;
     /**
-     * A PAID introductory offer ("pay as you go"), as the store reports it —
-     * 2.0.0 sells Pro's first week at a lower price. Null when the product has
-     * none. A free trial is deliberately not represented: Roomframe does not
-     * run one (a trial caps the credits a new subscriber receives, which is how
-     * Guest 149 hit a wall minutes after buying). Whether THIS user may take
-     * the offer is a separate question, answered by introEligibility.
+     * The introductory offer the store attaches to the product, or null: either a PAID first period
+     * (2.0.0's first week at a lower price) or, from 4.3.0, a FREE TRIAL ({@code price === 0}). The
+     * screen reads the length of a trial from here and never from a constant, so what it says is what
+     * Apple's sheet will say. Whether THIS user may take the offer is a separate question, answered
+     * by introEligibility.
      */
     intro?: StoreIntro | null;
 }
 
-/** A paid introductory price, e.g. "$6.99 for 1 week". */
+/** An introductory offer: "$3.99 for 1 week", or a free trial of 3 days (price 0). */
 export interface StoreIntro {
-    /** Formatted by Apple for the storefront, e.g. "6,99 €". */
+    /** Formatted by Apple for the storefront, e.g. "6,99 €" — "0,00 €" for a free trial. */
     priceString: string;
+    /** 0 = free trial. */
     price: number;
     /** DAY | WEEK | MONTH | YEAR */
     periodUnit: string;
     periodUnits: number;
     /** How many periods run at the intro price. */
     cycles: number;
+}
+
+/** True when the offer is a free trial. */
+export function isFreeTrial(intro: StoreIntro | null | undefined): intro is StoreIntro {
+    return !!intro && intro.price === 0;
+}
+
+/** How many days a trial runs, for "3 days free". Months and years are counted the way Apple names them. */
+export function trialDays(intro: StoreIntro): number {
+    const per = intro.periodUnit === "DAY" ? 1 : intro.periodUnit === "WEEK" ? 7 : intro.periodUnit === "MONTH" ? 30 : 365;
+    return per * intro.periodUnits * Math.max(1, intro.cycles);
+}
+
+/** The moment a trial that starts now ends — the first charge. Calendar-true for months and years. */
+export function trialEndFrom(intro: StoreIntro, from: Date = new Date()): Date {
+    const d = new Date(from.getTime());
+    const n = intro.periodUnits * Math.max(1, intro.cycles);
+    if (intro.periodUnit === "MONTH") d.setMonth(d.getMonth() + n);
+    else if (intro.periodUnit === "YEAR") d.setFullYear(d.getFullYear() + n);
+    else d.setDate(d.getDate() + n * (intro.periodUnit === "WEEK" ? 7 : 1));
+    return d;
 }
 
 /** productId → StorePrice map, as held by storePricesStore. */

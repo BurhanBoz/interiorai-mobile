@@ -1072,9 +1072,9 @@
     "help_mail_subject": "Interior AI — Richiesta di supporto",
     "help_mail_body": "Ciao team Interior AI,\n\n[Descrivi la tua richiesta qui]\n\n---\nVersione: {{version}}\nPiano: {{plan}}\nUser ID: {{userId}}",
     "help_faq_q1_q": "Come funzionano i crediti?",
-    "help_faq_q1_a": "Ogni rendering consuma crediti; il costo appare sopra il pulsante Genera prima di iniziare. Con Free inizi con 2 crediti gratuiti, poi ne ricevi 1 in più ogni giorno, fino a un massimo di 2. Pro include 75 crediti a settimana, o 300 ogni 30 giorni con il piano mensile; i crediti settimanali non usati si accumulano fino a 2× la tua quota settimanale.",
+    "help_faq_q1_a": "Ogni design consuma crediti; il costo appare sopra il pulsante Genera prima di iniziare. Pro Settimanale include 75 crediti a settimana; quelli non usati si accumulano fino a 2× la tua quota settimanale. Pro Annuale include 60 crediti ogni mese. I pacchetti di crediti sono una ricarica singola.",
     "help_faq_q2_q": "Qual è la differenza tra i piani?",
-    "help_faq_q2_a": "Ogni piano usa i nostri migliori modelli di IA. Free ti dà 1 credito a settimana (non cumulabile), con filigrana: ogni rendering costa 1 credito. Pro (75 crediti/settimana o 300/mese) rimuove la filigrana e sblocca i video delle stanze, Trasferimento di Stile e Design Esterni.",
+    "help_faq_q2_a": "Ogni piano usa i nostri migliori modelli di IA. Pro rimuove la filigrana e sblocca i video delle stanze, Trasferimento di Stile e Design Esterni. Senza piano o pacchetto di crediti, i design hanno la filigrana.",
     "help_faq_q3_q": "Come uso Style Transfer?",
     "help_faq_q3_a": "Nel piano Pro, scegli Style Transfer dalla home dello Studio, carica la tua stanza e aggiungi una foto di riferimento. La stanza viene ridisegnata con l'estetica del riferimento.",
     "help_faq_q4_q": "Posso usare i design commercialmente?",
@@ -1339,7 +1339,7 @@
     "best_value": "MIGLIOR VALORE",
     "title_first_result": "Ti piace? Continua, senza filigrana.",
     "title_out_of_credits": "Crediti finiti: continua a progettare",
-    "trial_badge": "{{days}} GIORNI GRATIS",
+    "trial_badge": "{{days}} giorni gratis",
     "trial_cta": "Prova {{days}} giorni gratis · poi {{price}}/settimana",
     "renewal_note_trial": "Gratis per {{days}} giorni, poi si rinnova ogni settimana finché non annulli. Annulla quando vuoi nelle Impostazioni: ti avvisiamo il giorno prima.",
     "pack_cta": "Solo questa stanza: {{credits}} crediti · {{price}}",
@@ -1411,7 +1411,11 @@
     "pack_first_sub": "Ricarica una volta per progettare la prossima stanza, senza abbonamento. Oppure passa a Pro per crediti che si rinnovano.",
     "hero_watermark_title": "Tienilo senza filigrana",
     "hero_watermark_sub": "Qualsiasi pacchetto di crediti o Pro rimuove la filigrana da tutti i tuoi design.",
-    "hero_watermark_sub_new": "Con qualsiasi pacchetto di crediti o Pro, i tuoi nuovi design arrivano senza filigrana."
+    "hero_watermark_sub_new": "Con qualsiasi pacchetto di crediti o Pro, i tuoi nuovi design arrivano senza filigrana.",
+    "trial_cta_short": "Prova gratis per {{days}} giorni",
+    "today": "oggi",
+    "trial_charge_line": "Oggi non paghi nulla. Primo addebito il {{date}}: {{price}}.",
+    "trial_terms": "Poi {{price}} a settimana, con rinnovo automatico. Disdici nelle Impostazioni almeno 24 ore prima del {{date}} e non paghi nulla."
   },
   "purchase_errors": {
     "sheet_title": "La schermata di pagamento di Apple non si è aperta",
@@ -1550,5 +1554,15 @@
     "find_similar": "Trova simili",
     "save": "Salva nella lista della spesa",
     "remove": "Rimuovi dalla lista della spesa"
+  },
+  "trial_limit": {
+    "title": "La tua prova include {{count}} design",
+    "title_one": "La tua prova include {{count}} design",
+    "title_other": "La tua prova include {{count}} design",
+    "title_plain": "Hai usato i design della prova",
+    "body": "I tuoi crediti settimanali completi arrivano il {{date}}, alla fine della prova.",
+    "body_plain": "I tuoi crediti settimanali completi arrivano alla fine della prova.",
+    "switch_yearly": "Passa ad Annuale",
+    "terms": "Il piano annuale parte oggi: {{price}} all'anno, si rinnova automaticamente; disdici quando vuoi nelle Impostazioni. Il pacchetto di crediti è un acquisto singolo."
   }
 }
