@@ -32,6 +32,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * v4 (4.0.1, 2026-12-01) names OpenAI, whose GPT Image model fal.ai runs for Redesign, Empty Room and Cozy
  * Christmas. The backend routes a request to GPT Image only from this build on (AiAppVersionGate,
  * app.ai.gpt-image-min-app-version), so a v3 consent never covers a photo sent to OpenAI.
+ * v5 (4.4.0 build 144, 2026-12-21) names ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong), which may pass GPT Image
+ * designs on to OpenAI instead of fal.ai. A v4 consent does not cover it, so the user is asked once more.
  * Bump the version whenever the recipients in `ai_consent.body_who`
  * change; never for wording alone.
  */
@@ -56,7 +58,7 @@ interface AiConsentState {
 }
 
 /** The disclosure's version — who receives the photo. See the comment above before changing it. */
-const CONSENT_VERSION = 4;
+const CONSENT_VERSION = 5;
 
 export const useAiConsentStore = create<AiConsentState>()(
     persist(
@@ -102,10 +104,10 @@ export const useAiConsentStore = create<AiConsentState>()(
             name: "ai-consent-store",
             storage: createJSONStorage(() => AsyncStorage),
             version: CONSENT_VERSION,
-            // v1 → v2: fal.ai joined the recipients; v2 → v3: Google; v3 → v4: OpenAI (see the class comment).
+            // v1 → v2: fal.ai joined the recipients; v2 → v3: Google; v3 → v4: OpenAI; v4 → v5: ToAPIs (see the class comment).
             migrate: (persisted, fromVersion) => {
                 const old = (persisted ?? {}) as { grantedAt?: string | null };
-                if (fromVersion < 4) {
+                if (fromVersion < CONSENT_VERSION) {
                     return { granted: false, grantedAt: null, previousGrantedAt: old.grantedAt ?? null };
                 }
                 return persisted as Partial<AiConsentState>;
