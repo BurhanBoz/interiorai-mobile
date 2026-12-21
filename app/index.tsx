@@ -9,6 +9,7 @@ import { isFlagSet, setFlag, readCounter, writeCounter } from "@/utils/oneShotFl
 import { firstResultOfferFlag } from "@/hooks/useFirstResultPaywall";
 import { track } from "@/services/analytics";
 import { SKIP_WELCOME } from "@/utils/launch";
+import { theme } from "@/config/theme";
 
 /**
  * How long a launch will wait for the answers it routes on (subscription
@@ -145,12 +146,12 @@ export default function RootIndex() {
     <View
       style={{
         flex: 1,
-        backgroundColor: "#191510",
+        backgroundColor: theme.color.surface,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
-      <ActivityIndicator size="large" color="#DDB477" />
+      <ActivityIndicator size="large" color={theme.color.goldMidday} />
     </View>
   );
 

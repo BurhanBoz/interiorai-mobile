@@ -193,7 +193,7 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
             <View
                 style={{
                     flex: 1,
-                    backgroundColor: "rgba(8,7,6,0.86)",
+                    backgroundColor: theme.umber.sheetScrim,
                     justifyContent: "flex-end",
                 }}
             >
@@ -211,7 +211,7 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
                     }}
                 >
                     <LinearGradient
-                        colors={["#232120", "#181716"]}
+                        colors={[theme.color.surfaceContainer, theme.color.surface]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 0, y: 1 }}
                         style={{
@@ -219,7 +219,7 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
                             marginBottom: 28,
                             borderRadius: 30,
                             borderWidth: 1,
-                            borderColor: "rgba(225,195,155,0.24)",
+                            borderColor: "rgba(30,92,71,0.24)",
                             paddingHorizontal: 18,
                             paddingTop: 24,
                             paddingBottom: 10,
@@ -233,7 +233,7 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
                                 width: 38,
                                 height: 4,
                                 borderRadius: 2,
-                                backgroundColor: "rgba(225,195,155,0.28)",
+                                backgroundColor: "rgba(30,92,71,0.28)",
                                 marginBottom: 20,
                             }}
                         />
@@ -243,7 +243,7 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
                                 ...theme.text.title,
                                 fontSize: 20,
                                 lineHeight: 27,
-                                color: "#F4EDE4",
+                                color: theme.color.onSurface,
                                 textAlign: "center",
                             }}
                         >
@@ -295,19 +295,19 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
                                                     borderRadius: Math.round(TILE * 0.28),
                                                     borderWidth: 1,
                                                     borderColor: active
-                                                        ? "rgba(225,195,155,0.55)"
-                                                        : "rgba(255,255,255,0.08)",
+                                                        ? "rgba(30,92,71,0.55)"
+                                                        : "rgba(20,32,26,0.10)",
                                                     backgroundColor: active
-                                                        ? "rgba(225,195,155,0.16)"
+                                                        ? "rgba(30,92,71,0.16)"
                                                         : pressed
-                                                            ? "rgba(225,195,155,0.10)"
-                                                            : "rgba(255,255,255,0.045)",
+                                                            ? "rgba(30,92,71,0.1)"
+                                                            : "rgba(20,32,26,0.04)",
                                                 })}
                                             >
                                                 <Ionicons
                                                     name={active ? "checkmark-circle" : opt.icon}
                                                     size={Math.round(TILE * 0.36)}
-                                                    color={active ? "#DDB477" : "#CFC0AC"}
+                                                    color={active ? theme.color.goldMidday : theme.color.onSurfaceVariant}
                                                 />
                                             </Pressable>
                                         );
@@ -328,7 +328,7 @@ export function SourceSheet({ enabled }: { enabled: boolean }) {
                                     // other dismissive action in the app uses. Keeps
                                     // this sheet from inventing a seventh text style.
                                     ...theme.text.label,
-                                    color: "#8A8078",
+                                    color: theme.color.onSurfaceMuted,
                                 }}
                             >
                                 {t("source.skip")}

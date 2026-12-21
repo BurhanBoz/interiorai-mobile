@@ -515,7 +515,7 @@ export default function GalleryScreen() {
                 onPress={() => restyleGroup(g)}
                 accessibilityRole="button"
                 accessibilityLabel={t("gallery.another_style")}
-                style={{ width: CARD_W, height: CARD_H, borderRadius: theme.v2Layout.radius.card, backgroundColor: "rgba(246,241,231,0.05)", alignItems: "center", justifyContent: "center", gap: 8 }}
+                style={{ width: CARD_W, height: CARD_H, borderRadius: theme.v2Layout.radius.card, backgroundColor: "rgba(20,32,26,0.05)", alignItems: "center", justifyContent: "center", gap: 8 }}
               >
                 <Ionicons name="add" size={22} color={U.accentBright} />
                 <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, color: U.accentBright }}>{t("gallery.another_style")}</Text>
@@ -683,7 +683,7 @@ export default function GalleryScreen() {
                   ))}
                 </ScrollView>
                 <LinearGradient
-                  colors={["rgba(25,21,16,0)", "rgba(25,21,16,1)"]}
+                  colors={["rgba(250,251,249,0)", "rgba(250,251,249,1)"]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={{
@@ -792,7 +792,7 @@ export default function GalleryScreen() {
               <Ionicons
                 name={favoriteIds.includes(previewItem.outputId) ? "heart" : "heart-outline"}
                 size={20}
-                color={favoriteIds.includes(previewItem.outputId) ? U.accentBright : "#fff"}
+                color={favoriteIds.includes(previewItem.outputId) ? U.sun : "#fff"}
               />
             </Pressable>
           )}

@@ -112,22 +112,22 @@ export function OfflineBanner() {
                     paddingHorizontal: 16,
                     borderRadius: theme.radius.md,
                     // Warm, desaturated crimson — intrudes less than iOS red
-                    backgroundColor: "rgba(122, 28, 25, 0.94)",
+                    backgroundColor: "rgba(143,42,30,0.96)",
                     borderWidth: 1,
-                    borderColor: "rgba(226, 150, 140, 0.22)",
+                    borderColor: "rgba(255,255,255,0.18)",
                     ...theme.elevation.md,
                 }}
             >
                 <Ionicons
                     name="cloud-offline-outline"
                     size={theme.iconSize.sm}
-                    color="#FFE4E0"
+                    color={"#FFFFFF"}
                 />
                 <Text
                     numberOfLines={1}
                     style={{
                         ...theme.text.caption,
-                        color: "#FFE4E0",
+                        color: "#FFFFFF",
                       }}
                 >
                     {t("common.offline_banner")}

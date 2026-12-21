@@ -173,14 +173,14 @@ function ShopCard({
             accessibilityLabel={`${t("shop.find_similar")}: ${text}`}
             style={{
                 width: CARD_W, height: CARD_H, borderRadius: theme.v2Layout.radius.tile,
-                backgroundColor: U.surface, borderWidth: 1.5, borderColor: "rgba(221,180,119,0.6)",
+                backgroundColor: U.surface, borderWidth: 1.5, borderColor: "rgba(30,92,71,0.6)",
                 padding: 12, flexDirection: "row", alignItems: "center", gap: 12,
             }}
         >
             <View
                 style={{
                     width: PLATE, height: PLATE, borderRadius: 12, overflow: "hidden",
-                    backgroundColor: picture ? "#F6F1EA" : U.lineAccent,
+                    backgroundColor: picture ? U.productPlate : U.lineAccent,
                     alignItems: "center", justifyContent: "center",
                 }}
             >

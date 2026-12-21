@@ -26,14 +26,14 @@ export default function NotFoundScreen() {
 
       {/* Top gradient: dark → transparent */}
       <LinearGradient
-        colors={["rgba(19,19,19,0.8)", "rgba(19,19,19,0)"]}
+        colors={["rgba(250,251,249,0.8)", "rgba(250,251,249,0)"]}
         locations={[0, 0.4]}
         style={{ position: "absolute", width: "100%", height: "100%" }}
       />
 
       {/* Bottom gradient: transparent → dark */}
       <LinearGradient
-        colors={["rgba(19,19,19,0)", "rgba(19,19,19,1)"]}
+        colors={["rgba(250,251,249,0)", "rgba(250,251,249,1)"]}
         locations={[0.6, 1]}
         style={{ position: "absolute", width: "100%", height: "100%" }}
       />
@@ -45,7 +45,7 @@ export default function NotFoundScreen() {
             className="font-label font-medium mb-6"
             style={{
               ...theme.text.caption,
-              color: "#DDB477",
+              color: theme.color.goldMidday,
             }}
           >
             ERROR 404
@@ -76,7 +76,7 @@ export default function NotFoundScreen() {
             })}
           >
             <LinearGradient
-              colors={["#DDB477", "#C09B62"]}
+              colors={[theme.color.goldMidday, theme.color.goldDusk]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={{
@@ -87,19 +87,19 @@ export default function NotFoundScreen() {
                 borderRadius: theme.radius.md,
                 paddingHorizontal: theme.space.gutter,
                 borderWidth: 1,
-                borderColor: "rgba(196,168,130,0.3)",
+                borderColor: "rgba(30,92,71,0.3)",
               }}
             >
               <Text
                 numberOfLines={1}
                 style={{
                   ...theme.text.caption,
-                  color: "#231B10",
+                  color: theme.color.onGold,
                 }}
               >
                 Return to Studio
               </Text>
-              <Ionicons name="arrow-forward" size={20} color="#231B10" />
+              <Ionicons name="arrow-forward" size={20} color={theme.color.onGold} />
             </LinearGradient>
           </Pressable>
         </View>
@@ -114,7 +114,7 @@ export default function NotFoundScreen() {
             className="font-label"
             style={{
               ...theme.text.caption,
-              color: "#F6F1E7",
+              color: theme.color.onSurface,
             }}
           >
             VOID

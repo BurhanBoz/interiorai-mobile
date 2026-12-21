@@ -94,7 +94,7 @@ export default function PrivacyScreen() {
             style={{
               width: "100%",
               height: 1,
-              backgroundColor: "rgba(225,195,155,0.25)",
+              backgroundColor: "rgba(30,92,71,0.25)",
               marginTop: 20,
             }}
           />

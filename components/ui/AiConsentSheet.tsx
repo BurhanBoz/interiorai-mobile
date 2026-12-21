@@ -33,7 +33,7 @@ export function AiConsentSheet() {
             <View
                 style={{
                     flex: 1,
-                    backgroundColor: "rgba(8,7,6,0.82)",
+                    backgroundColor: theme.umber.sheetScrim,
                     justifyContent: "flex-end",
                 }}
             >
@@ -42,9 +42,9 @@ export function AiConsentSheet() {
                         margin: 16,
                         marginBottom: 32,
                         borderRadius: 28,
-                        backgroundColor: "#1C1B1A",
+                        backgroundColor: theme.umber.sheetSurface,
                         borderWidth: 1,
-                        borderColor: "rgba(225,195,155,0.35)",
+                        borderColor: "rgba(30,92,71,0.35)",
                         paddingHorizontal: theme.space.gutter,
                         paddingTop: 26,
                         paddingBottom: 22,
@@ -62,9 +62,9 @@ export function AiConsentSheet() {
                                 width: 46,
                                 height: 46,
                                 borderRadius: theme.radius.lg,
-                                backgroundColor: "rgba(225,195,155,0.1)",
+                                backgroundColor: "rgba(30,92,71,0.1)",
                                 borderWidth: 1,
-                                borderColor: "rgba(225,195,155,0.35)",
+                                borderColor: "rgba(30,92,71,0.35)",
                                 alignItems: "center",
                                 justifyContent: "center",
                                 marginBottom: 16,
@@ -89,7 +89,7 @@ export function AiConsentSheet() {
                         <Text
                             style={{
                                 ...theme.text.body,
-                                color: "#C9BFB4",
+                                color: theme.color.onSurfaceVariant,
                                 marginBottom: 12,
                               }}
                         >
@@ -98,7 +98,7 @@ export function AiConsentSheet() {
                         <Text
                             style={{
                                 ...theme.text.body,
-                                color: "#C9BFB4",
+                                color: theme.color.onSurfaceVariant,
                                 marginBottom: 12,
                               }}
                         >
@@ -107,7 +107,7 @@ export function AiConsentSheet() {
                         <Text
                             style={{
                                 ...theme.text.body,
-                                color: "#C9BFB4",
+                                color: theme.color.onSurfaceVariant,
                                 marginBottom: 14,
                               }}
                         >
@@ -174,7 +174,7 @@ export function AiConsentSheet() {
                             <Text
                                 style={{
                                     ...theme.text.body,
-                                    color: "#9A9089",
+                                    color: theme.color.onSurfaceMuted,
                                   }}
                             >
                                 {t("ai_consent.decline")}

@@ -62,6 +62,9 @@ export const SUBSCRIPTION_PACKAGE_IDS: Record<string, string> = {
     // land on the old $8.99 product.
     PRO_V2_WEEKLY: "weekly_pro_v2",
     PRO_V2_MONTHLY: "monthly_pro_v2",
+    // 4.3.0 (owner, 16 Dec 2026): weekly + yearly are what is sold; monthly stays mapped for its
+    // existing subscribers only.
+    PRO_V2_YEARLY: "annual_pro_v2",
 };
 
 /**
@@ -81,6 +84,7 @@ export const SUBSCRIPTION_PRODUCT_IDS: Record<string, string> = {
     PRO_ANNUAL: "com.roomframeai.subscription.pro2.annual",
     PRO_V2_WEEKLY: "com.roomframeai.subscription.pro.weekly.v2",
     PRO_V2_MONTHLY: "com.roomframeai.subscription.pro.monthly.v2",
+    PRO_V2_YEARLY: "com.roomframeai.subscription.pro.yearly.v2",
 };
 
 /**

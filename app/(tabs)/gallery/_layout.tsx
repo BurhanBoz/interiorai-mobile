@@ -1,11 +1,12 @@
 import { Stack } from "expo-router";
+import { theme } from "@/config/theme";
 
 export default function GalleryLayout() {
   return (
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: "#191510" },
+        contentStyle: { backgroundColor: theme.color.surface },
       }}
     />
   );

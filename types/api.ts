@@ -343,6 +343,10 @@ export interface PlanResponse {
      * source of truth: `plans.apple_product_id` column (V19).
      */
     appleProductId?: string | null;
+    /** Credits a free trial of this plan starts with (4.3.0); 0 or absent = no trial allowance. */
+    trialCredits?: number;
+    /** The same allowance in designs (trialCredits / the price of a design). */
+    trialDesigns?: number;
     /** Google Play product ID — populated when Android billing is wired up. */
     googleProductId?: string | null;
     /** Stripe price ID — populated when web billing is added. */
@@ -366,6 +370,13 @@ export interface SubscriptionResponse {
     scheduledPlanCode?: string | null;
     /** Apple free-trial end (V72); null when converted or never a trial. */
     trialEndsAt?: string | null;
+    /**
+     * 4.3.0: the subscription is inside its Apple free trial right now (server-evaluated). Absent on
+     * an older server — read as "not in a trial" unless trialEndsAt is still ahead.
+     */
+    inTrial?: boolean | null;
+    /** How many designs the trial allowance covers (2). Absent on an older server. */
+    trialDesigns?: number | null;
     /** Server truth: this org has at least one COMPLETED render (2026-09-07). */
     hasGenerated?: boolean | null;
     /** ISO instant when the scheduled change takes effect. */
@@ -401,6 +412,12 @@ export interface CreditBalanceResponse {
      * 2026-12-10: one free credit, once. Older servers omit it (they still refill weekly).
      */
     freeCreditRecurring?: boolean;
+    /** One design's price for a paying account (V212: 5). Absent on older servers. */
+    designCredits?: number;
+    /** 4.3.0 trial state, should the server send it with the balance too (see SubscriptionResponse). */
+    inTrial?: boolean | null;
+    trialEndsAt?: string | null;
+    trialDesigns?: number | null;
     /**
      * True when every design job bills a flat 1 credit for this account — the
      * FREE rate (JobServiceImpl.freeFlatRateApplies). Server-evaluated on

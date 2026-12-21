@@ -284,7 +284,7 @@ export default function GenerationProgressScreen() {
             style={{ width: "100%", height: "100%", opacity: 0.8 }}
           />
           <LinearGradient
-            colors={["rgba(25,21,16,0.55)", "rgba(25,21,16,0.45)", U.ground]}
+            colors={["rgba(250,251,249,0.6)", "rgba(250,251,249,0.5)", U.ground]}
             locations={[0, 0.45, 1]}
             style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
           />
@@ -323,7 +323,7 @@ export default function GenerationProgressScreen() {
               borderColor: U.photoChromeBorder,
             }}
           >
-            <Ionicons name="close" size={18} color={U.ink} />
+            <Ionicons name="close" size={18} color={U.onPhoto} />
           </Pressable>
         </View>
 
@@ -359,7 +359,7 @@ export default function GenerationProgressScreen() {
                 lineHeight: 21,
                 marginTop: 8,
                 textAlign: "center",
-                color: errorMessage ? "#FFB4AB" : U.inkMuted,
+                color: errorMessage ? theme.color.danger : U.inkMuted,
               }}
             >
               {subline}
@@ -390,7 +390,7 @@ export default function GenerationProgressScreen() {
                 borderColor: theme.umber.lineAccent,
               }}
             >
-              <Text style={{ ...theme.v2.button, color: U.accentBright }}>
+              <Text style={{ ...theme.v2.button, color: U.sun }}>
                 {t("common.try_again")}
               </Text>
             </Pressable>
@@ -428,19 +428,19 @@ export default function GenerationProgressScreen() {
               paddingBottom: 14,
               marginBottom: 4,
               borderBottomWidth: 1,
-              borderBottomColor: "rgba(77,70,60,0.18)",
+              borderBottomColor: "rgba(20,32,26,0.108)",
               marginRight: 26,
             }}
           >
             <Text
               style={{
                 ...theme.text.caption,
-                color: "#DDB477",
+                color: theme.color.goldMidday,
               }}
             >
               {t("generation.about_this_style")}
             </Text>
-            <Ionicons name="sparkles-outline" size={16} color="#D1C5B8" />
+            <Ionicons name="sparkles-outline" size={16} color={theme.color.onSurfaceVariant} />
           </View>
           <Text
             className="font-headline text-on-surface"

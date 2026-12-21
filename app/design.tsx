@@ -7,6 +7,7 @@ import { useStudioStore } from "@/stores/studioStore";
 import type { DesignMode } from "@/types/api";
 import { isFeatureLocked } from "@/components/studio/featureCatalog";
 import { useEffectivePlanCode } from "@/hooks/useEntitlement";
+import { theme } from "@/config/theme";
 
 /**
  * Deep-link entry point (V63).
@@ -100,8 +101,8 @@ export default function DesignDeepLink() {
     }, [ensureLoaded, params.room, params.style, params.mode]);
 
     return (
-        <View style={{ flex: 1, backgroundColor: "#191510", alignItems: "center", justifyContent: "center" }}>
-            <ActivityIndicator size="large" color="#DDB477" />
+        <View style={{ flex: 1, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center" }}>
+            <ActivityIndicator size="large" color={theme.color.goldMidday} />
         </View>
     );
 }

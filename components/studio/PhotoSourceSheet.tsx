@@ -1,9 +1,10 @@
 import { Pressable, Text, View, type ImageSourcePropType } from "react-native";
-import { Image as ExpoImage } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { theme } from "@/config/theme";
 import { BottomSheet } from "./BottomSheet";
+import { BeforeAfterSlider } from "./BeforeAfterSlider";
+import { useReduceMotion } from "@/hooks/useReduceMotion";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -23,11 +24,12 @@ type Picture = ImageSourcePropType | { uri: string };
  * opens this sheet, the sheet says which tool the photo is for, and the photo
  * goes to that tool.
  *
- * <p>The sheet shows the tool's own before and after, small, so the question
- * "a photo of what?" is answered by a picture and not by a sentence. Text is
+ * <p>The sheet shows the tool's own before and after — since the light theme
+ * (21 Dec 2026) as the website's comparator, its handle drifting on its own — so
+ * the question "a photo of what?" is answered by a picture and not by a sentence. Text is
  * the tool's name, one line asking for the room, and the two sources.
  *
- * <p>The library is the gold button: it is used twice as often as the camera
+ * <p>The library is the filled button: it is used twice as often as the camera
  * (192 taps against 95), and the button that most people want should not be the
  * quiet one. The consent gate lives in {@code useImagePicker}, which both paths
  * go through, so nothing here can send a photo unasked.
@@ -47,6 +49,7 @@ export function PhotoSourceSheet({
     onClose: () => void;
 }) {
     const { t } = useTranslation();
+    const reduceMotion = useReduceMotion();
 
     return (
         <BottomSheet onClose={onClose}>
@@ -54,10 +57,19 @@ export function PhotoSourceSheet({
                 <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: U.lineNeutral, marginBottom: 18 }} />
 
                 {before && after ? (
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 112, marginBottom: 18 }}>
-                        <Thumb source={before} />
-                        <Ionicons name="arrow-forward" size={16} color={U.accentBright} />
-                        <Thumb source={after} lit />
+                    <View pointerEvents="none" style={{ marginBottom: 18 }}>
+                        <BeforeAfterSlider
+                            before={before as never}
+                            after={after as never}
+                            height={196}
+                            radius={R.card}
+                            initial={0.5}
+                            interactive={false}
+                            autoSweep
+                            reduceMotion={reduceMotion}
+                            beforeLabel={t("result.before")}
+                            afterLabel={t("result.after")}
+                        />
                     </View>
                 ) : null}
 
@@ -82,19 +94,6 @@ export function PhotoSourceSheet({
                 />
             </View>
         </BottomSheet>
-    );
-}
-
-function Thumb({ source, lit }: { source: Picture; lit?: boolean }) {
-    return (
-        <View
-            style={{
-                flex: 1, height: "100%", borderRadius: R.tile, overflow: "hidden", backgroundColor: U.surface,
-                borderWidth: lit ? 1.5 : 1, borderColor: lit ? U.accentBright : U.lineNeutral,
-            }}
-        >
-            <ExpoImage source={source as never} style={{ width: "100%", height: "100%" }} contentFit="cover" />
-        </View>
     );
 }
 

@@ -206,7 +206,7 @@ export function BeforeAfterSlider({
                 {glow && (
                     <Animated.View pointerEvents="none" style={[{ position: "absolute", top: -40, bottom: -40, left: -80, width: 160 }, sheenStyle]}>
                         <LinearGradient
-                            colors={["rgba(255,236,200,0)", "rgba(255,236,200,0.28)", "rgba(255,236,200,0)"]}
+                            colors={["rgba(255,255,255,0)", "rgba(255,255,255,0.26)", "rgba(255,255,255,0)"]}
                             start={{ x: 0, y: 0.5 }}
                             end={{ x: 1, y: 0.5 }}
                             style={{ flex: 1 }}
@@ -222,21 +222,21 @@ export function BeforeAfterSlider({
                     </Animated.View>
                 </Animated.View>
 
-                {/* A soft gold halo behind the seam, breathing with the grip. */}
+                {/* A soft white halo behind the seam, breathing with the grip. */}
                 {glow && (
                     <Animated.View
                         pointerEvents="none"
-                        style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width: 18, backgroundColor: U.accentBright }, haloStyle]}
+                        style={[{ position: "absolute", top: 0, bottom: 0, left: 0, width: 18, backgroundColor: U.onPhoto }, haloStyle]}
                     />
                 )}
-                {/* The handle: a 2pt gold line with a round grip in the middle. */}
+                {/* The handle, as on the website: a 2pt white line with a round white grip in the middle. */}
                 <Animated.View
                     pointerEvents="none"
                     style={[
                         {
                             position: "absolute", top: 0, bottom: 0, left: 0, width: 2,
-                            backgroundColor: U.accentBright,
-                            shadowColor: "#000", shadowOpacity: 0.45, shadowRadius: 4, shadowOffset: { width: 0, height: 0 },
+                            backgroundColor: U.onPhoto,
+                            shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 4, shadowOffset: { width: 0, height: 0 },
                             alignItems: "center", justifyContent: "center",
                         },
                         handleStyle,
@@ -247,21 +247,21 @@ export function BeforeAfterSlider({
                             {/* An expanding ring that fades as it grows: "this moves, touch it". */}
                             {glow && (
                                 <Animated.View
-                                    style={[{ position: "absolute", width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: U.accentBright }, ringStyle]}
+                                    style={[{ position: "absolute", width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: U.onPhoto }, ringStyle]}
                                 />
                             )}
                             <Animated.View
                                 style={[
                                     {
                                         width: 34, height: 34, borderRadius: 17,
-                                        backgroundColor: U.accentBright,
+                                        backgroundColor: U.onPhoto,
                                         alignItems: "center", justifyContent: "center",
-                                        shadowColor: glow ? U.accentBright : "#000", shadowOpacity: 0.35, shadowRadius: glow ? 10 : 5, shadowOffset: { width: 0, height: glow ? 0 : 2 },
+                                        shadowColor: U.ink, shadowOpacity: 0.3, shadowRadius: glow ? 10 : 6, shadowOffset: { width: 0, height: 2 },
                                     },
                                     gripStyle,
                                 ]}
                             >
-                                <Text style={{ fontFamily: "Inter-Bold", fontSize: 11, color: U.buttonInk, letterSpacing: -1 }}>◂ ▸</Text>
+                                <Text style={{ fontFamily: "Inter-Bold", fontSize: 11, color: U.ink, letterSpacing: -1 }}>◂ ▸</Text>
                             </Animated.View>
                         </View>
                     )}
@@ -281,12 +281,12 @@ function Pill({ text, gold, left }: { text: string; gold?: boolean; left?: boole
             style={{
                 position: "absolute", top: 10, [left ? "left" : "right"]: 10,
                 paddingHorizontal: 9, paddingVertical: 4, borderRadius: R.pill,
-                backgroundColor: gold ? U.accentBright : U.photoChrome,
-                borderWidth: gold ? 0 : 1, borderColor: U.photoChromeBorder,
+                // As on the website: the "before" tag is dark, the "after" tag a white plate.
+                backgroundColor: gold ? U.photoPlate : U.photoChrome,
             }}
         >
-            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10, letterSpacing: 1.3, color: gold ? U.buttonInk : "#fff" }}>
-                {text.toLocaleUpperCase()}
+            <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: gold ? U.ink : U.onPhoto }}>
+                {text}
             </Text>
         </View>
     );

@@ -85,8 +85,8 @@ export function PaywallPlanRow({
                 style={{
                     minHeight: 62, borderRadius: 20,
                     paddingVertical: 10, paddingHorizontal: 16,
-                    borderWidth: 1, borderColor: current && !selected ? U.lineAccent : "rgba(246,241,231,0.05)",
-                    backgroundColor: "rgba(246,241,231,0.05)",
+                    borderWidth: 1, borderColor: current && !selected ? U.lineAccent : "rgba(20,32,26,0.05)",
+                    backgroundColor: "rgba(20,32,26,0.05)",
                     flexDirection: "row", alignItems: "center", gap: 14,
                     // Üstünde olunan plan sönmez — o bir bilgi, bir kısıt değil.
                     opacity: locked && !current ? 0.45 : 1,
@@ -99,8 +99,8 @@ export function PaywallPlanRow({
                     style={{
                         position: "absolute", top: -1, left: -1, right: -1, bottom: -1,
                         borderRadius: 20,
-                        borderWidth: 1, borderColor: "rgba(221,180,119,0.55)",
-                        backgroundColor: "rgba(221,180,119,0.08)",
+                        borderWidth: 1, borderColor: "rgba(30,92,71,0.55)",
+                        backgroundColor: "rgba(30,92,71,0.08)",
                         opacity: ring,
                     }}
                 />
@@ -109,7 +109,7 @@ export function PaywallPlanRow({
                     width: 22, height: 22, borderRadius: 11,
                     alignItems: "center", justifyContent: "center",
                     borderWidth: selected ? 0 : 1.5,
-                    borderColor: "rgba(168,157,139,0.4)",
+                    borderColor: "rgba(20,32,26,0.25)",
                     backgroundColor: selected ? U.accentBright : "transparent",
                 }}>
                     {selected ? <Ionicons name="checkmark" size={14} color={U.buttonInk} /> : null}
@@ -130,7 +130,7 @@ export function PaywallPlanRow({
                         ) : badge ? (
                             <View style={{
                                 paddingHorizontal: 9, paddingVertical: 3, borderRadius: theme.v2Layout.radius.pill,
-                                backgroundColor: "rgba(221,180,119,0.14)",
+                                backgroundColor: "rgba(30,92,71,0.14)",
                             }}>
                                 <Text style={{ ...theme.v2.captionStrong, color: U.accentBright }}>{badge}</Text>
                             </View>

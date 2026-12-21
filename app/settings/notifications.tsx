@@ -60,7 +60,7 @@ function ToggleRow({
         borderBottomRightRadius: last ? 14 : 0,
         backgroundColor: theme.color.surfaceContainerLow,
         borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: "rgba(77,70,60,0.18)",
+        borderBottomColor: "rgba(20,32,26,0.108)",
         gap: 16,
       }}
     >
@@ -125,12 +125,12 @@ function InboxRow({
         padding: 16,
         borderRadius: theme.radius.md,
         backgroundColor: item.read
-          ? "rgba(32,31,31,0.55)"
-          : "rgba(225,195,155,0.06)",
+          ? theme.color.surfaceContainer
+          : "rgba(30,92,71,0.06)",
         borderWidth: 1,
         borderColor: item.read
-          ? "rgba(77,70,60,0.18)"
-          : "rgba(225,195,155,0.24)",
+          ? "rgba(20,32,26,0.108)"
+          : "rgba(30,92,71,0.24)",
         flexDirection: "row",
         gap: 14,
         opacity: pressed ? 0.85 : 1,
@@ -142,8 +142,8 @@ function InboxRow({
           height: 38,
           borderRadius: theme.radius.sm,
           backgroundColor: item.read
-            ? "rgba(77,70,60,0.25)"
-            : "rgba(225,195,155,0.12)",
+            ? "rgba(20,32,26,0.15)"
+            : "rgba(30,92,71,0.12)",
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
@@ -292,9 +292,9 @@ function UpsellCardView({ card }: { card: UpsellCard }) {
       style={({ pressed }) => ({
         padding: 18,
         borderRadius: theme.radius.md,
-        backgroundColor: "rgba(225,195,155,0.04)",
+        backgroundColor: "rgba(30,92,71,0.04)",
         borderWidth: 1,
-        borderColor: "rgba(225,195,155,0.22)",
+        borderColor: "rgba(30,92,71,0.22)",
         transform: [{ scale: pressed ? 0.99 : 1 }],
         ...theme.elevation.goldGlowSoft,
       })}
@@ -305,9 +305,9 @@ function UpsellCardView({ card }: { card: UpsellCard }) {
             width: 40,
             height: 40,
             borderRadius: theme.radius.sm,
-            backgroundColor: "rgba(225,195,155,0.10)",
+            backgroundColor: "rgba(30,92,71,0.1)",
             borderWidth: 1,
-            borderColor: "rgba(225,195,155,0.25)",
+            borderColor: "rgba(30,92,71,0.25)",
             alignItems: "center",
             justifyContent: "center",
             flexShrink: 0,
@@ -477,7 +477,7 @@ export default function NotificationsSettingsScreen() {
           <Text
             style={{
               ...theme.text.caption,
-              color: "rgba(225,195,155,0.62)",
+              color: "rgba(30,92,71,0.62)",
               marginBottom: 10,
             }}
           >
@@ -590,9 +590,9 @@ export default function NotificationsSettingsScreen() {
                 paddingVertical: 40,
                 paddingHorizontal: theme.space.gutter,
                 borderRadius: theme.radius.md,
-                backgroundColor: "rgba(32,31,31,0.55)",
+                backgroundColor: theme.color.surfaceContainer,
                 borderWidth: 1,
-                borderColor: "rgba(77,70,60,0.18)",
+                borderColor: "rgba(20,32,26,0.108)",
                 alignItems: "center",
                 gap: 10,
               }}
@@ -635,9 +635,9 @@ export default function NotificationsSettingsScreen() {
               style={{
                 padding: 16,
                 borderRadius: theme.radius.md,
-                backgroundColor: "rgba(225,195,155,0.06)",
+                backgroundColor: "rgba(30,92,71,0.06)",
                 borderWidth: 1,
-                borderColor: "rgba(225,195,155,0.25)",
+                borderColor: "rgba(30,92,71,0.25)",
                 marginBottom: 14,
                 flexDirection: "row",
                 alignItems: "center",
@@ -698,7 +698,7 @@ export default function NotificationsSettingsScreen() {
                 style={{
                   borderRadius: theme.radius.md,
                   borderWidth: 1,
-                  borderColor: "rgba(77,70,60,0.18)",
+                  borderColor: "rgba(20,32,26,0.108)",
                   marginBottom: 28,
                   overflow: "hidden",
                 }}
@@ -742,7 +742,7 @@ export default function NotificationsSettingsScreen() {
                 style={{
                   borderRadius: theme.radius.md,
                   borderWidth: 1,
-                  borderColor: "rgba(77,70,60,0.18)",
+                  borderColor: "rgba(20,32,26,0.108)",
                   overflow: "hidden",
                 }}
               >

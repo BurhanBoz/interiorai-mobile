@@ -103,7 +103,7 @@ export default function SampleResult() {
                 {/* The sample room, blurred and darkened, as the real progress screen does with the user's photo. */}
                 <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
                     <Image source={photo} blurRadius={36} contentFit="cover" transition={400} style={{ width: "100%", height: "100%", opacity: 0.8 }} />
-                    <LinearGradient colors={["rgba(25,21,16,0.55)", "rgba(25,21,16,0.45)", U.ground]} locations={[0, 0.45, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
+                    <LinearGradient colors={["rgba(250,251,249,0.55)", "rgba(250,251,249,0.45)", U.ground]} locations={[0, 0.45, 1]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
                 </View>
                 <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
                     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: GUTTER, paddingTop: 4 }}>
@@ -115,7 +115,7 @@ export default function SampleResult() {
                             hitSlop={6}
                             style={{ width: 44, height: 44, borderRadius: R.pill, alignItems: "center", justifyContent: "center", backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder }}
                         >
-                            <Ionicons name="close" size={18} color={U.ink} />
+                            <Ionicons name="close" size={18} color={U.onPhoto} />
                         </Pressable>
                     </View>
                     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: GUTTER }}>
@@ -169,7 +169,7 @@ export default function SampleResult() {
                     {(isUploading || previewUri) && (
                         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center", gap: 8 }}>
                             {previewUri ? <RNImage source={{ uri: previewUri }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.6 }} resizeMode="cover" /> : null}
-                            <ActivityIndicator color={U.accentBright} />
+                            <ActivityIndicator color={U.onPhoto} />
                             <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: "#fff" }}>{t("studio.uploading")}</Text>
                         </View>
                     )}
@@ -192,11 +192,11 @@ export default function SampleResult() {
                             // A plain style object: a ({ pressed }) style function does not apply here (redesign v3 note).
                             style={{
                                 flex: 1, height: 100, borderRadius: 22,
-                                backgroundColor: d.primary ? "rgba(239,208,160,0.14)" : "rgba(246,241,231,0.05)",
+                                backgroundColor: d.primary ? "rgba(30,92,71,0.14)" : "rgba(20,32,26,0.05)",
                                 alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 12,
                             }}
                         >
-                            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: d.primary ? "rgba(239,208,160,0.22)" : "rgba(246,241,231,0.08)", alignItems: "center", justifyContent: "center" }}>
+                            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: d.primary ? "rgba(30,92,71,0.22)" : "rgba(20,32,26,0.08)", alignItems: "center", justifyContent: "center" }}>
                                 <Ionicons name={d.icon} size={21} color={d.primary ? U.accentBright : U.ink} />
                             </View>
                             <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, lineHeight: 19, color: d.primary ? U.accentBright : U.ink, textAlign: "center" }} numberOfLines={2}>

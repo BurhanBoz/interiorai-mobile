@@ -2,21 +2,21 @@
   "expo": {
     "name": "Roomframe AI",
     "slug": "roomframeai-mobile",
-    "version": "4.2.0",
+    "version": "4.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "scheme": "roomframeai",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#131313"
+      "backgroundColor": "#FAFBF9"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.roomframeai.mobile",
-      "buildNumber": "140",
+      "buildNumber": "143",
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
@@ -81,7 +81,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1E1A16"
+        "backgroundColor": "#FAFBF9"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,

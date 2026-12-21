@@ -49,7 +49,7 @@ export default function ErrorScreen() {
             width: 480,
             height: 480,
             borderRadius: 240,
-            backgroundColor: "rgba(225,195,155,0.04)",
+            backgroundColor: "rgba(30,92,71,0.04)",
           }}
         />
 
@@ -59,9 +59,9 @@ export default function ErrorScreen() {
             width: 112,
             height: 112,
             borderRadius: theme.radius.lg,
-            backgroundColor: "rgba(225,195,155,0.06)",
+            backgroundColor: "rgba(30,92,71,0.06)",
             borderWidth: 1,
-            borderColor: "rgba(225,195,155,0.22)",
+            borderColor: "rgba(30,92,71,0.22)",
             alignItems: "center",
             justifyContent: "center",
             marginBottom: 36,

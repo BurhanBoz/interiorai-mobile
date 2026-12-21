@@ -242,7 +242,8 @@ export async function fetchStorePrices(): Promise<StorePriceMap> {
         price: p.price,
         currencyCode: p.currencyCode,
         pricePerMonthString: p.pricePerMonthString,
-        intro: paidIntro(p),
+        pricePerWeekString: p.pricePerWeekString ?? null,
+        intro: storeIntro(p),
     });
 
     const map: StorePriceMap = {};
@@ -700,15 +701,17 @@ export async function findLapsingSubscription(): Promise<{ productId: string; ex
 }
 
 /**
- * The PAID introductory offer StoreKit attaches to a product, or null.
+ * The introductory offer StoreKit attaches to a product, or null.
  *
- * <p>A zero-priced intro is a free trial, which Roomframe does not offer
- * (2.0.0): it is ignored here rather than described, so the paywall can never
- * promise a trial by accident if one is switched on in App Store Connect.
+ * <p>Until 4.3.0 a zero-priced offer (a free trial) was dropped here on purpose: Roomframe ran none,
+ * and the paywall must never promise a trial by accident. From 4.3.0 the weekly plan is sold with a
+ * 3-day trial (owner, 16 Dec 2026), so the offer is passed through as it is — price 0 = free trial —
+ * and the paywall decides what to write. Nothing here invents an offer: no trial in App Store Connect,
+ * no trial on screen.
  */
-function paidIntro(p: PurchasesStoreProduct): StorePrice["intro"] {
+function storeIntro(p: PurchasesStoreProduct): StorePrice["intro"] {
     const intro = p.introPrice;
-    if (!intro || !(intro.price > 0)) return null;
+    if (!intro || !(intro.price >= 0)) return null;
     const units = intro.periodNumberOfUnits;
     if (!Number.isFinite(units) || units <= 0) return null;
     return {

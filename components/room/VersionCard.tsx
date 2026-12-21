@@ -64,11 +64,11 @@ export function VersionCard({
                 style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 76 }}
             />
             <View pointerEvents="none" style={{ position: "absolute", left: 10, right: 10, bottom: 10 }}>
-                <Text style={{ ...theme.text.title, fontSize: 15, lineHeight: 20, color: U.ink }} numberOfLines={1}>
+                <Text style={{ ...theme.text.title, fontSize: 15, lineHeight: 20, color: U.onPhoto }} numberOfLines={1}>
                     {title}
                 </Text>
                 {caption ? (
-                    <Text style={{ ...theme.v2.caption, color: theme.color.onSurfaceVariant }} numberOfLines={1}>
+                    <Text style={{ ...theme.v2.caption, color: "rgba(255,255,255,0.82)" }} numberOfLines={1}>
                         {caption}
                     </Text>
                 ) : null}

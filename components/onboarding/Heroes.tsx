@@ -161,7 +161,7 @@ export function ShowcaseHero({ width, height, active }: { width: number; height:
             </Animated.View>
             <View style={{ position: "absolute", top: 110, right: 18, flexDirection: "row", gap: 5 }}>
                 {SHOWCASE.map((_, n) => (
-                    <View key={n} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: n === i ? U.accentBright : "rgba(255,255,255,0.35)" }} />
+                    <View key={n} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: n === i ? "#fff" : "rgba(255,255,255,0.4)" }} />
                 ))}
             </View>
         </View>

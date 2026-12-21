@@ -118,17 +118,17 @@ export function GalleryCard({
                 />
 
                 <LinearGradient
-                    colors={["rgba(19,19,19,0)", "rgba(19,19,19,0.75)"]}
+                    colors={theme.gradient.imageCaption}
                     pointerEvents="none"
                     style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70 }}
                 />
 
                 <View pointerEvents="none" style={{ position: "absolute", left: 10, right: 10, bottom: 10 }}>
-                    <Text style={{ ...theme.text.title, fontSize: 15, lineHeight: 20, color: U.ink }} numberOfLines={1}>
+                    <Text style={{ ...theme.text.title, fontSize: 15, lineHeight: 20, color: U.onPhoto }} numberOfLines={1}>
                         {title}
                     </Text>
                     {caption ? (
-                        <Text style={{ ...V.caption, color: theme.color.onSurfaceVariant }} numberOfLines={1}>
+                        <Text style={{ ...V.caption, color: "rgba(255,255,255,0.82)" }} numberOfLines={1}>
                             {caption}
                         </Text>
                     ) : null}
@@ -165,7 +165,7 @@ export function GalleryCard({
                             borderColor: U.photoChromeBorder,
                         }}
                     >
-                        <Text style={{ ...V.captionStrong, letterSpacing: track(1.2), color: U.accentBright }}>
+                        <Text style={{ ...V.captionStrong, letterSpacing: track(1.2), color: U.sun }}>
                             {qualityTier === "ULTRA_HD" ? "4K" : "HD"}
                         </Text>
                     </View>
@@ -189,7 +189,7 @@ export function GalleryCard({
                             alignItems: "center", justifyContent: "center",
                         }}
                     >
-                        <Ionicons name={favorited ? "heart" : "heart-outline"} size={17} color={favorited ? U.accentBright : "#fff"} />
+                        <Ionicons name={favorited ? "heart" : "heart-outline"} size={17} color={favorited ? U.sun : "#fff"} />
                     </Pressable>
                 ) : favorited ? (
                     <View
@@ -201,7 +201,7 @@ export function GalleryCard({
                             alignItems: "center", justifyContent: "center",
                         }}
                     >
-                        <Ionicons name="heart" size={17} color={U.accentBright} />
+                        <Ionicons name="heart" size={17} color={U.sun} />
                     </View>
                 ) : null}
             </Pressable>

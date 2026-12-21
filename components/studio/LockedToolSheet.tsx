@@ -46,7 +46,7 @@ export function LockedToolSheet({
             <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 34, gap: 16 }}>
                 <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: U.lineNeutral }} />
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                    <Text style={{ fontFamily: "NotoSerif", fontSize: 24, lineHeight: 30, color: U.ink, flexShrink: 1 }} numberOfLines={2}>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 24, lineHeight: 30, color: U.ink, flexShrink: 1 }} numberOfLines={2}>
                         {title}
                     </Text>
                     <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: R.pill, borderWidth: 1, borderColor: U.accent }}>
@@ -106,7 +106,7 @@ function Tile({ source, label, accent }: { source: number | { uri: string }; lab
                     backgroundColor: accent ? U.accentBright : U.photoChrome,
                 }}
             >
-                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, letterSpacing: 1.2, color: accent ? U.buttonInk : U.ink }}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, letterSpacing: 1.2, color: accent ? U.buttonInk : U.onPhoto }}>
                     {label.toLocaleUpperCase()}
                 </Text>
             </View>

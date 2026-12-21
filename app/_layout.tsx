@@ -21,12 +21,14 @@ import { syncPushTokenIfPermitted } from "@/hooks/usePushRegistration";
 import { AppSplash } from "@/components/ui/AppSplash";
 import { AiConsentSheet } from "@/components/ui/AiConsentSheet";
 import { CancelReasonSheet } from "@/components/ui/CancelReasonSheet";
+import { TrialLimitSheet } from "@/components/ui/TrialLimitSheet";
 import { useCancellationDetect } from "@/hooks/useCancellationDetect";
 import { useEntitlementReconcile } from "@/hooks/useEntitlementReconcile";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import i18n from "@/i18n";
 import "../global.css";
+import { theme } from "@/config/theme";
 
 // How long to dwell on the branded splash AFTER fonts/bootstrap are ready.
 // Adjust for feel — <1200ms feels rushed, >2500ms feels slow on subsequent launches.
@@ -299,7 +301,7 @@ export default function RootLayout() {
   if (splashVisible) {
     return (
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <AppSplash />
       </SafeAreaProvider>
     );
@@ -310,7 +312,7 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <QueryClientProvider client={queryClient}>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             {/* `key` forces the whole tree to remount when language changes.
                 This is a belt-and-suspenders guarantee on top of useTranslation()
                 — any screen that forgot to hook into t() will still pick up
@@ -323,7 +325,7 @@ export default function RootLayout() {
               key={i18nInstance.language}
               screenOptions={{
                 headerShown: false,
-                contentStyle: { backgroundColor: "#191510" },
+                contentStyle: { backgroundColor: theme.color.surface },
               }}
             />
             <OfflineBanner />
@@ -333,6 +335,8 @@ export default function RootLayout() {
             {/* 2.0.0: "why are you leaving" — opened by useCancellationDetect
                 and by the manage-subscription rows. */}
             <CancelReasonSheet />
+            {/* 4.3.0: inside a free trial with too few credits for a design — opened by useGenerate. */}
+            <TrialLimitSheet />
           </QueryClientProvider>
         </SafeAreaProvider>
       </GestureHandlerRootView>

@@ -225,7 +225,7 @@ export default function VideoProgressScreen() {
                     <Image source={{ uri: imageUrl }} blurRadius={30} contentFit="cover" transition={400}
                         style={{ width: "100%", height: "100%", opacity: 0.85 }} />
                     <LinearGradient
-                        colors={["rgba(25,21,16,0.35)", "rgba(25,21,16,0.62)", "rgba(25,21,16,0.92)"]}
+                        colors={["rgba(250,251,249,0.45)", "rgba(250,251,249,0.7)", "rgba(250,251,249,0.94)"]}
                         style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
                     />
                 </View>
@@ -246,40 +246,40 @@ export default function VideoProgressScreen() {
 
             <View style={{ flex: 1, justifyContent: "center", paddingHorizontal: theme.space.gutter }}>
                 <View className="items-center justify-center" style={{ height: 200 }}>
-                    <View className="absolute rounded-full" style={{ width: 180, height: 180, borderWidth: 1, borderColor: "rgba(153,143,131,0.18)" }} />
+                    <View className="absolute rounded-full" style={{ width: 180, height: 180, borderWidth: 1, borderColor: "rgba(20,32,26,0.12)" }} />
                     <Animated.View style={[{
                         position: "absolute", width: 180, height: 180, borderRadius: 90, borderWidth: 2,
-                        borderColor: "transparent", borderTopColor: "#FEDFB5", borderRightColor: "rgba(254,223,181,0.3)",
+                        borderColor: "transparent", borderTopColor: theme.color.goldMidday, borderRightColor: "rgba(30,92,71,0.3)",
                     }, phase === "rendering" || phase === "planning" ? spin : null]} />
                     <Ionicons
                         name={phase === "error" ? "alert-circle" : phase === "ready" ? "checkmark-circle" : "film-outline"}
                         size={40}
-                        color={phase === "error" ? "#FFB4AB" : phase === "ready" ? "#4CAF50" : "#FEDFB5"}
+                        color={phase === "error" ? theme.color.danger : phase === "ready" ? theme.color.success : theme.color.goldMidday}
                     />
                 </View>
 
                 <Text className="font-headline text-on-background text-center mt-10" style={{ ...theme.text.display, fontStyle: "italic" }}>
                     {phase === "error" ? t("generation.failed") : t("result.video_in_progress")}
                 </Text>
-                <Text className="text-center mt-4" style={{ ...theme.text.caption, color: phase === "error" ? "#FFB4AB" : "#DDB477" }}>
+                <Text className="text-center mt-4" style={{ ...theme.text.caption, color: phase === "error" ? theme.color.danger : theme.color.goldMidday }}>
                     {label}
                 </Text>
 
                 <View className="mt-8 mx-2">
-                    <View className="overflow-hidden rounded-full" style={{ height: 3, backgroundColor: "rgba(77,70,60,0.25)" }}>
+                    <View className="overflow-hidden rounded-full" style={{ height: 3, backgroundColor: "rgba(20,32,26,0.15)" }}>
                         <Animated.View style={{ height: "100%", width }}>
                             <LinearGradient
-                                colors={phase === "error" ? ["#93000A", "#FFB4AB"] : ["#DDB477", "#FEDFB5"]}
+                                colors={phase === "error" ? [theme.color.dangerContainer, theme.color.danger] : [theme.color.goldMidday, theme.color.goldMidday]}
                                 start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
                                 style={{ flex: 1, borderRadius: theme.radius.pill }}
                             />
                         </Animated.View>
                     </View>
                     <View className="flex-row justify-between items-center mt-3">
-                        <Text className="font-label" style={{ ...theme.text.caption, color: "rgba(209,197,184,0.6)" }}>
+                        <Text className="font-label" style={{ ...theme.text.caption, color: "rgba(20,32,26,0.6)" }}>
                             {t("generation.elapsed_label")} · {elapsed}
                         </Text>
-                        <Text className="font-headline" style={{ ...theme.text.title, color: phase === "error" ? "#FFB4AB" : "#FEDFB5" }}>
+                        <Text className="font-headline" style={{ ...theme.text.title, color: phase === "error" ? theme.color.danger : theme.color.goldMidday }}>
                             {phase === "error" ? "—" : `${target}%`}
                         </Text>
                     </View>
@@ -287,7 +287,7 @@ export default function VideoProgressScreen() {
 
                 {phase === "planning" || phase === "rendering" ? (
                     // Leaving is safe — the clip keeps rendering and comes back by push or gallery.
-                    <Text className="text-center mt-8" style={{ ...theme.text.caption, color: "rgba(209,197,184,0.75)" }}>
+                    <Text className="text-center mt-8" style={{ ...theme.text.caption, color: "rgba(20,32,26,0.75)" }}>
                         {hint}
                     </Text>
                 ) : null}
@@ -297,8 +297,8 @@ export default function VideoProgressScreen() {
                         onPress={leaveToResult}
                         className="mt-8 self-center rounded-xl"
                         style={{
-                            paddingHorizontal: theme.space.gutter, paddingVertical: 14, backgroundColor: "#2C2519",
-                            borderWidth: 1, borderColor: "rgba(196,168,130,0.3)",
+                            paddingHorizontal: theme.space.gutter, paddingVertical: 14, backgroundColor: theme.color.surfaceContainer,
+                            borderWidth: 1, borderColor: "rgba(30,92,71,0.3)",
                         }}
                     >
                         <Text className="font-label text-secondary" style={{ ...theme.text.caption }}>{t("common.back")}</Text>

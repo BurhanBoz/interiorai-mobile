@@ -29,6 +29,7 @@ import { createMask, type MaskMode, type MaskStroke } from "@/services/files";
 import { getStyleImage } from "@/components/studio/styleImages";
 import { catalogName } from "@/utils/catalogI18n";
 import { track } from "@/services/analytics";
+import { useCostLabel } from "@/hooks/useCostLabel";
 import type { CatalogItemResponse } from "@/types/api";
 
 /**
@@ -109,6 +110,7 @@ export default function SmartEditScreen() {
   const designStyles = useCatalogStore(s => s.designStyles);
   const setDesignStyle = useStudioStore(s => s.setDesignStyle);
   const { generate, isSubmitting, cost } = useGenerate();
+  const costLabel = useCostLabel()(cost);
   const authHeaders = useAuthHeaders();
   useEffect(() => { ensureCatalog().catch(() => {}); }, [ensureCatalog]);
   /** Keep (board 10): the style the rest of the room gets; null = "All styles" → composer. */
@@ -334,7 +336,7 @@ export default function SmartEditScreen() {
 
         {/* Keep (board 10): the banner says what the paint means, every time. */}
         {tool === "keep" && (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: R.inline, backgroundColor: "rgba(156,197,176,0.10)" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: R.inline, backgroundColor: "rgba(30,92,71,0.08)" }}>
             <Ionicons name="shield-checkmark-outline" size={18} color={TINT.PROTECT} />
             <Text style={{ ...V.rowQuiet, fontSize: 13.5, lineHeight: 18, color: U.ink, flex: 1 }}>{t("studio.smart_edit_hint_keep")}</Text>
           </View>
@@ -381,7 +383,7 @@ export default function SmartEditScreen() {
                   onPress={() => { Haptics.selectionAsync(); setPrompt(on ? "" : label); }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
-                  style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: R.pill, backgroundColor: on ? U.lineAccent : "rgba(246,241,231,0.06)", borderWidth: on ? 1 : 0, borderColor: U.accent }}
+                  style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: R.pill, backgroundColor: on ? U.lineAccent : "rgba(20,32,26,0.06)", borderWidth: on ? 1 : 0, borderColor: U.accent }}
                 >
                   <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12.5, color: on ? U.accentBright : U.ink }}>{label}</Text>
                 </Pressable>
@@ -390,7 +392,7 @@ export default function SmartEditScreen() {
             <Pressable
               onPress={() => { Haptics.selectionAsync(); setPrompt(""); }}
               accessibilityRole="button"
-              style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: R.pill, backgroundColor: "rgba(246,241,231,0.06)" }}
+              style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: R.pill, backgroundColor: "rgba(20,32,26,0.06)" }}
             >
               <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12.5, color: U.inkMuted }}>{t("studio.smart_edit_designer_pick")}</Text>
             </Pressable>
@@ -433,7 +435,7 @@ export default function SmartEditScreen() {
               selected" once there is a stroke (the server grows a tap to the whole piece). */}
           {stage && canvasW > 0 && (
             <View pointerEvents="none" style={{ position: "absolute", left: (stage.w - canvasW) / 2 + 10, top: (stage.h - canvasH) / 2 + 10, paddingHorizontal: 10, paddingVertical: 6, borderRadius: R.pill, backgroundColor: strokes.length > 0 ? strokeColor : U.photoChrome, borderWidth: 1, borderColor: strokes.length > 0 ? strokeColor : U.photoChromeBorder }}>
-              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: strokes.length > 0 ? U.buttonInk : U.ink }}>
+              <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: strokes.length > 0 ? U.buttonInk : U.onPhoto }}>
                 {strokes.length > 0
                   ? `✓ ${t(tool === "keep" ? "studio.smart_edit_piece_stays" : "studio.smart_edit_piece_selected")}`
                   : t("studio.smart_edit_tap_hint")}
@@ -463,7 +465,7 @@ export default function SmartEditScreen() {
                   justifyContent: "center",
                   backgroundColor: U.photoChrome,
                   borderWidth: active ? 1.5 : 1,
-                  borderColor: active ? strokeColor : U.photoChromeBorder,
+                  borderColor: active ? U.onPhoto : U.photoChromeBorder,
                 }}
               >
                 <View
@@ -471,7 +473,7 @@ export default function SmartEditScreen() {
                     width: b.dot,
                     height: b.dot,
                     borderRadius: b.dot / 2,
-                    backgroundColor: active ? strokeColor : "#CFC4B0",
+                    backgroundColor: U.onPhoto, opacity: active ? 1 : 0.6,
                   }}
                 />
               </Pressable>
@@ -527,7 +529,7 @@ export default function SmartEditScreen() {
           disabled={busy}
           accessibilityRole="button"
           accessibilityState={{ disabled: !ready }}
-          accessibilityLabel={generatesHere ? `${ctaLabel}, ${t("studio.credit_cost", { count: cost })}` : ctaLabel}
+          accessibilityLabel={generatesHere && costLabel ? `${ctaLabel}, ${costLabel}` : ctaLabel}
           style={{
             height: 54,
             borderRadius: R.button,
@@ -545,9 +547,9 @@ export default function SmartEditScreen() {
           ) : (
             <>
               <Text style={{ ...V.button, color: ready ? U.buttonInk : U.inkMuted }}>{ctaLabel}</Text>
-              {generatesHere && (
+              {generatesHere && costLabel && (
                 <Text style={{ ...V.rowQuiet, color: ready ? U.buttonInk : U.inkMuted, opacity: 0.75 }}>
-                  · {t("studio.credit_cost", { count: cost })}
+                  · {costLabel}
                 </Text>
               )}
             </>
@@ -603,7 +605,7 @@ function IconButton({
         opacity: disabled ? 0.45 : 1,
       }}
     >
-      <Ionicons name={icon} size={18} color={U.ink} />
+      <Ionicons name={icon} size={18} color={U.onPhoto} />
     </Pressable>
   );
 }

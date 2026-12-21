@@ -73,7 +73,8 @@ function highlightsFor(plan: PlanResponse | undefined, t: TFunction): PlanHighli
 
 /** "/month" or "/ year" — must match the plan actually being confirmed. */
 function periodSuffix(plan: PlanResponse, t: TFunction): string {
-    return plan.billingPeriod === "YEARLY" ? t("plans.per_year") : t("plans.per_month");
+    if (plan.billingPeriod === "YEARLY") return t("plans.per_year");
+    return plan.billingPeriod === "WEEKLY" ? t("plans.per_week") : t("plans.per_month");
 }
 
 export default function PlanConfirmScreen() {
@@ -263,7 +264,7 @@ export default function PlanConfirmScreen() {
     if (!plan) {
         return (
             <SafeAreaView edges={["bottom"]} className="flex-1 bg-surface items-center justify-center">
-                <ActivityIndicator color="#DDB477" />
+                <ActivityIndicator color={theme.color.goldMidday} />
             </SafeAreaView>
         );
     }
@@ -329,11 +330,11 @@ export default function PlanConfirmScreen() {
                         flexDirection: "row", alignItems: "flex-start", gap: 10,
                         marginBottom: 28, paddingVertical: 14, paddingHorizontal: 16,
                         borderRadius: theme.radius.md, borderWidth: 1,
-                        borderColor: "rgba(225,195,155,0.35)",
-                        backgroundColor: "rgba(225,195,155,0.07)",
+                        borderColor: "rgba(30,92,71,0.35)",
+                        backgroundColor: "rgba(30,92,71,0.07)",
                     }}>
-                        <Ionicons name="time-outline" size={18} color="#DDB477" style={{ marginTop: 1 }} />
-                        <Text className="font-body" style={{ ...theme.text.body, flex: 1, color: "#EDE4D7" }}>
+                        <Ionicons name="time-outline" size={18} color={theme.color.goldMidday} style={{ marginTop: 1 }} />
+                        <Text className="font-body" style={{ ...theme.text.body, flex: 1, color: theme.color.onSurface }}>
                             {t("plans.deferred_notice", {
                                 defaultValue:
                                     "This change takes effect at the end of your current period ({{date}}). Until then your current plan stays active; unused credits carry over to the new plan, and purchased credit packs are always yours.",
@@ -353,13 +354,13 @@ export default function PlanConfirmScreen() {
                                 paddingVertical: 24,
                                 gap: 16,
                                 borderBottomWidth: idx < highlights.length - 1 ? 1 : 0,
-                                borderBottomColor: "rgba(77,70,60,0.15)",
+                                borderBottomColor: "rgba(20,32,26,0.09)",
                             }}
                         >
                             <Ionicons
                                 name={feature.icon}
                                 size={24}
-                                color="#DDB477"
+                                color={theme.color.goldMidday}
                                 style={{ marginTop: 2 }}
                             />
                             <View className="flex-1" style={{ gap: 4 }}>
@@ -388,12 +389,12 @@ export default function PlanConfirmScreen() {
                             padding: 16,
                             gap: 12,
                             marginBottom: 16,
-                            backgroundColor: "rgba(224,194,154,0.08)",
+                            backgroundColor: "rgba(30,92,71,0.08)",
                             borderWidth: 1,
-                            borderColor: "rgba(224,194,154,0.2)",
+                            borderColor: "rgba(30,92,71,0.2)",
                         }}
                     >
-                        <Ionicons name="flask-outline" size={20} color="#DDB477" />
+                        <Ionicons name="flask-outline" size={20} color={theme.color.goldMidday} />
                         <Text
                             className="flex-1 font-body text-on-surface-variant"
                             style={{ ...theme.text.caption }}
@@ -412,7 +413,7 @@ export default function PlanConfirmScreen() {
                     className="rounded-xl bg-surface-container-high flex-row items-center"
                     style={{ padding: 16, gap: 16, marginBottom: 32 }}
                 >
-                    <Ionicons name="flash-outline" size={22} color="#DDB477" />
+                    <Ionicons name="flash-outline" size={22} color={theme.color.goldMidday} />
                     <View className="flex-1">
                         <Text
                             className="font-body text-on-surface"
@@ -427,7 +428,7 @@ export default function PlanConfirmScreen() {
                             {t("plans.confirm_buy_packs_instead")}
                         </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={16} color="#9A8F7D" />
+                    <Ionicons name="chevron-forward" size={16} color={theme.color.onSurfaceMuted} />
                 </Pressable>
             </ScrollView>
 
@@ -442,7 +443,7 @@ export default function PlanConfirmScreen() {
                     })}
                 >
                     <LinearGradient
-                        colors={["#DDB477", "#C09B62"]}
+                        colors={[theme.color.goldMidday, theme.color.goldDusk]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={{
@@ -454,23 +455,23 @@ export default function PlanConfirmScreen() {
                             borderRadius: theme.radius.md,
                             paddingHorizontal: theme.space.gutter,
                             borderWidth: 1,
-                            borderColor: "rgba(196,168,130,0.3)",
+                            borderColor: "rgba(30,92,71,0.3)",
                         }}
                     >
                         {submitting ? (
-                            <ActivityIndicator color="#231B10" />
+                            <ActivityIndicator color={theme.color.onGold} />
                         ) : (
                             <>
                                 <Text
                                     numberOfLines={1}
                                     style={{
                                         ...theme.text.label,
-                                        color: "#231B10",
+                                        color: theme.color.onGold,
                                       }}
                                 >
                                     {t("plans.confirm")}
                                 </Text>
-                                <Ionicons name="arrow-forward" size={20} color="#231B10" />
+                                <Ionicons name="arrow-forward" size={20} color={theme.color.onGold} />
                             </>
                         )}
                     </LinearGradient>
@@ -495,7 +496,7 @@ export default function PlanConfirmScreen() {
                         style={{
                             ...theme.text.body,
                             textDecorationLine: "underline",
-                            textDecorationColor: "rgba(77,70,60,0.3)",
+                            textDecorationColor: "rgba(20,32,26,0.18)",
                           }}
                     >
                         {t("plans.confirm_cancel_return")}

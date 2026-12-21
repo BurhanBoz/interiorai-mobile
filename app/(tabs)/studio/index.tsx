@@ -61,6 +61,12 @@ const GUTTER = theme.v2Layout.gutterWide;
  * composer. The add-room screen (a tool's before/after plus the sample rooms) is no longer in the
  * flow: the owner did not want a second screen between the tile and the photo. The files stay for
  * the sample-result route, which nothing reaches from here any more.
+ *
+ * <p><b>Light theme and shelves (21 Dec 2026).</b> The screen follows roomframeai.com's feature
+ * catalog: the same three groups in the same words (change the whole room / change one thing /
+ * after the design), the same example room, white cards on the page with the label under the
+ * picture instead of on a dark fade. Nothing about the flow changed: a tile still opens its
+ * photo sheet, the season still leads, My Home is the third shelf.
  */
 export default function Studio() {
     const { t, i18n } = useTranslation();
@@ -98,9 +104,8 @@ export default function Studio() {
 
     const seasonal = STUDIO_FEATURES.find((f) => f.key === "SEASONAL")!;
     const redesign = STUDIO_FEATURES.find((f) => f.key === "REDESIGN")!;
-    const LEADING = ["REDESIGN", "EMPTY_ROOM"];
-    const leadingTools = STUDIO_FEATURES.filter((f) => LEADING.includes(f.id));
-    const otherTools = STUDIO_FEATURES.filter((f) => f.key !== "SEASONAL" && !LEADING.includes(f.id));
+    const roomTools = STUDIO_FEATURES.filter((f) => f.key !== "SEASONAL" && f.aisle === 0);
+    const pieceTools = STUDIO_FEATURES.filter((f) => f.aisle === 1);
     const [hero, ...moreSeasons] = seasons;
     const seasonLocked = isLocked("SEASONAL");
 
@@ -241,9 +246,11 @@ export default function Studio() {
             >
                 <Header balance={balance} planCode={planCode} />
 
-                <Text style={{ ...V.displayS, color: U.ink, marginTop: 10, marginBottom: 2 }} accessibilityRole="header">
+                <Text style={{ ...V.displayM, color: U.ink, marginTop: 8 }} accessibilityRole="header">
                     {t("studio.pick_what_to_make")}
                 </Text>
+
+                <ShelfHead text={t("studio.aisle_room")} first />
 
                 {hero && (
                     <SeasonHero
@@ -257,15 +264,8 @@ export default function Studio() {
                     />
                 )}
 
-                <HomeTile
-                    label={t("my_room.kicker")}
-                    rooms={rooms}
-                    {...tileState(redesign, null, true)}
-                    onPress={openHome}
-                />
-
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-                    {leadingTools.map(toolTile)}
+                    {roomTools.map(toolTile)}
                     {moreSeasons.map((s) => {
                         const m = seasonMedia(s);
                         return m ? (
@@ -281,8 +281,20 @@ export default function Studio() {
                             />
                         ) : null;
                     })}
-                    {otherTools.map(toolTile)}
                 </View>
+
+                <ShelfHead text={t("studio.aisle_piece")} />
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+                    {pieceTools.map(toolTile)}
+                </View>
+
+                <ShelfHead text={t("studio.aisle_after")} />
+                <HomeTile
+                    label={t("my_room.kicker")}
+                    rooms={rooms}
+                    {...tileState(redesign, null, true)}
+                    onPress={openHome}
+                />
             </ScrollView>
 
             {sheet && (
@@ -330,7 +342,8 @@ const HERO_HEIGHT = 196;
  * The leading season, full width: its before/after with a drifting handle (the sweep is the
  * invitation; a touch anywhere opens the flow), the title bottom-left, the theme thumbnails
  * bottom-right so the choice inside is visible before the tap, a NEW tag and a PRO tag when
- * the plan does not include it. The gold outline is the only standing outline on the screen.
+ * the plan does not include it. It lifts off the page with a shadow; the green ring appears
+ * only while it is selected.
  */
 function SeasonHero({
     season, locale, locked, newTag, reduceMotion, selected, busy, previewUri, onPress,
@@ -347,8 +360,9 @@ function SeasonHero({
             accessibilityRole="button"
             accessibilityLabel={locked ? `${title}, PRO` : title}
             accessibilityState={selected ? { selected: true } : undefined}
-            style={{ height: HERO_HEIGHT, borderRadius: R.card, overflow: "hidden", backgroundColor: U.surface, ...theme.elevation.lg }}
+            style={{ height: HERO_HEIGHT, borderRadius: R.card, backgroundColor: U.surface, ...theme.elevation.md }}
         >
+          <View style={{ flex: 1, borderRadius: R.card, overflow: "hidden" }}>
             <View pointerEvents="none" style={StyleSheet.absoluteFill}>
                 <BeforeAfterSlider
                     before={m.before as never}
@@ -362,16 +376,16 @@ function SeasonHero({
             </View>
             <LinearGradient
                 pointerEvents="none"
-                colors={["rgba(14,13,12,0)", "rgba(14,13,12,0.82)"]}
+                colors={U.photoShade}
                 style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 96 }}
             />
             <View pointerEvents="none" style={{ position: "absolute", left: 14, right: 14, bottom: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
-                <Text style={{ ...V.displayS, fontSize: 22, lineHeight: 26, color: "#fff", flexShrink: 1 }} numberOfLines={2}>{title}</Text>
+                <Text style={{ ...V.displayS, fontSize: 22, lineHeight: 26, color: U.onPhoto, flexShrink: 1 }} numberOfLines={2}>{title}</Text>
                 <View style={{ flexDirection: "row" }}>
                     {season.themes.slice(0, 4).map((th, i) => {
                         const src = themeImage(th);
                         return src ? (
-                            <View key={th.code} style={{ width: 30, height: 30, borderRadius: 15, overflow: "hidden", borderWidth: 1.5, borderColor: U.accentBright, marginLeft: i ? -8 : 0, backgroundColor: U.surface }}>
+                            <View key={th.code} style={{ width: 30, height: 30, borderRadius: 15, overflow: "hidden", borderWidth: 1.5, borderColor: U.onPhoto, marginLeft: i ? -8 : 0, backgroundColor: U.surface }}>
                                 <ExpoImage source={src as never} style={{ width: "100%", height: "100%" }} contentFit="cover" />
                             </View>
                         ) : null;
@@ -382,28 +396,29 @@ function SeasonHero({
             {locked ? <Tag text="PRO" dark /> : null}
             {busy ? <Uploading previewUri={previewUri} /> : null}
             {selected && !busy ? <Check topLeft /> : null}
-            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.card, borderWidth: selected ? 2.5 : 1.5, borderColor: U.accentBright }} />
+            {selected ? <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.card, borderWidth: 2.5, borderColor: U.accent }} /> : null}
+          </View>
         </Pressable>
     );
 }
 
 function Tag({ text, dark }: { text: string; dark?: boolean }) {
     return (
-        <View pointerEvents="none" style={{ position: "absolute", top: 10, right: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: R.pill, backgroundColor: dark ? U.photoChrome : U.accent, borderWidth: dark ? 1 : 0, borderColor: U.photoChromeBorder }}>
-            <Text style={{ ...V.captionStrong, fontSize: 10, letterSpacing: 1.2, color: dark ? U.accentBright : U.ground }}>{text}</Text>
+        <View pointerEvents="none" style={{ position: "absolute", top: 10, right: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: R.pill, backgroundColor: dark ? U.photoChrome : U.sun }}>
+            <Text style={{ ...V.captionStrong, fontSize: 10, letterSpacing: 1.2, color: dark ? U.onPhoto : U.ink }}>{text}</Text>
         </View>
     );
 }
 
 /* ── tool tiles ─────────────────────────────────────────────────────── */
 
-const TILE_HEIGHT = 150;
+const TILE_PHOTO = 132;
 
 /**
- * Two across. The tool's result fills the tile; the room as it was sits as an inset top-left
- * (and the reference photo beside it for "Copy this look"), so every tile reads before → after
- * without a tap. Label bottom-left, PRO tag top-right. A gold outline while pressed, and while
- * the tile's photo sheet is open or its photo is uploading.
+ * Two across, a card as on the website's shelves: white, the tool's result on top with the room
+ * as it was inset top-left (and the reference photo beside it for "Copy this look"), the name
+ * underneath in ink. Every tile reads before → after without a tap. PRO tag top-right. A green
+ * ring while pressed, and while the tile's photo sheet is open or its photo is uploading.
  */
 function ToolTile({
     label, before, after, reference, locked, newTag, selected, busy, previewUri, onPress,
@@ -414,7 +429,7 @@ function ToolTile({
     reference?: ImageSourcePropType;
     locked: boolean;
     newTag?: string;
-    /** 4.1.0: its photo sheet is open, or its photo is on the way — a gold ring and a check. */
+    /** 4.1.0: its photo sheet is open, or its photo is on the way — a ring and a check. */
     selected?: boolean;
     /** The photo for this tool is being read or uploaded. */
     busy?: boolean;
@@ -422,6 +437,7 @@ function ToolTile({
     onPress: () => void;
 }) {
     const [pressed, setPressed] = useState(false);
+    const inner = R.tile - 5;
     return (
         <Pressable
             onPress={onPress}
@@ -430,30 +446,26 @@ function ToolTile({
             accessibilityRole="button"
             accessibilityLabel={locked ? `${label}, PRO` : label}
             accessibilityState={selected ? { selected: true } : undefined}
-            style={{ width: "48.5%", flexGrow: 1, height: TILE_HEIGHT, borderRadius: R.tile, overflow: "hidden", backgroundColor: U.surface }}
+            style={{ width: "48.5%", flexGrow: 1, borderRadius: R.tile, padding: 5, backgroundColor: U.white, ...theme.elevation.sm }}
         >
-            <ExpoImage source={after as never} style={StyleSheet.absoluteFill} contentFit="cover" />
-            <LinearGradient
-                pointerEvents="none"
-                colors={["rgba(14,13,12,0)", "rgba(14,13,12,0.85)"]}
-                style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70 }}
-            />
-            {/* The inset(s): before, and the reference for the transfer tool. */}
-            <View pointerEvents="none" style={{ position: "absolute", top: 8, left: 8, flexDirection: "row", gap: 4 }}>
-                <Inset source={before} />
-                {reference ? <Inset source={reference} /> : null}
+            <View style={{ height: TILE_PHOTO, borderRadius: inner, overflow: "hidden", backgroundColor: U.surface }}>
+                <ExpoImage source={after as never} style={StyleSheet.absoluteFill} contentFit="cover" />
+                {/* The inset(s): before, and the reference for the transfer tool. */}
+                <View pointerEvents="none" style={{ position: "absolute", top: 7, left: 7, flexDirection: "row", gap: 4 }}>
+                    <Inset source={before} />
+                    {reference ? <Inset source={reference} /> : null}
+                </View>
+                {locked ? <Tag text="PRO" dark /> : null}
+                {!locked && newTag ? <Tag text={`✦ ${newTag}`} /> : null}
+                {busy ? <Uploading previewUri={previewUri} /> : null}
+                {selected && !busy ? <Check /> : null}
             </View>
-            <Text
-                style={{ ...V.tile, fontSize: 13, lineHeight: 16, position: "absolute", left: 10, right: selected ? 40 : 10, bottom: 9, color: "#fff" }}
-                numberOfLines={2}
-            >
-                {label}
-            </Text>
-            {locked ? <Tag text="PRO" dark /> : null}
-            {!locked && newTag ? <Tag text={`✦ ${newTag}`} /> : null}
-            {busy ? <Uploading previewUri={previewUri} /> : null}
-            {selected && !busy ? <Check /> : null}
-            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.tile, borderWidth: selected ? 2.5 : pressed ? 1.5 : 1, borderColor: selected || pressed ? U.accentBright : U.lineNeutral }} />
+            <View style={{ minHeight: 44, paddingHorizontal: 7, paddingTop: 8, paddingBottom: 6 }}>
+                <Text style={{ ...V.row, fontSize: 13.5, lineHeight: 17, letterSpacing: -0.1, color: U.ink }} numberOfLines={2}>
+                    {label}
+                </Text>
+            </View>
+            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.tile, borderWidth: selected ? 2.5 : pressed ? 1.5 : StyleSheet.hairlineWidth, borderColor: selected || pressed ? U.accent : U.lineNeutral }} />
         </Pressable>
     );
 }
@@ -463,7 +475,7 @@ function Uploading({ previewUri }: { previewUri?: string | null }) {
     return (
         <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center" }}>
             {previewUri ? <ExpoImage source={{ uri: previewUri }} style={{ ...StyleSheet.absoluteFillObject, opacity: 0.5 }} contentFit="cover" /> : null}
-            <ActivityIndicator color={U.accentBright} />
+            <ActivityIndicator color={U.onPhoto} />
         </View>
     );
 }
@@ -498,20 +510,20 @@ function HomeTile({
             <ExpoImage
                 // A room's cover is a presigned URL that changes on every read; keyed by the
                 // room, the picture is not fetched again on each return to the tab.
-                source={lead ? { uri: lead.coverUrl!, cacheKey: `room-cover-${lead.id}-${lead.lastActivityAt}` } : require("@/assets/features/redesign_after.jpg")}
+                source={lead ? { uri: lead.coverUrl!, cacheKey: `room-cover-${lead.id}-${lead.lastActivityAt}` } : require("@/assets/catalog/room-boho.webp")}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
                 transition={200}
             />
             <LinearGradient
                 pointerEvents="none"
-                colors={["rgba(14,13,12,0.25)", "rgba(14,13,12,0.86)"]}
+                colors={["rgba(20,32,26,0.12)", "rgba(20,32,26,0.78)"]}
                 style={StyleSheet.absoluteFill}
             />
             <View pointerEvents="none" style={{ position: "absolute", left: 14, right: 14, bottom: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexShrink: 1 }}>
-                    <Ionicons name="home-outline" size={18} color={U.accentBright} />
-                    <Text style={{ ...V.displayS, fontSize: 22, lineHeight: 26, color: "#fff", flexShrink: 1 }} numberOfLines={1}>{label}</Text>
+                    <Ionicons name="home-outline" size={18} color={U.onPhoto} />
+                    <Text style={{ ...V.displayS, fontSize: 22, lineHeight: 26, color: U.onPhoto, flexShrink: 1 }} numberOfLines={1}>{label}</Text>
                 </View>
                 {lead ? (
                     <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -523,29 +535,41 @@ function HomeTile({
                         <Ionicons name={I18nManager.isRTL ? "chevron-back" : "chevron-forward"} size={18} color="#fff" style={{ marginLeft: 6 }} />
                     </View>
                 ) : (
-                    <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: U.accentBright, alignItems: "center", justifyContent: "center" }}>
-                        <Ionicons name="add" size={20} color={U.buttonInk} />
+                    <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: U.photoPlate, alignItems: "center", justifyContent: "center" }}>
+                        <Ionicons name="add" size={20} color={U.ink} />
                     </View>
                 )}
             </View>
             {busy ? <Uploading previewUri={previewUri} /> : null}
-            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.card, borderWidth: selected ? 2.5 : 1, borderColor: selected ? U.accentBright : U.lineNeutral }} />
+            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: R.card, borderWidth: selected ? 2.5 : 0, borderColor: U.accent }} />
         </Pressable>
     );
 }
 
-/** The gold check on the selected tile: bottom-right on a tile, top-left on the season hero (its theme thumbnails sit bottom-right, the NEW tag top-right). */
+/** A shelf's heading: the website's three groups, in its words. */
+function ShelfHead({ text, first }: { text: string; first?: boolean }) {
+    return (
+        <Text
+            accessibilityRole="header"
+            style={{ fontFamily: "Inter-SemiBold", fontSize: 17, lineHeight: 22, letterSpacing: -0.3, color: U.ink, marginTop: first ? 4 : 14 }}
+        >
+            {text}
+        </Text>
+    );
+}
+
+/** The green check on the selected tile: bottom-right on a tile, top-left on the season hero (its theme thumbnails sit bottom-right, the NEW tag top-right). */
 function Check({ topLeft }: { topLeft?: boolean }) {
     return (
-        <View pointerEvents="none" style={{ position: "absolute", ...(topLeft ? { left: 10, top: 10 } : { right: 10, bottom: 10 }), width: 24, height: 24, borderRadius: 12, backgroundColor: U.accentBright, alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="checkmark" size={15} color={U.buttonInk} />
+        <View pointerEvents="none" style={{ position: "absolute", ...(topLeft ? { left: 10, top: 10 } : { right: 10, bottom: 10 }), width: 24, height: 24, borderRadius: 12, backgroundColor: U.accent, borderWidth: 1.5, borderColor: U.onPhoto, alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="checkmark" size={14} color={U.buttonInk} />
         </View>
     );
 }
 
 function Inset({ source }: { source: ImageSourcePropType | { uri: string } }) {
     return (
-        <View style={{ width: 54, height: 42, borderRadius: 7, overflow: "hidden", borderWidth: 1, borderColor: "rgba(255,255,255,0.55)", backgroundColor: U.surface }}>
+        <View style={{ width: 50, height: 40, borderRadius: 8, overflow: "hidden", borderWidth: 1.5, borderColor: U.onPhoto, backgroundColor: U.surface }}>
             <ExpoImage source={source as never} style={{ width: "100%", height: "100%" }} contentFit="cover" />
         </View>
     );
@@ -579,7 +603,7 @@ function Header({ balance, planCode }: { balance: number; planCode: string | nul
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 6 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <HexMark width={16} height={18} color={U.accent} />
-                <Text style={{ ...V.brand, color: U.accentBright }}>ROOMFRAME</Text>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 17, letterSpacing: -0.4, color: U.ink }}>Roomframe AI</Text>
             </View>
 
             <Pressable

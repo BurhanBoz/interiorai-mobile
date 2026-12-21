@@ -66,7 +66,7 @@ export function TierBadge({ tier, size = "sm", label, style }: TierBadgeProps) {
           containerStyle,
           {
             borderWidth: 0.5,
-            borderColor: "rgba(63,45,17,0.2)",
+            borderColor: "rgba(30,92,71,0.2)",
             ...theme.elevation.goldGlowSoft,
           },
           style,
@@ -83,9 +83,9 @@ export function TierBadge({ tier, size = "sm", label, style }: TierBadgeProps) {
         style={[
           containerStyle,
           {
-            backgroundColor: "rgba(225,195,155,0.14)",
+            backgroundColor: "rgba(30,92,71,0.14)",
             borderWidth: 1,
-            borderColor: "rgba(225,195,155,0.45)",
+            borderColor: "rgba(30,92,71,0.45)",
           },
           style,
         ]}
@@ -103,9 +103,9 @@ export function TierBadge({ tier, size = "sm", label, style }: TierBadgeProps) {
       style={[
         containerStyle,
         {
-          backgroundColor: "rgba(77,70,60,0.3)",
+          backgroundColor: "rgba(20,32,26,0.18)",
           borderWidth: 1,
-          borderColor: "rgba(77,70,60,0.35)",
+          borderColor: "rgba(20,32,26,0.21)",
         },
         style,
       ]}

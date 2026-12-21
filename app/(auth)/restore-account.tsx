@@ -169,21 +169,21 @@ export default function RestoreAccountScreen() {
                 width: 88,
                 height: 88,
                 borderRadius: 44,
-                backgroundColor: "rgba(225,195,155,0.06)",
+                backgroundColor: "rgba(30,92,71,0.06)",
                 borderWidth: 1,
-                borderColor: "rgba(225,195,155,0.28)",
+                borderColor: "rgba(30,92,71,0.28)",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Ionicons name="time-outline" size={32} color="#DDB477" />
+              <Ionicons name="time-outline" size={32} color={theme.color.goldMidday} />
             </View>
           </View>
 
           <Text
             style={{
               ...theme.text.caption,
-              color: "rgba(225,195,155,0.6)",
+              color: "rgba(30,92,71,0.6)",
               textAlign: "center",
               marginBottom: 10,
             }}
@@ -193,7 +193,7 @@ export default function RestoreAccountScreen() {
           <Text
             style={{
               ...theme.text.display,
-              color: "#F6F1E7",
+              color: theme.color.onSurface,
               textAlign: "center",
               marginBottom: 12,
             }}
@@ -203,7 +203,7 @@ export default function RestoreAccountScreen() {
           <Text
             style={{
               ...theme.text.body,
-              color: "rgba(209,197,184,0.72)",
+              color: "rgba(20,32,26,0.72)",
               textAlign: "center",
             }}
           >
@@ -245,7 +245,7 @@ export default function RestoreAccountScreen() {
           <Text
             style={{
               ...theme.text.caption,
-              color: "rgba(209,197,184,0.55)",
+              color: "rgba(20,32,26,0.55)",
               textAlign: "center",
               marginTop: 24,
             }}

@@ -73,7 +73,7 @@ export function CreditCard({
                     <Text style={{ ...V.kicker, color: U.inkMuted }}>{t("profile.credits_label")}</Text>
                     <Text
                         style={{
-                            fontFamily: "NotoSerif",
+                            fontFamily: "Inter-SemiBold",
                             fontSize: 44,
                             lineHeight: 48,
                             color: U.accentBright,

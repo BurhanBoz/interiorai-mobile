@@ -64,7 +64,7 @@ export function PlanCard({
                     <Image source={{ uri: bg }} style={{ ...StyleSheet.absoluteFillObject, opacity: 0.55 }} contentFit="cover" transition={300} />
                     <LinearGradient
                         pointerEvents="none"
-                        colors={["rgba(44,38,31,0.10)", "rgba(44,38,31,0.90)"]}
+                        colors={["rgba(239,243,238,0.45)", "rgba(239,243,238,0.96)"]}
                         style={StyleSheet.absoluteFill}
                     />
                 </>
@@ -77,12 +77,12 @@ export function PlanCard({
                 accessibilityHint={t("profile.account_and_data")}
                 style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 16, paddingBottom: 6 }}
             >
-                <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 1.5, borderColor: U.accent, backgroundColor: "rgba(34,28,23,0.5)", alignItems: "center", justifyContent: "center" }}>
-                    <Text style={{ fontFamily: "NotoSerif", fontSize: 16, color: U.accentBright }}>{initials}</Text>
+                <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 1.5, borderColor: U.accent, backgroundColor: "rgba(255,255,255,0.7)", alignItems: "center", justifyContent: "center" }}>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 16, color: U.accentBright }}>{initials}</Text>
                 </View>
                 <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
                     {/* 🔴 The name and the plan. NOT the internal address. */}
-                    <Text style={{ fontFamily: "NotoSerif", fontSize: 19, lineHeight: 24, color: U.ink }} numberOfLines={1}>{displayName}</Text>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 19, lineHeight: 24, color: U.ink }} numberOfLines={1}>{displayName}</Text>
                     <Text style={{ fontFamily: "Inter-Bold", fontSize: 11, letterSpacing: 1.6, color: isFree ? U.inkMuted : U.accentBright }} numberOfLines={1}>
                         {planLabel.toLocaleUpperCase()}
                     </Text>
@@ -98,7 +98,7 @@ export function PlanCard({
                 >
                     <View>
                         <Text style={{ ...V.kicker, color: U.inkMuted }}>{t("profile.credits_label")}</Text>
-                        <Text style={{ fontFamily: "NotoSerif", fontSize: 40, lineHeight: 44, color: U.accentBright, fontVariant: ["tabular-nums"] }}>{shown}</Text>
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 40, lineHeight: 44, color: U.accentBright, fontVariant: ["tabular-nums"] }}>{shown}</Text>
                     </View>
                     {sideLine ? (
                         <Text style={{ ...V.rowQuiet, color: theme.color.onSurfaceVariant, textAlign: "right", flexShrink: 1, marginBottom: 6 }} numberOfLines={2}>
@@ -119,7 +119,7 @@ export function PlanCard({
                         onPress={isFree ? onBuyCredits : onManagePlan}
                         accessibilityRole="button"
                         accessibilityLabel={secondaryLabel}
-                        style={{ flex: 1, height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(246,241,231,0.22)", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}
+                        style={{ flex: 1, height: 46, borderRadius: 14, borderWidth: 1, borderColor: "rgba(20,32,26,0.22)", alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}
                     >
                         <Text style={{ ...V.row, color: U.ink }} numberOfLines={1} adjustsFontSizeToFit>{secondaryLabel}</Text>
                     </Pressable>

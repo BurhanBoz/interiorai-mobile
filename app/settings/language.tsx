@@ -20,7 +20,7 @@ export default function LanguageScreen() {
       {/* Header */}
       <View className="flex-row items-center justify-between px-6 py-4">
         <Pressable onPress={() => router.back()} hitSlop={8}>
-          <Ionicons name="close" size={24} color="#FEDFB5" />
+          <Ionicons name="close" size={24} color={theme.color.goldMidday} />
         </Pressable>
         <Text
           className="font-headline text-on-surface"
@@ -77,7 +77,7 @@ export default function LanguageScreen() {
                     { padding: 20 },
                     isSelected && {
                       borderLeftWidth: 2,
-                      borderLeftColor: "#FEDFB5",
+                      borderLeftColor: theme.color.goldMidday,
                     },
                   ]}
                 >
@@ -120,7 +120,7 @@ export default function LanguageScreen() {
                     <Ionicons
                       name="checkmark-circle"
                       size={24}
-                      color="#FEDFB5"
+                      color={theme.color.goldMidday}
                     />
                   )}
                 </View>
@@ -133,7 +133,7 @@ export default function LanguageScreen() {
       {/* Bottom CTA */}
       <View className="absolute bottom-0 left-0 right-0">
         <LinearGradient
-          colors={["transparent", "rgba(19,19,19,0.9)", "#191510"]}
+          colors={["rgba(250,251,249,0)", "rgba(250,251,249,0.9)", theme.color.surface]}
           locations={[0, 0.35, 1]}
           style={{ paddingHorizontal: theme.space.gutter, paddingTop: 64, paddingBottom: 40 }}
         >

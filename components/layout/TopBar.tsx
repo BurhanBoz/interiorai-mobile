@@ -61,7 +61,7 @@ export function TopBar({
                 borderRadius: theme.radius.lg,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: pressed ? "rgba(225,195,155,0.08)" : "transparent",
+                backgroundColor: pressed ? "rgba(30,92,71,0.08)" : "transparent",
               })}
               accessibilityRole="button"
               accessibilityLabel="Back"

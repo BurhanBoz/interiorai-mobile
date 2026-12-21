@@ -84,9 +84,9 @@ export function ListItem({
             width: 40,
             height: 40,
             borderRadius: theme.radius.sm,
-            backgroundColor: "rgba(225,195,155,0.08)",
+            backgroundColor: "rgba(30,92,71,0.08)",
             borderWidth: 1,
-            borderColor: "rgba(225,195,155,0.12)",
+            borderColor: "rgba(30,92,71,0.12)",
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -134,7 +134,7 @@ export function ListItem({
             <Ionicons
               name="chevron-forward"
               size={16}
-              color="rgba(153,143,132,0.55)"
+              color="rgba(20,32,26,0.33)"
             />
           ) : null}
         </View>
@@ -146,7 +146,7 @@ export function ListItem({
     <View
       style={{
         height: 1,
-        backgroundColor: "rgba(77,70,60,0.18)",
+        backgroundColor: "rgba(20,32,26,0.108)",
         marginLeft: icon || leading ? 54 : 0,
       }}
     />
@@ -167,7 +167,7 @@ export function ListItem({
         onPress={handlePress}
         style={({ pressed }) => ({
           backgroundColor: pressed
-            ? "rgba(225,195,155,0.04)"
+            ? "rgba(30,92,71,0.04)"
             : "transparent",
           borderRadius: theme.radius.sm,
         })}

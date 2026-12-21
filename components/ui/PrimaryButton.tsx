@@ -5,12 +5,13 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps, ReactNode } from "react";
 
 /**
- * The signature "soft-premium" gold gradient CTA used across the app.
+ * The primary call-to-action used across the app. Since the light theme (2026-12-21) it is
+ * the website's button: a green pill with a white sentence-case label.
  *
- * Visual contract (matches Studio "Continue to Architecture" / Step 1 of 4):
- *   - height 56, radius 16, 1px warm border
- *   - warm tan gradient #DDB477 → #C09B62
- *   - uppercase label, 14px, weight 700, letterSpacing 1.5, color #231B10
+ * Visual contract:
+ *   - height 56, fully round
+ *   - the action green, almost flat (theme.gradient.primary)
+ *   - label Inter-SemiBold 16, white (theme.color.onGold)
  *   - right-aligned caret icon (overrideable)
  *   - scale 0.98 on press for tactile feedback
  *
@@ -37,7 +38,7 @@ interface PrimaryButtonProps {
     children?: ReactNode;
 }
 
-const DEFAULT_COLORS: readonly [string, string] = ["#DDB477", "#C09B62"];
+const DEFAULT_COLORS: readonly [string, string] = [theme.color.goldDawn, theme.color.goldMidday];
 
 export function PrimaryButton({
     label,
@@ -71,21 +72,19 @@ export function PrimaryButton({
                     alignItems: "center",
                     justifyContent: "space-between",
                     height: 56,
-                    borderRadius: theme.radius.md,
+                    borderRadius: theme.radius.pill,
                     paddingHorizontal: theme.space.gutter,
-                    borderWidth: 1,
-                    borderColor: "rgba(196,168,130,0.3)",
                 }}
             >
                 <View className="flex-row items-center flex-1" style={{ gap: 12 }}>
-                    {leftIcon && <Ionicons name={leftIcon} size={20} color="#231B10" />}
+                    {leftIcon && <Ionicons name={leftIcon} size={20} color={theme.color.onGold} />}
                     <View style={{ flex: 1 }}>
                         {children}
                         <Text
                             numberOfLines={1}
                             style={{
-                                ...theme.text.label,
-                                color: "#231B10",
+                                ...theme.v2.button,
+                                color: theme.color.onGold,
                               }}
                         >
                             {label}
@@ -93,9 +92,9 @@ export function PrimaryButton({
                     </View>
                 </View>
                 {loading ? (
-                    <ActivityIndicator color="#231B10" />
+                    <ActivityIndicator color={theme.color.onGold} />
                 ) : icon && !leftIcon ? (
-                    <Ionicons name={icon} size={20} color="#231B10" />
+                    <Ionicons name={icon} size={20} color={theme.color.onGold} />
                 ) : null}
             </LinearGradient>
         </Pressable>

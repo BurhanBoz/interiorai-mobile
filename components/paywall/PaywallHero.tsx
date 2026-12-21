@@ -98,13 +98,13 @@ export function PaywallHero({
                 {picture}
             </Animated.View>
 
-            {/* Dark at the very top so the status bar and the X read on any
-                photo, clear through the middle, and into the ground at the
-                bottom so the headline sits on the room. */}
+            {/* A touch of shade at the very top so the X reads on any photo, clear
+                through the middle, and a light veil into the ground at the bottom
+                so the headline (ink) sits on the room. */}
             <LinearGradient
                 pointerEvents="none"
-                colors={[U.overlayScrim, "transparent", "transparent", U.overlayScrim, U.ground]}
-locations={quietTitle ? [0, 0.24, 0.55, 0.86, 1] : [0, 0.3, 0.5, 0.78, 1]}
+                colors={[U.overlayScrim, "rgba(20,32,26,0)", "rgba(250,251,249,0)", "rgba(250,251,249,0.7)", U.ground]}
+                locations={quietTitle ? [0, 0.24, 0.55, 0.86, 1] : [0, 0.3, 0.5, 0.78, 1]}
                 style={StyleSheet.absoluteFill}
             />
 
@@ -156,7 +156,7 @@ locations={quietTitle ? [0, 0.24, 0.55, 0.86, 1] : [0, 0.3, 0.5, 0.78, 1]}
                 </Text>
                 <Text
                     style={quietTitle
-                        ? { fontFamily: "NotoSerif", fontSize: 21, lineHeight: 27, letterSpacing: -0.1, color: U.ink }
+                        ? { fontFamily: "Inter-SemiBold", fontSize: 21, lineHeight: 27, letterSpacing: -0.1, color: U.ink }
                         : { ...theme.v2.displayM, color: U.ink }}
                     accessibilityRole="header"
                     numberOfLines={quietTitle ? 1 : 2}
@@ -174,7 +174,7 @@ locations={quietTitle ? [0, 0.24, 0.55, 0.86, 1] : [0, 0.3, 0.5, 0.78, 1]}
 function UpperLabel({ text }: { text: string }) {
     const { i18n } = useTranslation();
     return (
-        <Text style={{ ...theme.v2.captionStrong, letterSpacing: tracking(1.2), color: U.ink }}>
+        <Text style={{ ...theme.v2.captionStrong, letterSpacing: tracking(1.2), color: U.onPhoto }}>
             {text.toLocaleUpperCase(i18n.language)}
         </Text>
     );
@@ -188,7 +188,7 @@ function HeroChip({ label, icon }: { label: string; icon?: IoniconName }) {
             paddingHorizontal: 9, paddingVertical: 4, borderRadius: theme.v2Layout.radius.pill,
             backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder,
         }}>
-            {icon ? <Ionicons name={icon} size={12} color={U.ink} /> : null}
+            {icon ? <Ionicons name={icon} size={12} color={U.onPhoto} /> : null}
             <UpperLabel text={label} />
         </View>
     );

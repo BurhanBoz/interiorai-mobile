@@ -317,16 +317,16 @@ export function VideoResult({
                 {failed ? (
                   <Text style={{ fontSize: 30 }}>!</Text>
                 ) : (
-                  <ActivityIndicator size="large" color={U.accentBright} />
+                  <ActivityIndicator size="large" color={U.onPhoto} />
                 )}
-                <Text style={{ ...theme.v2.displayXS, color: U.ink, marginTop: 14, textAlign: "center" }}>
+                <Text style={{ ...theme.v2.displayXS, color: U.onPhoto, marginTop: 14, textAlign: "center" }}>
                   {failed ? t("generation.failed") : t("generation.video_creating")}
                 </Text>
-                <Text style={{ ...theme.v2.rowQuiet, color: U.inkMuted, marginTop: 6, textAlign: "center" }}>
+                <Text style={{ ...theme.v2.rowQuiet, color: "rgba(255,255,255,0.82)", marginTop: 6, textAlign: "center" }}>
                   {failed ? t("generation.video_failed_body") : t("generation.video_eta")}
                 </Text>
                 {!failed ? (
-                  <Text style={{ ...theme.v2.caption, color: U.inkMuted, marginTop: 4, textAlign: "center" }}>
+                  <Text style={{ ...theme.v2.caption, color: "rgba(255,255,255,0.82)", marginTop: 4, textAlign: "center" }}>
                     {t("result.video_in_progress_hint")}
                   </Text>
                 ) : null}

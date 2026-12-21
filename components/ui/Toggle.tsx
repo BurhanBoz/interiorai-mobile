@@ -58,11 +58,11 @@ export function Toggle({ value, onValueChange, disabled = false }: ToggleProps) 
         paddingHorizontal: THUMB_INSET,
         backgroundColor: value
           ? theme.color.goldMidday
-          : "rgba(53,53,52,0.9)",
+          : "rgba(20,32,26,0.16)",
         borderWidth: 1,
         borderColor: value
-          ? "rgba(63,45,17,0.18)"
-          : "rgba(77,70,60,0.35)",
+          ? "rgba(30,92,71,0.18)"
+          : "rgba(20,32,26,0.21)",
         opacity: disabled ? 0.4 : 1,
       }}
     >
@@ -71,7 +71,7 @@ export function Toggle({ value, onValueChange, disabled = false }: ToggleProps) 
           width: THUMB_SIZE,
           height: THUMB_SIZE,
           borderRadius: THUMB_SIZE / 2,
-          backgroundColor: value ? theme.color.onGold : "#B8AEA3",
+          backgroundColor: value ? theme.color.onGold : "#FFFFFF",
           transform: [{ translateX }],
           shadowColor: "#000",
           shadowOffset: { width: 0, height: 2 },

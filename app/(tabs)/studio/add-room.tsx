@@ -131,7 +131,7 @@ export default function AddRoom() {
                     {(isUploading || previewUri) && (
                         <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center", gap: 8 }}>
                             {previewUri ? <RNImage source={{ uri: previewUri }} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, opacity: 0.6 }} resizeMode="cover" /> : null}
-                            <ActivityIndicator color={U.accentBright} />
+                            <ActivityIndicator color={U.onPhoto} />
                             <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, color: "#fff" }}>{t("studio.uploading")}</Text>
                         </View>
                     )}
@@ -157,11 +157,11 @@ export default function AddRoom() {
                             style={{
                                 flex: 1, height: 112, borderRadius: R.card,
                                 backgroundColor: d.primary ? U.lineAccent : U.surface,
-                                borderWidth: 1, borderColor: d.primary ? "rgba(221,180,119,0.35)" : U.lineNeutral,
+                                borderWidth: 1, borderColor: d.primary ? "rgba(30,92,71,0.35)" : U.lineNeutral,
                                 alignItems: "center", justifyContent: "center", gap: 10, paddingHorizontal: 12,
                             }}
                         >
-                            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: d.primary ? "rgba(239,208,160,0.18)" : "rgba(246,241,231,0.06)", alignItems: "center", justifyContent: "center" }}>
+                            <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: d.primary ? "rgba(30,92,71,0.18)" : "rgba(20,32,26,0.06)", alignItems: "center", justifyContent: "center" }}>
                                 <Ionicons name={d.icon} size={21} color={d.primary ? U.accentBright : U.ink} />
                             </View>
                             <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, lineHeight: 18, color: d.primary ? U.accentBright : U.ink, textAlign: "center" }} numberOfLines={2}>
@@ -186,7 +186,7 @@ export default function AddRoom() {
                                 >
                                     <RNImage source={s.thumb ?? s.module} style={{ width: "100%", height: "100%" }} resizeMode="cover" />
                                     <View style={{ position: "absolute", left: 6, bottom: 6, paddingHorizontal: 8, paddingVertical: 4, borderRadius: R.pill, backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder }}>
-                                        <Text numberOfLines={1} style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: U.ink }}>{t(s.labelKey)}</Text>
+                                        <Text numberOfLines={1} style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: U.onPhoto }}>{t(s.labelKey)}</Text>
                                     </View>
                                 </Pressable>
                             ))}

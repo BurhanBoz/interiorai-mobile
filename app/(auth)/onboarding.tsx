@@ -104,7 +104,7 @@ export default function OnboardingScreen() {
                 <ChristmasHero width={width} height={HERO_HEIGHT} active />
                 <LinearGradient
                     pointerEvents="none"
-                    colors={[U.overlayScrim, "transparent", U.ground]}
+                    colors={[U.overlayScrim, "rgba(250,251,249,0)", U.ground]}
                     locations={[0, 0.3, 0.97]}
                     style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
                 />
@@ -121,8 +121,8 @@ export default function OnboardingScreen() {
                     gap: 10,
                 }}
             >
-                <HexMark width={19} height={21} color={U.accent} />
-                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, letterSpacing: 3, color: U.accentBright }}>
+                <HexMark width={19} height={21} color={U.onPhoto} />
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 13, letterSpacing: 3, color: U.onPhoto }}>
                     ROOMFRAME
                 </Text>
             </View>

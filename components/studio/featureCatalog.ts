@@ -21,6 +21,12 @@ import { tierAtLeast, type PlanTier } from "@/utils/planTier";
  * delivers. Style Transfer, Outdoor and Keep were renewed on 12 Oct from the Magic
  * Edit lab on the live pipeline. Replace is still the founder's July run.
  *
+ * <p><b>Light theme, 2026-12-21.</b> Redesign, Replace, Keep and Style Transfer now show the
+ * website catalog's example room (roomframeai.com/img/catalog: one green-sofa living room,
+ * seen through every tool), copied to assets/catalog at 960 px. Empty Room and Outdoor keep
+ * their own rooms, as they do on the site. `aisle` is the site's shelf: 0 the whole room,
+ * 1 one thing (2, "after the design", is My Home on the Studio screen).
+ *
  * <p>Titles reuse the existing studio.mode_* i18n keys (already in all 8
  * locales); only the one-line descriptions are new.
  */
@@ -61,6 +67,8 @@ export interface StudioFeature {
     tool?: MagicTool;
     titleKey: string;
     descKey: string;
+    /** The catalog shelf: 0 = change the whole room, 1 = change one thing. */
+    aisle: 0 | 1;
     media: FeatureMedia;
     /**
      * Minimum tier that unlocks this flow. Absent = available on every plan.
@@ -86,6 +94,7 @@ export const STUDIO_FEATURES: StudioFeature[] = [
         key: "SEASONAL",
         titleKey: "studio.mode_seasonal",
         descKey: "studio.feature_seasonal_desc",
+        aisle: 0,
         // Open to every plan since 20 Oct (owner: "denesinler") — plan_features opened the same
         // day; FREE pays its flat 1 credit. Was PRO at launch (13 Oct).
         media: {
@@ -99,17 +108,19 @@ export const STUDIO_FEATURES: StudioFeature[] = [
         key: "REDESIGN",
         titleKey: "studio.mode_redesign",
         descKey: "studio.feature_redesign_desc",
+        aisle: 0,
         media: {
             kind: "pair",
-            before: require("@/assets/features/redesign_before.jpg"),
-            after: require("@/assets/features/redesign_after.jpg"),
-        },
+            before: require("@/assets/catalog/room-before.webp"),
+            after: require("@/assets/catalog/room-boho.webp"),
+        }
     },
     {
         id: "EMPTY_ROOM",
         key: "EMPTY_ROOM",
         titleKey: "studio.mode_empty_room",
         descKey: "studio.feature_empty_room_desc",
+        aisle: 0,
         media: {
             kind: "pair",
             before: require("@/assets/features/empty_before.jpg"),
@@ -122,17 +133,12 @@ export const STUDIO_FEATURES: StudioFeature[] = [
         tool: "replace",
         titleKey: "studio.tool_replace",
         descKey: "studio.feature_replace_desc",
+        aisle: 1,
         media: {
-            // Authentic run (2026-07-11): brown sofa + wood coffee table →
-            // grey patterned sofa + sage glass-top table. `paint` is that
-            // job's actual mask tinted gold — the teaser paints the sofa
-            // and table live, then the after lands (founder ask: "before'da
-            // masayı ve koltuğu boyasın, sonra after gelsin").
-            kind: "paint",
-            before: require("@/assets/features/inpaint_before.png"),
-            paint: require("@/assets/features/inpaint_paint.png"),
-            after: require("@/assets/features/inpaint_after.jpg"),
-        },
+            kind: "pair",
+            before: require("@/assets/catalog/room-before.webp"),
+            after: require("@/assets/catalog/room-replace.webp"),
+        }
     },
     {
         // Keep (2.4.1). The sample is a real run of the Magic Edit lab (12 Oct): the
@@ -142,24 +148,26 @@ export const STUDIO_FEATURES: StudioFeature[] = [
         tool: "keep",
         titleKey: "studio.tool_keep",
         descKey: "studio.feature_keep_desc",
+        aisle: 1,
         media: {
             kind: "pair",
-            before: require("@/assets/features/keep_before.jpg"),
-            after: require("@/assets/features/keep_after.jpg"),
-        },
+            before: require("@/assets/catalog/room-before.webp"),
+            after: require("@/assets/catalog/room-keep.webp"),
+        }
     },
     {
         id: "STYLE_TRANSFER",
         key: "STYLE_TRANSFER",
         titleKey: "studio.mode_style_transfer",
         descKey: "studio.feature_style_transfer_desc",
+        aisle: 0,
         minPlan: "PRO",
         media: {
             kind: "transfer",
-            before: require("@/assets/features/style_before.jpg"),
-            reference: require("@/assets/features/style_reference.jpg"),
-            after: require("@/assets/features/style_after.jpg"),
-        },
+            before: require("@/assets/catalog/room-before.webp"),
+            reference: require("@/assets/catalog/ref-japandi.webp"),
+            after: require("@/assets/catalog/room-transfer.webp"),
+        }
     },
     {
         // V52 — Outdoor Design (1.1). Pair renewed 12 Oct (owner: the old one did not
@@ -169,6 +177,7 @@ export const STUDIO_FEATURES: StudioFeature[] = [
         key: "OUTDOOR",
         titleKey: "studio.mode_outdoor",
         descKey: "studio.feature_outdoor_desc",
+        aisle: 0,
         minPlan: "PRO",
         media: {
             kind: "pair",

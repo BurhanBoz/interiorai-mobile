@@ -8,6 +8,7 @@ import { useCatalogStore } from "@/stores/catalogStore";
 import { seasonOfTheme } from "@/components/studio/seasonMedia";
 import { catalogName } from "@/utils/catalogI18n";
 import { getStyleImage } from "@/components/studio/styleImages";
+import { useCostLabel } from "@/hooks/useCostLabel";
 
 const U = theme.umber;
 const THUMB = 44;
@@ -53,6 +54,8 @@ export function AnotherStyleRow({
     pendingCode: string | null;
 }) {
     const { t } = useTranslation();
+    // A restyle is a design: a free account that has spent its free one sees the price it will pay (4.3.0).
+    const costLabel = useCostLabel()(cost, { design: true });
     const styleList = useCatalogStore((s) => s.designStyles);
     const seasons = useCatalogStore((s) => s.seasons);
     const leading = useCatalogStore((s) => s.seasonalThemes);
@@ -83,9 +86,9 @@ export function AnotherStyleRow({
                 <Text style={{ ...theme.v2.row, color: U.ink }} numberOfLines={2}>
                     {t(seasonal ? "result.try_another_theme" : "result.try_another_style")}
                 </Text>
-                {cost != null ? (
+                {costLabel ? (
                     <Text style={{ ...theme.v2.captionStrong, color: U.accentBright, marginTop: 2 }}>
-                        {t("studio.credit_cost", { count: cost })}
+                        {costLabel}
                     </Text>
                 ) : null}
             </View>
@@ -97,7 +100,7 @@ export function AnotherStyleRow({
                         onPress={() => onPick(p.code)}
                         disabled={busy}
                         accessibilityRole="button"
-                        accessibilityLabel={cost != null ? `${p.name}. ${t("studio.credit_cost", { count: cost })}` : p.name}
+                        accessibilityLabel={costLabel ? `${p.name}. ${costLabel}` : p.name}
                         accessibilityState={{ disabled: busy, busy: pendingCode === p.code }}
                         style={{ width: THUMB, height: THUMB, borderRadius: theme.v2Layout.radius.thumb, overflow: "hidden", backgroundColor: U.surface, opacity: busy && pendingCode !== p.code ? 0.5 : 1 }}
                     >
@@ -109,7 +112,7 @@ export function AnotherStyleRow({
                                 position: "absolute", right: 3, bottom: 3, width: 16, height: 16, borderRadius: 8,
                                 backgroundColor: U.photoChrome, alignItems: "center", justifyContent: "center",
                             }}>
-                                <Ionicons name="lock-closed" size={9} color={U.accentBright} />
+                                <Ionicons name="lock-closed" size={9} color={U.sun} />
                             </View>
                         ) : null}
                         {pendingCode === p.code ? (
@@ -117,7 +120,7 @@ export function AnotherStyleRow({
                                 position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
                                 backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center",
                             }}>
-                                <ActivityIndicator size="small" color={U.accentBright} />
+                                <ActivityIndicator size="small" color={U.sun} />
                             </View>
                         ) : null}
                     </Pressable>
@@ -140,7 +143,7 @@ export function AnotherStyleRow({
                             position: "absolute", left: 0, right: 0, bottom: 0,
                             backgroundColor: U.photoChrome, paddingVertical: 1, alignItems: "center",
                         }}>
-                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 7.5, letterSpacing: 0.8, color: U.accentBright }}>
+                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 7.5, letterSpacing: 0.8, color: U.sun }}>
                                 PRO
                             </Text>
                         </View>
