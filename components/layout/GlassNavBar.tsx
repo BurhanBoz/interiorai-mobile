@@ -92,15 +92,15 @@ export function GlassNavBar({ state, navigation }: BottomTabBarProps) {
         >
             <BlurView
                 intensity={88}
-                tint="dark"
+                tint="light"
                 style={{
                     flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "space-around",
                     overflow: "hidden",
-                    backgroundColor: "rgba(30,25,20,0.78)",
+                    backgroundColor: "rgba(255,255,255,0.84)",
                     borderTopWidth: 1,
-                    borderTopColor: "rgba(225,195,155,0.10)",
+                    borderTopColor: "rgba(30,92,71,0.1)",
                     paddingTop: 4,
                     paddingBottom: Math.max(insets.bottom, 10),
                     ...(Platform.OS === "ios" && {
@@ -158,7 +158,7 @@ function TabItem({ tab, isActive, label, onPress }: TabItemProps) {
 
     const color = isActive
         ? theme.color.goldMidday
-        : "rgba(208,197,184,0.55)";
+        : theme.color.onSurfaceMuted;
 
     return (
         <Pressable

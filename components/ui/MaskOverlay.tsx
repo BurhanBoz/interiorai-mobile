@@ -1,3 +1,4 @@
+import { theme } from "@/config/theme";
 import { useState } from "react";
 import { View } from "react-native";
 import Svg, { Polyline, Circle } from "react-native-svg";
@@ -18,7 +19,7 @@ export function MaskOverlay({
   strokes,
   imageWidth,
   imageHeight,
-  color = "#DDB477",
+  color = theme.color.goldMidday,
   opacity = 0.45,
 }: {
   strokes: MaskStroke[];

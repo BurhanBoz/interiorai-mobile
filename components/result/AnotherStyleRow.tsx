@@ -112,7 +112,7 @@ export function AnotherStyleRow({
                                 position: "absolute", right: 3, bottom: 3, width: 16, height: 16, borderRadius: 8,
                                 backgroundColor: U.photoChrome, alignItems: "center", justifyContent: "center",
                             }}>
-                                <Ionicons name="lock-closed" size={9} color={U.accentBright} />
+                                <Ionicons name="lock-closed" size={9} color={U.sun} />
                             </View>
                         ) : null}
                         {pendingCode === p.code ? (
@@ -120,7 +120,7 @@ export function AnotherStyleRow({
                                 position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
                                 backgroundColor: U.overlayScrim, alignItems: "center", justifyContent: "center",
                             }}>
-                                <ActivityIndicator size="small" color={U.accentBright} />
+                                <ActivityIndicator size="small" color={U.sun} />
                             </View>
                         ) : null}
                     </Pressable>
@@ -143,7 +143,7 @@ export function AnotherStyleRow({
                             position: "absolute", left: 0, right: 0, bottom: 0,
                             backgroundColor: U.photoChrome, paddingVertical: 1, alignItems: "center",
                         }}>
-                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 7.5, letterSpacing: 0.8, color: U.accentBright }}>
+                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 7.5, letterSpacing: 0.8, color: U.sun }}>
                                 PRO
                             </Text>
                         </View>

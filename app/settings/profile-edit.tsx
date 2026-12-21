@@ -219,9 +219,9 @@ export default function ProfileEditScreen() {
                   style={{
                     padding: 20,
                     borderRadius: theme.radius.md,
-                    backgroundColor: "rgba(225,195,155,0.05)",
+                    backgroundColor: "rgba(30,92,71,0.05)",
                     borderWidth: 1,
-                    borderColor: "rgba(225,195,155,0.28)",
+                    borderColor: "rgba(30,92,71,0.28)",
                   }}
                 >
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>

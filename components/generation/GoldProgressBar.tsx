@@ -46,7 +46,7 @@ export function GoldProgressBar({ value, error, reduceMotion, accessibilityLabel
         >
             <Animated.View style={[{ height: "100%" }, fillStyle]}>
                 <LinearGradient
-                    colors={error ? ["#93000A", "#FFB4AB"] : [U.accentBright, U.accent]}
+                    colors={error ? [theme.color.dangerContainer, theme.color.danger] : [U.accentBright, U.accent]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={{ flex: 1, borderRadius: theme.v2Layout.radius.pill }}

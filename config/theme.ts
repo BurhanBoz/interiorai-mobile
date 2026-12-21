@@ -16,132 +16,130 @@ import { I18nManager } from "react-native";
 
 import { Easing } from "react-native";
 
-/* ───── Color aliases ─────
+/* ───── Light theme (2026-12-21) ─────
  *
- * 🔴 These carry UMBER values as of 2026-09-19, under their original names.
- * The redesign changed one thing about the palette — the ground warmed from
- * a neutral #131313 to #191510 and the accent lifted — and every screen that
- * has not been rebuilt yet reads its colours through this object or through
- * the Tailwind classes mirrored from it. Renaming the keys would have meant
- * touching twenty-two files to change one decision; changing the values here
- * moved the whole app at once.
+ * The app follows roomframeai.com: daylight on plaster, bottle green for action, one warm
+ * note. The values are the site's own tokens (site.css `:root`): page #FAFBF9, band #EFF3EE,
+ * white, ink #14201A, body #3D4A43, dim #5F6C65, green #1E5C47 / #174836 / #103427, sun #F2C14E.
  *
- * New work should use `theme.umber` directly. This object exists so the
- * screens written before it do not look like a different product.
+ * 🔴 The KEY NAMES are the old ones on purpose (`goldDawn`, `umber`, `onGold`…). Every screen
+ * reads its colours through these objects or the Tailwind classes mirrored from them, so
+ * changing the values here moved the whole app at once; renaming would have meant touching
+ * every file to change one decision. Read `gold*` as "the action colour".
  *
- * Semantic colours (success / warning / danger / info) are deliberately
- * untouched: they belong to the state, not to the brand.
+ * Measured (WCAG): ink on page 16.3:1 · body on page 9.0:1 · dim on page 5.4:1, on band 5.0:1 ·
+ * green #1E5C47 on page 7.6:1, white on green 7.9:1. Text never goes lighter than `dim`.
+ *
+ * Anything drawn ON A PHOTOGRAPH does not use these: a photo can be any colour, so pills,
+ * labels and scrims over pictures use `umber.photoChrome` / `umber.onPhoto` / `umber.sun`.
  */
 export const color = {
-  // Neutral surface stack (matches tailwind.config.js)
-  // Build 116: lifted with umber.ground so the v1 screens share the same ground.
-  surface: "#221C17",
-  surfaceContainer: "#2C261F",
-  surfaceContainerLow: "#28221C",
-  surfaceContainerHigh: "#342C23",
-  surfaceContainerHighest: "#3B3228",
+  // Surface stack (matches tailwind.config.js)
+  surface: "#FAFBF9",
+  surfaceContainer: "#EFF3EE",
+  surfaceContainerLow: "#F4F7F3",
+  surfaceContainerHigh: "#E7EDE6",
+  surfaceContainerHighest: "#DEE6DD",
 
-  // Gold / primary palette — always reference this
-  goldDawn: "#F0CE99",
-  goldMidday: "#DDB477",
-  goldContainer: "#DDB477",
-  goldDusk: "#C09B62",
-  onGold: "#231B10",
+  // The action colour (bottle green). Key names kept from the gold era.
+  goldDawn: "#246B53",
+  goldMidday: "#1E5C47",
+  goldContainer: "#1E5C47",
+  goldDusk: "#174836",
+  onGold: "#FFFFFF",
 
   // Text
-  onSurface: "#F6F1E7",
-  onSurfaceVariant: "#CFC4B0",
-  onSurfaceMuted: "#9A8F7D",
+  onSurface: "#14201A",
+  onSurfaceVariant: "#3D4A43",
+  onSurfaceMuted: "#5F6C65",
 
-  // Semantic
-  success: "#7BB38A",
-  warning: "#E5B567",
-  danger: "#D98A7B",
-  info: "#8FB3CC",
+  // Semantic — darkened for a light ground (each ≥ 4.5:1 on page)
+  success: "#1F7A4D",
+  warning: "#8A5A00",
+  danger: "#B3402E",
+  info: "#2B6A99",
+  /** A pale danger ground and the ink that sits on it (error banners). */
+  dangerContainer: "#F9E3DE",
+  onDangerContainer: "#7A2114",
 
   // Outline / dividers
-  outline: "#9A8F7D",
-  outlineVariant: "#3D362A",
-  divider: "rgba(77,70,60,0.35)",
+  outline: "#6B776F",
+  outlineVariant: "#D5DDD4",
+  divider: "rgba(20,32,26,0.10)",
 
   // Overlays
-  scrim: "rgba(19,19,19,0.82)",
-  scrimSoft: "rgba(19,19,19,0.55)",
+  scrim: "rgba(20,32,26,0.55)",
+  scrimSoft: "rgba(20,32,26,0.35)",
 } as const;
 
 /* ───── Signature gradients ───── */
 export const gradient = {
-  // Primary CTA — warm gold, golden-hour feel
+  // Primary CTA — the site's green, almost flat
   primary: [color.goldDawn, color.goldMidday] as const,
   primaryDeep: [color.goldContainer, color.goldDusk] as const,
-  // Shimmer / loading — subtle gold wash
+  // Shimmer / loading — a faint ink wash
   shimmer: [
-    "rgba(225,195,155,0)",
-    "rgba(225,195,155,0.14)",
-    "rgba(225,195,155,0)",
+    "rgba(20,32,26,0)",
+    "rgba(20,32,26,0.07)",
+    "rgba(20,32,26,0)",
   ] as const,
-  // Card border — diagonal gold-to-transparent
+  // Card border — diagonal green-to-transparent
   cardBorder: [
-    "rgba(225,195,155,0.28)",
-    "rgba(225,195,155,0.06)",
+    "rgba(30,92,71,0.28)",
+    "rgba(30,92,71,0.06)",
   ] as const,
-  // Image caption overlay — darkens the bottom of gallery tiles
+  // Image caption overlay — darkens the bottom of gallery tiles (sits on photos: stays dark)
   imageCaption: [
-    "rgba(19,19,19,0)",
-    "rgba(19,19,19,0.75)",
+    "rgba(20,32,26,0)",
+    "rgba(20,32,26,0.72)",
   ] as const,
-  // Destructive — quieter than iOS red for our editorial tone
-  destructive: ["#7A4B42", "#552E28"] as const,
-  // Muted CTA — the same button shape as the gold primary, desaturated so two
-  // stacked calls-to-action read as "the main one" and "the other one" rather
-  // than competing. Taupe instead of gold: same value range, chroma pulled out.
-  //
-  // The lightness is constrained, not chosen for taste. PrimaryButton hardcodes
-  // its label to `onGold` (#231B10), so a muted palette that merely looks calmer
-  // can quietly fail contrast. Both stops were measured against that label:
-  // 6.0:1 at the top, 4.9:1 at the bottom — clear of WCAG AA (4.5:1) across the
-  // whole gradient, since a 14px label is not "large text". Darken these and the
-  // label goes with them.
-  mutedCta: ["#B8AE9C", "#A69C8A"] as const,
+  // Destructive
+  destructive: ["#B3402E", "#96301F"] as const,
+  // Muted CTA — the same button shape as the primary, chroma pulled out. PrimaryButton's
+  // label is `onGold` (white): white on these is 5.2:1 and 6.3:1.
+  mutedCta: ["#66736B", "#58655E"] as const,
 } as const;
 
-/* ───── Elevation / shadow scale ───── */
+/* ───── Elevation / shadow scale ─────
+ * On a light ground a shadow is a hint, not a slab: ink-tinted and soft, as the site's
+ * `--shadow` (0 18px 48px -18px rgba(20,32,26,.22)).
+ */
 export const elevation = {
   none: {},
   sm: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 2,
+    shadowColor: "#14201A",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 1,
   },
   md: {
-    shadowColor: "#000",
+    shadowColor: "#14201A",
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 14,
-    elevation: 6,
+    shadowOpacity: 0.1,
+    shadowRadius: 16,
+    elevation: 4,
   },
   lg: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.4,
-    shadowRadius: 24,
-    elevation: 12,
+    shadowColor: "#14201A",
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.16,
+    shadowRadius: 28,
+    elevation: 8,
   },
-  // Gold-tinted glow for focused/hovered gold elements
+  // Soft green glow for focused/selected elements
   goldGlow: {
-    shadowColor: color.goldDawn,
+    shadowColor: color.goldMidday,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.35,
-    shadowRadius: 18,
+    shadowOpacity: 0.22,
+    shadowRadius: 14,
     elevation: 0,
   },
   goldGlowSoft: {
     shadowColor: color.goldMidday,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 22,
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
     elevation: 0,
   },
 } as const;
@@ -281,31 +279,31 @@ export const tapTarget = {
 export const text = {
   /** Hero numerals and landing statements. One per screen, at most. */
   hero: {
-    fontFamily: "NotoSerif",
-    fontSize: 40,
-    lineHeight: 46,
-    letterSpacing: -0.5,
+    fontFamily: "Inter-SemiBold",
+    fontSize: 38,
+    lineHeight: 42,
+    letterSpacing: -1.3,
   },
   /** Screen title. Absorbs the old 28/30/32/34/36 spread. */
   display: {
-    fontFamily: "NotoSerif",
-    fontSize: 28,
-    lineHeight: 34,
-    letterSpacing: -0.3,
+    fontFamily: "Inter-SemiBold",
+    fontSize: 27,
+    lineHeight: 32,
+    letterSpacing: -0.8,
   },
   /** Section heading within a screen. Absorbs 20/21/22/24/26. */
   headline: {
-    fontFamily: "NotoSerif",
+    fontFamily: "Inter-SemiBold",
     fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.2,
+    lineHeight: 25,
+    letterSpacing: -0.5,
   },
   /** Card title in the editorial voice — the FeatureCard register. 17/18/19. */
   title: {
-    fontFamily: "NotoSerif",
+    fontFamily: "Inter-SemiBold",
     fontSize: 17,
-    lineHeight: 23,
-    letterSpacing: -0.1,
+    lineHeight: 22,
+    letterSpacing: -0.3,
   },
   /** Emphasised UI text: list-row titles, field labels, button-adjacent. 15–18 sans. */
   subtitle: {
@@ -335,39 +333,49 @@ export const text = {
   },
 } as const;
 
-/* ───── Umber — the v2 palette (2026-09-19 redesign) ─────
+/* ───── The v2 palette — light since 2026-12-21 ─────
  *
- * The v1 ground was #191510, a neutral near-black. Umber keeps the dark theme
- * and the sand accent but warms the ground so it shares hue with the wood and
- * leather in the product photography, and lifts the accent for contrast.
+ * Still exported as `umber` (ninety files say `theme.umber`); the values are the website's.
+ * `ground` is the page, `surface` the quieter band that cards, inputs and photo placeholders
+ * sit on, `sheetSurface` white for anything that rises over the page.
  *
- * 🔴 Measured, not picked. Build 116 (owner, 14 Oct: "arka plan çok koyu"): the ground
- * came up from #191510 to #221C17 and the inks went a touch softer; re-measured — `inkMuted`
- * on `ground` 6.3:1 (was 5.7), `accentBright` 11.2:1, `ink` 14.1:1. Lightening further
- * costs these; re-check before you touch it.
+ * 🔴 Measured, not picked: `ink` on `ground` 16.3:1, `inkMuted` 5.4:1 (5.0:1 on `surface`),
+ * `accent` 7.6:1, `buttonInk` on `buttonFill` 7.9:1. Lightening `inkMuted` costs AA.
  *
- * `photoChrome` is deliberately NOT a theme colour. Pills that sit on top of a
- * photograph have to work on any photograph, so they carry their own dark fill
- * and light hairline rather than a token that assumes a known background.
+ * `photoChrome`, `onPhoto` and `sun` are deliberately NOT theme colours. Pills and labels that
+ * sit on top of a photograph have to work on any photograph, so they carry their own dark
+ * fill, white ink and warm highlight rather than a token that assumes a known background.
  */
 export const umber = {
-  ground: "#221C17",
-  surface: "#2C261F",
-  sheetSurface: "#28221C",
-  ink: "#F1EADF",
-  inkMuted: "#A89D8B",
-  accent: "#DDB477",
-  accentBright: "#EFD0A0",
-  buttonFill: "#E2C08E",
-  buttonInk: "#231B10",
-  lineAccent: "rgba(221,180,119,0.16)",
-  lineNeutral: "rgba(246,241,231,0.12)",
-  productPlate: "#F6F1E7",
-  overlayScrim: "rgba(34,28,23,0.5)",
-  sheetScrim: "rgba(0,0,0,0.55)",
-  /** Pills over photography. Pair with `photoChromeBorder`. */
-  photoChrome: "rgba(14,13,12,0.7)",
+  ground: "#FAFBF9",
+  surface: "#EFF3EE",
+  sheetSurface: "#FFFFFF",
+  ink: "#14201A",
+  inkMuted: "#5F6C65",
+  accent: "#1E5C47",
+  accentBright: "#174836",
+  buttonFill: "#1E5C47",
+  buttonInk: "#FFFFFF",
+  lineAccent: "rgba(30,92,71,0.18)",
+  lineNeutral: "rgba(20,32,26,0.10)",
+  productPlate: "#FFFFFF",
+  overlayScrim: "rgba(20,32,26,0.45)",
+  sheetScrim: "rgba(20,32,26,0.45)",
+  /** Pills over photography. Pair with `photoChromeBorder`, write on them with `onPhoto`. */
+  photoChrome: "rgba(20,32,26,0.62)",
   photoChromeBorder: "rgba(255,255,255,0.2)",
+  /** Ink on a photograph or on `photoChrome`. */
+  onPhoto: "#FFFFFF",
+  /** The light pill over a photograph (the site's "After" tag); write on it with `ink`. */
+  photoPlate: "rgba(255,255,255,0.92)",
+  /** The one warm note: NEW / PRO marks, a highlight on a photograph. Ink on it is `ink`. */
+  sun: "#F2C14E",
+  /** White, for a card that must lift off `surface`. */
+  white: "#FFFFFF",
+  /** Pressed / deepest green. */
+  accentDeep: "#103427",
+  /** The darkening under a label that sits on a photograph (top → bottom). */
+  photoShade: ["rgba(20,32,26,0)", "rgba(20,32,26,0.78)"] as readonly [string, string],
 } as const;
 
 /* ───── v2 type scale ─────
@@ -411,21 +419,21 @@ export const track = (v: number) => (v > 0 && I18nManager.isRTL ? 0 : v);
 
 export const v2 = {
   /** Onboarding headline. */
-  displayXL: { fontFamily: "NotoSerif", fontSize: 44, lineHeight: 45, letterSpacing: -0.6 },
+  displayXL: { fontFamily: "Inter-SemiBold", fontSize: 40, lineHeight: 42, letterSpacing: -1.5 },
   /** Paywall headline; the Settings credit numeral also uses 44. */
-  displayL: { fontFamily: "NotoSerif", fontSize: 36, lineHeight: 38, letterSpacing: -0.4 },
+  displayL: { fontFamily: "Inter-SemiBold", fontSize: 33, lineHeight: 36, letterSpacing: -1.1 },
   /** Gallery title. */
-  displayM: { fontFamily: "NotoSerif", fontSize: 34, lineHeight: 38, letterSpacing: -0.3 },
+  displayM: { fontFamily: "Inter-SemiBold", fontSize: 31, lineHeight: 35, letterSpacing: -1 },
   /** Section headers, sheet titles, the account name. */
-  displayS: { fontFamily: "NotoSerif", fontSize: 26, lineHeight: 30, letterSpacing: -0.2 },
+  displayS: { fontFamily: "Inter-SemiBold", fontSize: 24, lineHeight: 29, letterSpacing: -0.7 },
   /** Prices. */
-  price: { fontFamily: "NotoSerif", fontSize: 28, lineHeight: 30 },
+  price: { fontFamily: "Inter-SemiBold", fontSize: 26, lineHeight: 30, letterSpacing: -0.6 },
   /** "Put this sofa in your room". */
-  displayXS: { fontFamily: "NotoSerif", fontSize: 20, lineHeight: 25 },
+  displayXS: { fontFamily: "Inter-SemiBold", fontSize: 19, lineHeight: 24, letterSpacing: -0.4 },
   /** Onboarding body. */
   body: { fontFamily: "Inter", fontSize: 16, lineHeight: 23 },
   /** Primary button labels. */
-  button: { fontFamily: "Inter-Bold", fontSize: 15, letterSpacing: track(1.4), textTransform: "uppercase" as const },
+  button: { fontFamily: "Inter-SemiBold", fontSize: 16, letterSpacing: 0 },
   /** Feature tile labels, plan tier labels. */
   tile: { fontFamily: "Inter-Bold", fontSize: 12.5, lineHeight: 16 },
   tier: { fontFamily: "Inter-Bold", fontSize: 12, letterSpacing: track(1.6), textTransform: "uppercase" as const },
@@ -450,7 +458,7 @@ export const v2Layout = {
   tabBar: 78,
   gutterWide: 20,
   gutterNarrow: 18,
-  radius: { card: 18, button: 16, tile: 14, inline: 13, thumb: 12, pill: 100, sheet: 26 },
+  radius: { card: 22, button: 100, tile: 18, inline: 14, thumb: 12, pill: 100, sheet: 28 },
 } as const;
 
 export const theme = {

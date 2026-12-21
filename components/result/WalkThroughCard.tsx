@@ -105,7 +105,7 @@ export function WalkThroughCard({
                 borderRadius: theme.v2Layout.radius.card,
                 backgroundColor: U.surface,
                 borderWidth: 1.5,
-                borderColor: working ? U.lineAccent : "rgba(221,180,119,0.55)",
+                borderColor: working ? U.lineAccent : "rgba(30,92,71,0.55)",
                 overflow: "hidden",
                 shadowColor: U.accent,
                 shadowOpacity: working ? 0 : 0.35,
@@ -133,7 +133,7 @@ export function WalkThroughCard({
             </View>
 
             <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-                <Text style={{ fontFamily: "NotoSerif", fontSize: 19, lineHeight: 24, color: U.ink }} numberOfLines={1}>
+                <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 19, lineHeight: 24, color: U.ink }} numberOfLines={1}>
                     {title}
                 </Text>
                 <Text style={{ ...theme.v2.rowQuiet, color: U.inkMuted }} numberOfLines={2}>

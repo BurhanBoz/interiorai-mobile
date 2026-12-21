@@ -28,6 +28,7 @@ import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { OfflineBanner } from "@/components/ui/OfflineBanner";
 import i18n from "@/i18n";
 import "../global.css";
+import { theme } from "@/config/theme";
 
 // How long to dwell on the branded splash AFTER fonts/bootstrap are ready.
 // Adjust for feel — <1200ms feels rushed, >2500ms feels slow on subsequent launches.
@@ -300,7 +301,7 @@ export default function RootLayout() {
   if (splashVisible) {
     return (
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <AppSplash />
       </SafeAreaProvider>
     );
@@ -311,7 +312,7 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <SafeAreaProvider>
           <QueryClientProvider client={queryClient}>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             {/* `key` forces the whole tree to remount when language changes.
                 This is a belt-and-suspenders guarantee on top of useTranslation()
                 — any screen that forgot to hook into t() will still pick up
@@ -324,7 +325,7 @@ export default function RootLayout() {
               key={i18nInstance.language}
               screenOptions={{
                 headerShown: false,
-                contentStyle: { backgroundColor: "#191510" },
+                contentStyle: { backgroundColor: theme.color.surface },
               }}
             />
             <OfflineBanner />

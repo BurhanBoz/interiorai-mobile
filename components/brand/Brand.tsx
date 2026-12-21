@@ -20,8 +20,8 @@ export type BrandTone = "gold" | "neutral" | "muted";
 
 const TONE_COLORS: Record<BrandTone, string> = {
   gold: theme.color.goldMidday,
-  neutral: "#F5F0EB",
-  muted: "rgba(225, 195, 155, 0.55)",
+  neutral: theme.color.onSurface,
+  muted: "rgba(30,92,71,0.55)",
 };
 
 interface BrandProps {

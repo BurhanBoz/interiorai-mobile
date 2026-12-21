@@ -65,7 +65,7 @@ export function SectionHeader({
           <Text
             style={{
               ...theme.text.caption,
-              color: "rgba(225,195,155,0.62)",
+              color: "rgba(30,92,71,0.62)",
               marginBottom: 8,
             }}
           >

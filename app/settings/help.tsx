@@ -87,7 +87,7 @@ function ParameterRow({
         paddingVertical: 16,
         paddingHorizontal: 18,
         borderWidth: 1,
-        borderColor: open ? "rgba(225,195,155,0.2)" : "rgba(77,70,60,0.18)",
+        borderColor: open ? "rgba(30,92,71,0.2)" : "rgba(20,32,26,0.108)",
       }}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
@@ -96,7 +96,7 @@ function ParameterRow({
             width: 36,
             height: 36,
             borderRadius: theme.radius.sm,
-            backgroundColor: "rgba(225,195,155,0.08)",
+            backgroundColor: "rgba(30,92,71,0.08)",
             alignItems: "center",
             justifyContent: "center",
           }}
@@ -104,14 +104,14 @@ function ParameterRow({
           <Ionicons
             name={icon}
             size={18}
-            color={open ? "#DDB477" : "#DDB477"}
+            color={open ? theme.color.goldMidday : theme.color.goldMidday}
           />
         </View>
         <View style={{ flex: 1 }}>
           <Text
             style={{
               ...theme.text.subtitle,
-              color: open ? "#DDB477" : "#F6F1E7",
+              color: open ? theme.color.goldMidday : theme.color.onSurface,
             }}
           >
             {t(titleKey)}
@@ -121,7 +121,7 @@ function ParameterRow({
               style={{
                 ...theme.text.caption,
                 marginTop: 3,
-                color: "rgba(225,195,155,0.55)",
+                color: "rgba(30,92,71,0.55)",
               }}
             >
               {gate}
@@ -131,7 +131,7 @@ function ParameterRow({
         <Ionicons
           name={open ? "chevron-up" : "chevron-down"}
           size={16}
-          color={open ? "#DDB477" : "#9A8F7D"}
+          color={open ? theme.color.goldMidday : theme.color.onSurfaceMuted}
         />
       </View>
       {open ? (
@@ -140,7 +140,7 @@ function ParameterRow({
             ...theme.text.body,
             marginTop: 14,
             paddingLeft: 50,
-            color: "#CFC4B0",
+            color: theme.color.onSurfaceVariant,
           }}
         >
           {t(descKey)}
@@ -168,21 +168,21 @@ function AccordionItem({
       className="bg-surface-container-high rounded-xl p-6"
       style={
         open
-          ? { borderWidth: 1, borderColor: "rgba(225,195,155,0.2)" }
+          ? { borderWidth: 1, borderColor: "rgba(30,92,71,0.2)" }
           : undefined
       }
     >
       <View className="flex-row items-center justify-between">
         <Text
           className="font-body font-medium flex-1 mr-3"
-          style={{ ...theme.text.subtitle, color: open ? "#DDB477" : "#F6F1E7" }}
+          style={{ ...theme.text.subtitle, color: open ? theme.color.goldMidday : theme.color.onSurface }}
         >
           {t(questionKey)}
         </Text>
         <Ionicons
           name={open ? "chevron-up" : "chevron-down"}
           size={20}
-          color={open ? "#DDB477" : "#9A8F7D"}
+          color={open ? theme.color.goldMidday : theme.color.onSurfaceMuted}
         />
       </View>
       {open && (
@@ -244,13 +244,13 @@ export default function HelpScreen() {
           hitSlop={12}
           className="w-10 h-10 items-center justify-center rounded-full"
         >
-          <Ionicons name="arrow-back" size={24} color="#DDB477" />
+          <Ionicons name="arrow-back" size={24} color={theme.color.goldMidday} />
         </Pressable>
         <Text
           className="font-headline flex-1 text-center"
           style={{
             ...theme.text.caption,
-            color: "#DDB477",
+            color: theme.color.goldMidday,
           }}
         >
           {t("settings.help_title_header")}
@@ -274,7 +274,7 @@ export default function HelpScreen() {
           </Text>
           <View
             className="mb-6"
-            style={{ width: 96, height: 4, backgroundColor: "#DDB477" }}
+            style={{ width: 96, height: 4, backgroundColor: theme.color.goldMidday }}
           />
           <Text
             className="font-body text-on-surface-variant"
@@ -299,14 +299,14 @@ export default function HelpScreen() {
               <Ionicons
                 name="search"
                 size={20}
-                color="#9A8F7D"
+                color={theme.color.onSurfaceMuted}
                 style={{ position: "absolute", left: 16, zIndex: 1 }}
               />
               <TextInput
                 value={search}
                 onChangeText={setSearch}
                 placeholder={t("settings.help_search_placeholder")}
-                placeholderTextColor="rgba(153,143,132,0.5)"
+                placeholderTextColor="rgba(20,32,26,0.3)"
                 className="flex-1 font-body text-on-surface"
                 style={{
                   ...theme.text.body,
@@ -321,7 +321,7 @@ export default function HelpScreen() {
                   hitSlop={8}
                   style={{ position: "absolute", right: 16 }}
                 >
-                  <Ionicons name="close-circle" size={18} color="#9A8F7D" />
+                  <Ionicons name="close-circle" size={18} color={theme.color.onSurfaceMuted} />
                 </Pressable>
               )}
             </View>
@@ -415,7 +415,7 @@ export default function HelpScreen() {
                 className="font-label font-bold"
                 style={{
                   ...theme.text.caption,
-                  color: "#DDB477",
+                  color: theme.color.goldMidday,
                 }}
               >
                 {SUPPORT_EMAIL}
@@ -475,7 +475,7 @@ export default function HelpScreen() {
               className="font-label text-center"
               style={{
                 ...theme.text.caption,
-                color: "#9A8F7D",
+                color: theme.color.onSurfaceMuted,
                 opacity: 0.5,
               }}
             >

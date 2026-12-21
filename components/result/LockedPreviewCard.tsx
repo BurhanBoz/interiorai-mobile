@@ -171,8 +171,8 @@ export function LockedPreviewCard({
                     alignItems: "center", justifyContent: "center",
                 }}>
                     {busy
-                        ? <ActivityIndicator size="small" color={U.accentBright} />
-                        : <Ionicons name="lock-closed" size={18} color={U.accentBright} />}
+                        ? <ActivityIndicator size="small" color={U.sun} />
+                        : <Ionicons name="lock-closed" size={18} color={U.sun} />}
                 </View>
             </View>
             <View style={{
@@ -181,7 +181,7 @@ export function LockedPreviewCard({
             }}>
                 <Text style={{ ...theme.v2.row, color: "#FFFFFF", flexShrink: 1 }} numberOfLines={1}>{name}</Text>
                 {costText ? (
-                    <Text style={{ ...theme.v2.captionStrong, color: U.accentBright }}>
+                    <Text style={{ ...theme.v2.captionStrong, color: U.sun }}>
                         {costText}
                     </Text>
                 ) : null}

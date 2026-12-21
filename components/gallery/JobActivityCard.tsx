@@ -55,34 +55,34 @@ function statusPalette(status: string): {
   switch (status) {
     case "COMPLETED":
       return {
-        bg: "rgba(74,222,128,0.08)",
-        border: "rgba(74,222,128,0.25)",
-        text: "#86EFAC",
-        dot: "#4ADE80",
+        bg: "rgba(31,122,77,0.08)",
+        border: "rgba(31,122,77,0.25)",
+        text: theme.color.success,
+        dot: theme.color.success,
       };
     case "PROCESSING":
     case "SUBMITTED":
     case "PENDING":
       return {
-        bg: "rgba(250,204,21,0.08)",
-        border: "rgba(250,204,21,0.25)",
-        text: "#FCD34D",
-        dot: "#FACC15",
+        bg: "rgba(138,90,0,0.08)",
+        border: "rgba(138,90,0,0.25)",
+        text: theme.color.warning,
+        dot: theme.color.warning,
       };
     case "FAILED":
     case "CANCELLED":
       return {
-        bg: "rgba(248,113,113,0.08)",
-        border: "rgba(248,113,113,0.25)",
-        text: "#FCA5A5",
-        dot: "#F87171",
+        bg: "rgba(179,64,46,0.08)",
+        border: "rgba(179,64,46,0.25)",
+        text: theme.color.danger,
+        dot: theme.color.danger,
       };
     default:
       return {
-        bg: "rgba(153,143,132,0.08)",
-        border: "rgba(153,143,132,0.25)",
-        text: "#D1C5B8",
-        dot: "#9A8F7D",
+        bg: "rgba(20,32,26,0.048)",
+        border: "rgba(20,32,26,0.15)",
+        text: theme.color.onSurfaceVariant,
+        dot: theme.color.onSurfaceMuted,
       };
   }
 }
@@ -135,7 +135,7 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
     >
       {/* Outer glow card — subtle gradient border for depth */}
       <LinearGradient
-        colors={["rgba(224,194,154,0.18)", "rgba(224,194,154,0.04)"]}
+        colors={["rgba(30,92,71,0.18)", "rgba(30,92,71,0.04)"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={{
@@ -150,7 +150,7 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
       >
         <View
           style={{
-            backgroundColor: "#1A1919",
+            backgroundColor: theme.umber.sheetSurface,
             borderRadius: theme.radius.md,
             padding: 14,
             flexDirection: "row",
@@ -164,7 +164,7 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
               height: 96,
               borderRadius: theme.radius.md,
               overflow: "hidden",
-              backgroundColor: "#2C2519",
+              backgroundColor: theme.color.surfaceContainer,
             }}
           >
             {thumbnail ? (
@@ -194,12 +194,12 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
                       : "image-outline"
                   }
                   size={26}
-                  color={item.status === "FAILED" ? "#D98A7B" : "#9A8F7D"}
+                  color={item.status === "FAILED" ? theme.color.danger : theme.color.onSurfaceMuted}
                 />
                 <Text
                   style={{
                     ...theme.text.caption,
-                    color: "#9A8F7D",
+                    color: theme.color.onSurfaceMuted,
                     textAlign: "center",
                   }}
                   numberOfLines={2}
@@ -223,7 +223,7 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
                   borderRadius: 4,
                 }}
               >
-                <Text style={{ ...theme.text.label, color: "#DDB477" }}>
+                <Text style={{ ...theme.text.label, color: "#FFFFFF" }}>
                   {t("gallery.video_badge")}
                 </Text>
               </View>
@@ -242,7 +242,7 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
                 <Text
                   style={{
                     ...theme.text.label,
-                    color: "#DDB477",
+                    color: "#FFFFFF",
                   }}
                 >
                   {item.qualityTier === "ULTRA_HD" ? "4K" : "HD"}
@@ -336,7 +336,7 @@ export function JobActivityCard({ item }: { item: JobResponse }) {
               <Ionicons
                 name="chevron-forward"
                 size={14}
-                color="#DDB477"
+                color={theme.color.goldMidday}
                 style={{ opacity: 0.5 }}
               />
             </View>

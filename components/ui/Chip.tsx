@@ -49,13 +49,13 @@ export function Chip({
   const bg = locked
     ? "transparent"
     : selected
-      ? "rgba(225,195,155,0.12)"
-      : "rgba(28,27,27,0.7)";
+      ? "rgba(30,92,71,0.12)"
+      : theme.color.surfaceContainer;
   const borderColor = locked
-    ? "rgba(77,70,60,0.4)"
+    ? "rgba(20,32,26,0.24)"
     : selected
-      ? "rgba(225,195,155,0.55)"
-      : "rgba(77,70,60,0.3)";
+      ? "rgba(30,92,71,0.55)"
+      : "rgba(20,32,26,0.18)";
   const textColor = locked
     ? theme.color.onSurfaceMuted
     : selected
@@ -108,7 +108,7 @@ export function Chip({
             fontFamily: "Inter",
             fontSize: fontSize - 1,
             color: selected
-              ? "rgba(225,195,155,0.7)"
+              ? "rgba(30,92,71,0.7)"
               : theme.color.onSurfaceMuted,
             marginLeft: 2,
           }}

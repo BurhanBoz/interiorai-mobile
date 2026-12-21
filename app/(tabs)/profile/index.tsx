@@ -152,7 +152,7 @@ export default function SettingsScreen() {
                             onPress={() => router.push("/settings/profile-edit" as never)}
                             accessibilityRole="button"
                             accessibilityLabel={`${t("profile.keep_rooms_title")}. ${t("profile.keep_rooms_sub")}`}
-                            style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "rgba(239,208,160,0.10)" }}
+                            style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, backgroundColor: "rgba(30,92,71,0.1)" }}
                         >
                             <PersonIcon color={U.accentBright} />
                             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>

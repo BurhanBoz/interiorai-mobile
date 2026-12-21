@@ -28,34 +28,34 @@ export interface BadgeProps {
 
 const TONE_MAP: Record<BadgeTone, { bg: string; fg: string; border: string }> = {
   neutral: {
-    bg: "rgba(77,70,60,0.22)",
+    bg: "rgba(20,32,26,0.132)",
     fg: theme.color.onSurfaceVariant,
-    border: "rgba(77,70,60,0.35)",
+    border: "rgba(20,32,26,0.21)",
   },
   gold: {
-    bg: "rgba(225,195,155,0.14)",
+    bg: "rgba(30,92,71,0.14)",
     fg: theme.color.goldMidday,
-    border: "rgba(225,195,155,0.45)",
+    border: "rgba(30,92,71,0.45)",
   },
   success: {
-    bg: "rgba(123,179,138,0.14)",
+    bg: "rgba(31,122,77,0.14)",
     fg: theme.color.success,
-    border: "rgba(123,179,138,0.4)",
+    border: "rgba(31,122,77,0.4)",
   },
   warning: {
-    bg: "rgba(229,181,103,0.14)",
+    bg: "rgba(138,90,0,0.14)",
     fg: theme.color.warning,
-    border: "rgba(229,181,103,0.4)",
+    border: "rgba(138,90,0,0.4)",
   },
   danger: {
-    bg: "rgba(217,138,123,0.14)",
+    bg: "rgba(179,64,46,0.14)",
     fg: theme.color.danger,
-    border: "rgba(217,138,123,0.4)",
+    border: "rgba(179,64,46,0.4)",
   },
   info: {
-    bg: "rgba(143,179,204,0.14)",
+    bg: "rgba(43,106,153,0.14)",
     fg: theme.color.info,
-    border: "rgba(143,179,204,0.4)",
+    border: "rgba(43,106,153,0.4)",
   },
 };
 

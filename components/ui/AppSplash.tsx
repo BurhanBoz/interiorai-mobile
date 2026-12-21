@@ -82,7 +82,7 @@ export function AppSplash() {
                     opacity: logoOpacity,
                     transform: [{ scale: logoScale }],
                     marginBottom: 48,
-                    shadowColor: "#DDB477",
+                    shadowColor: theme.color.goldMidday,
                     shadowOffset: { width: 0, height: 0 },
                     shadowOpacity: 0.25,
                     shadowRadius: 40,
@@ -107,7 +107,7 @@ export function AppSplash() {
                 <Text
                     style={{
                         ...theme.text.headline,
-                        color: "#DDB477",
+                        color: theme.color.goldMidday,
                         textAlign: "center",
                       }}
                 >
@@ -120,7 +120,7 @@ export function AppSplash() {
                 <Text
                     style={{
                         ...theme.text.caption,
-                        color: "#9A8F7D",
+                        color: theme.color.onSurfaceMuted,
                       }}
                 >
                     DIGITAL CURATOR
@@ -140,14 +140,14 @@ export function AppSplash() {
                     style={{
                         width: 40,
                         height: 1,
-                        backgroundColor: "rgba(224,194,154,0.35)",
+                        backgroundColor: "rgba(30,92,71,0.35)",
                         marginBottom: 18,
                     }}
                 />
                 <Text
                     style={{
                         ...theme.text.caption,
-                        color: "#6E6864",
+                        color: theme.color.onSurfaceMuted,
                       }}
                 >
                     PREMIUM INTERIOR DESIGN

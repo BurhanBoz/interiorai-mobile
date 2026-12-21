@@ -186,13 +186,13 @@ export default function ExpandScreen() {
       <View className="flex-row items-center justify-between px-6 py-4">
         <View className="flex-row items-center" style={{ gap: 16 }}>
           <Pressable onPress={handleCancel} hitSlop={8}>
-            <Ionicons name="arrow-back" size={24} color="#DDB477" />
+            <Ionicons name="arrow-back" size={24} color={theme.color.goldMidday} />
           </Pressable>
           <Text
             className="font-headline"
             style={{
               ...theme.text.label,
-              color: "#DDB477",
+              color: theme.color.goldMidday,
             }}
           >
             Roomframe AI
@@ -240,7 +240,7 @@ export default function ExpandScreen() {
             source={
               previewUrl
                 ? { uri: previewUrl, headers: authHeaders }
-                : require("@/assets/icon.png")
+                : require("@/assets/catalog/room-before.webp")
             }
             style={{ width: "100%", height: "100%" }}
             blurRadius={16}
@@ -252,12 +252,10 @@ export default function ExpandScreen() {
           <View className="absolute inset-0 items-center justify-center px-12">
             <View className="w-full items-center" style={{ maxWidth: 260 }}>
               <Text
-                className="font-label text-primary mb-4"
+                className="font-label mb-4"
                 style={{
                   ...theme.text.caption,
-                  textShadowColor: "rgba(254,223,181,0.6)",
-                  textShadowOffset: { width: 0, height: 0 },
-                  textShadowRadius: 4,
+                  color: theme.umber.onPhoto,
                 }}
               >
                 {error || initError ? "Error" : phaseLabel}
@@ -265,10 +263,10 @@ export default function ExpandScreen() {
 
               <View
                 className="w-full rounded-full overflow-hidden mb-3"
-                style={{ height: 2, backgroundColor: "rgba(255,255,255,0.1)" }}
+                style={{ height: 2, backgroundColor: "rgba(255,255,255,0.3)" }}
               >
                 <LinearGradient
-                  colors={error || initError ? ["#93000A", "#93000A"] : ["#DDB477", "#C09B62"]}
+                  colors={error || initError ? [theme.color.dangerContainer, theme.color.dangerContainer] : [theme.umber.onPhoto, theme.umber.onPhoto]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={{
@@ -281,12 +279,12 @@ export default function ExpandScreen() {
 
               <View className="flex-row items-center justify-between w-full">
                 <Text
-                  className="font-label text-on-surface-variant"
-                  style={{ ...theme.text.caption }}
+                  className="font-label"
+                  style={{ ...theme.text.caption, color: theme.umber.onPhoto }}
                 >
                   {statusLabel(status, error, initError)}
                 </Text>
-                <Text className="font-headline text-primary" style={{ ...theme.text.title }}>
+                <Text className="font-headline" style={{ ...theme.text.title, color: theme.umber.onPhoto }}>
                   {error || initError ? "—" : `${progress}%`}
                 </Text>
               </View>
@@ -304,7 +302,7 @@ export default function ExpandScreen() {
           ) : (
             <View
               className="flex-row items-center rounded-xl"
-              style={{ padding: 20, backgroundColor: "#201B15", gap: 16 }}
+              style={{ padding: 20, backgroundColor: theme.color.surfaceContainer, gap: 16 }}
             >
               {/* Animated sync icon — the spinner here already conveys
                   "in progress" so the small uppercase status badge that
@@ -315,7 +313,7 @@ export default function ExpandScreen() {
                   leaked the backend lifecycle to the user). */}
               <Animated.View style={{ opacity: pulseAnim }}>
                 <Animated.View style={spinStyle}>
-                  <Ionicons name="sync" size={20} color="#FEDFB5" />
+                  <Ionicons name="sync" size={20} color={theme.color.goldMidday} />
                 </Animated.View>
               </Animated.View>
               <Text
@@ -337,14 +335,14 @@ export default function ExpandScreen() {
       {/* Bottom bar */}
       <View
         className="absolute bottom-0 left-0 right-0"
-        style={{ padding: 24, backgroundColor: "rgba(19,19,19,0.7)" }}
+        style={{ padding: 24, backgroundColor: "rgba(250,251,249,0.88)" }}
       >
         <SafeAreaView edges={["bottom"]}>
           <View className="flex-row" style={{ gap: 16 }}>
             <Pressable
               onPress={handleCancel}
               className="flex-1 rounded-xl items-center justify-center"
-              style={{ height: 52, backgroundColor: "#2C2519" }}
+              style={{ height: 52, backgroundColor: theme.color.surfaceContainer }}
             >
               <Text
                 className="font-label text-on-surface"
@@ -362,16 +360,16 @@ export default function ExpandScreen() {
               className="flex-1 rounded-xl items-center justify-center"
               style={{
                 height: 52,
-                backgroundColor: "rgba(254,223,181,0.2)",
+                backgroundColor: "rgba(30,92,71,0.2)",
                 borderWidth: 1,
-                borderColor: "rgba(254,223,181,0.1)",
+                borderColor: "rgba(30,92,71,0.1)",
               }}
             >
               <Text
                 className="font-label"
                 style={{
                   ...theme.text.caption,
-                  color: status === "COMPLETED" ? "#FEDFB5" : "rgba(254,223,181,0.4)",
+                  color: status === "COMPLETED" ? theme.color.goldMidday : "rgba(30,92,71,0.4)",
                 }}
               >
                 View Result
@@ -388,12 +386,12 @@ export default function ExpandScreen() {
 
 function LogEntry(props: { done?: boolean; error?: boolean; label: string; time: string }) {
   const iconName = props.done ? "checkmark-circle" : props.error ? "alert-circle" : "sync";
-  const iconColor = props.done ? "#4CAF50" : props.error ? "#FFB4AB" : "#FEDFB5";
-  const textColor = props.error ? "#FFB4AB" : "#F6F1E7";
+  const iconColor = props.done ? theme.color.success : props.error ? theme.color.danger : theme.color.goldMidday;
+  const textColor = props.error ? theme.color.danger : theme.color.onSurface;
   return (
     <View
       className="flex-row items-center justify-between rounded-xl"
-      style={{ padding: 20, backgroundColor: "#201B15" }}
+      style={{ padding: 20, backgroundColor: theme.color.surfaceContainer }}
     >
       <View className="flex-row items-center flex-1" style={{ gap: 16 }}>
         <Ionicons name={iconName as any} size={20} color={iconColor} />
@@ -409,7 +407,7 @@ function LogEntry(props: { done?: boolean; error?: boolean; label: string; time:
           {props.label}
         </Text>
       </View>
-      <Text className="font-label" style={{ ...theme.text.caption, color: "rgba(209,197,184,0.5)" }}>
+      <Text className="font-label" style={{ ...theme.text.caption, color: "rgba(20,32,26,0.5)" }}>
         {props.time}
       </Text>
     </View>

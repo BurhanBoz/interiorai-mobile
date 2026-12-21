@@ -157,9 +157,9 @@ function PlanFeatureSheet({
     const tierLabel = plan ? plan.code.replace("_ANNUAL", "") : "";
 
     const tierColor: Record<string, string> = {
-        PRO: "#FDDEB4", BASE: "#DDB477", FREE: "#9A8F7D",
+        PRO: theme.color.goldDusk, BASE: theme.color.goldMidday, FREE: theme.color.onSurfaceMuted,
     };
-    const accentColor = tierColor[tierLabel] ?? "#9A8F7D";
+    const accentColor = tierColor[tierLabel] ?? theme.color.onSurfaceMuted;
 
     return (
         <Modal
@@ -181,18 +181,18 @@ function PlanFeatureSheet({
               so touches on the sheet never hit the Pressable.
               No onStartShouldSetResponder needed → ScrollView scrolls freely.
             */}
-            <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.65)" }}>
+            <View style={{ flex: 1, backgroundColor: theme.umber.sheetScrim }}>
                 <Pressable style={{ flex: 1 }} onPress={onClose} />
 
                 {/* Sheet — no touch interception needed, Pressable above
                     physically doesn't overlap with this area */}
                 <View
                     style={{
-                        backgroundColor: "#111111",
+                        backgroundColor: theme.umber.sheetSurface,
                         borderTopLeftRadius: 28,
                         borderTopRightRadius: 28,
                         borderTopWidth: 1,
-                        borderTopColor: "rgba(225,195,155,0.18)",
+                        borderTopColor: "rgba(30,92,71,0.18)",
                         shadowColor: "#000",
                         shadowOffset: { width: 0, height: -8 },
                         shadowOpacity: 0.5,
@@ -202,7 +202,7 @@ function PlanFeatureSheet({
                 >
                     {/* Handle */}
                     <View style={{ alignItems: "center", paddingTop: 12, paddingBottom: 4 }}>
-                        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(225,195,155,0.25)" }} />
+                        <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: "rgba(30,92,71,0.25)" }} />
                     </View>
 
                     {plan && src ? (
@@ -210,7 +210,7 @@ function PlanFeatureSheet({
                             {/* Header */}
                             <View style={{
                                 paddingHorizontal: theme.space.gutter, paddingTop: 10, paddingBottom: 16,
-                                borderBottomWidth: 1, borderBottomColor: "rgba(77,70,60,0.3)",
+                                borderBottomWidth: 1, borderBottomColor: "rgba(20,32,26,0.18)",
                             }}>
                                 <Text style={{
                                     ...theme.text.label,
@@ -222,12 +222,12 @@ function PlanFeatureSheet({
                                 <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
                                     <Text style={{
                                         ...theme.text.display,
-                                        color: "#F6F1E7",
+                                        color: theme.color.onSurface,
                                       }}>
                                         {priceLabel(plan, storePrices, t)}
                                     </Text>
                                     {plan.priceCents > 0 && (
-                                        <Text style={{ ...theme.text.caption, color: "rgba(209,197,184,0.5)" }}>
+                                        <Text style={{ ...theme.text.caption, color: "rgba(20,32,26,0.5)" }}>
                                             {plan.billingPeriod === "YEARLY"
                                                 ? t("plans.per_year")
                                                 : plan.billingPeriod === "WEEKLY"
@@ -276,11 +276,11 @@ function PlanFeatureSheet({
                                                     <View style={{
                                                         paddingHorizontal: theme.space.gutter, paddingTop: 16, paddingBottom: 6,
                                                         borderTopWidth: lastGroup !== row.groupLabelKey ? 0 : 1,
-                                                        borderTopColor: "rgba(77,70,60,0.2)",
+                                                        borderTopColor: "rgba(20,32,26,0.12)",
                                                     }}>
                                                         <Text style={{
                                                             ...theme.text.caption,
-                                                            color: "rgba(225,195,155,0.5)",
+                                                            color: "rgba(30,92,71,0.5)",
                                                           }}>
                                                             {t(row.groupLabelKey)}
                                                         </Text>
@@ -293,24 +293,24 @@ function PlanFeatureSheet({
                                                     paddingVertical: 13,
                                                     marginHorizontal: 4,
                                                     borderTopWidth: 1,
-                                                    borderTopColor: "rgba(77,70,60,0.12)",
+                                                    borderTopColor: "rgba(20,32,26,0.072)",
                                                     borderLeftWidth: isNew ? 2 : 0,
                                                     borderLeftColor: isNew ? accentColor : "transparent",
                                                     borderRadius: isNew ? 4 : 0,
-                                                    backgroundColor: isNew ? "rgba(225,195,155,0.06)" : "transparent",
+                                                    backgroundColor: isNew ? "rgba(30,92,71,0.06)" : "transparent",
                                                 }}>
                                                     {isCheck ? (
                                                         <Ionicons
                                                             name="checkmark-circle"
                                                             size={18}
-                                                            color={isNew ? "#A0E8B8" : "#6ECF94"}
+                                                            color={isNew ? theme.color.success : theme.color.success}
                                                             style={{ marginRight: 12, flexShrink: 0 }}
                                                         />
                                                     ) : isDash ? (
                                                         <Ionicons
                                                             name="remove-circle-outline"
                                                             size={18}
-                                                            color="rgba(120,112,103,0.4)"
+                                                            color="rgba(20,32,26,0.25)"
                                                             style={{ marginRight: 12, flexShrink: 0 }}
                                                         />
                                                     ) : (
@@ -321,8 +321,8 @@ function PlanFeatureSheet({
                                                         ...theme.text.body,
                                                         flex: 1,
                                                         color: isDash
-                                                            ? "rgba(209,197,184,0.32)"
-                                                            : isNew ? "#EDE8E2" : "#C8C0B8",
+                                                            ? "rgba(20,32,26,0.32)"
+                                                            : isNew ? theme.color.onSurface : theme.color.onSurfaceVariant,
                                                       }}>
                                                         {t(labelKey)}
                                                     </Text>
@@ -332,8 +332,8 @@ function PlanFeatureSheet({
                                                         <View style={{
                                                             paddingHorizontal: 8, paddingVertical: 3,
                                                             borderRadius: 6,
-                                                            backgroundColor: "rgba(225,195,155,0.1)",
-                                                            borderWidth: 1, borderColor: "rgba(225,195,155,0.3)",
+                                                            backgroundColor: "rgba(30,92,71,0.1)",
+                                                            borderWidth: 1, borderColor: "rgba(30,92,71,0.3)",
                                                             marginLeft: 10, flexShrink: 0,
                                                         }}>
                                                             <Text style={{
@@ -346,7 +346,7 @@ function PlanFeatureSheet({
                                                     ) : (!isCheck && !isDash) ? (
                                                         <Text style={{
                                                             ...theme.text.subtitle,
- color: "#DDB477",
+ color: theme.color.goldMidday,
  marginLeft: 8,
                                                           }}>
                                                             {val}
@@ -362,17 +362,17 @@ function PlanFeatureSheet({
                             {/* CTA */}
                             <View style={{
                                 paddingHorizontal: theme.space.gutter, paddingTop: 14, paddingBottom: 36,
-                                borderTopWidth: 1, borderTopColor: "rgba(77,70,60,0.2)",
+                                borderTopWidth: 1, borderTopColor: "rgba(20,32,26,0.12)",
                             }}>
                                 {isCurrent ? (
                                     <View style={{
-                                        height: 56, borderRadius: theme.radius.md, backgroundColor: "#2C2519",
+                                        height: 56, borderRadius: theme.radius.md, backgroundColor: theme.color.surfaceContainer,
                                         alignItems: "center", justifyContent: "center",
-                                        borderWidth: 1, borderColor: "rgba(77,70,60,0.4)",
+                                        borderWidth: 1, borderColor: "rgba(20,32,26,0.24)",
                                     }}>
                                         <Text style={{
                                             ...theme.text.subtitle,
-                                            color: "#9A8F7D",
+                                            color: theme.color.onSurfaceMuted,
                                           }}>
                                             {t("plans.current_plan")}
                                         </Text>
@@ -383,7 +383,7 @@ function PlanFeatureSheet({
                                         style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.98 : 1 }] })}
                                     >
                                         <LinearGradient
-                                            colors={["#DDB477", "#C09B62"]}
+                                            colors={[theme.color.goldMidday, theme.color.goldDusk]}
                                             start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                                             style={{
                                                 height: 56, borderRadius: theme.radius.md,
@@ -393,11 +393,11 @@ function PlanFeatureSheet({
                                         >
                                             <Text style={{
                                                 ...theme.text.subtitle,
-                                                color: "#231B10",
+                                                color: theme.color.onGold,
                                               }}>
                                                 {t("plans.confirm")}
                                             </Text>
-                                            <Ionicons name="arrow-forward" size={20} color="#231B10" />
+                                            <Ionicons name="arrow-forward" size={20} color={theme.color.onGold} />
                                         </LinearGradient>
                                     </Pressable>
                                 )}
@@ -405,7 +405,7 @@ function PlanFeatureSheet({
                         </>
                     ) : (
                         <View style={{ height: 200, alignItems: "center", justifyContent: "center" }}>
-                            <ActivityIndicator color="#DDB477" />
+                            <ActivityIndicator color={theme.color.goldMidday} />
                         </View>
                     )}
                 </View>
@@ -486,7 +486,7 @@ function PlanCard({
         >
             {isTopTier ? (
                 <LinearGradient
-                    colors={["rgba(253,222,181,0.10)", "rgba(225,195,155,0.02)", "rgba(253,222,181,0.08)"]}
+                    colors={["rgba(253,222,181,0.10)", "rgba(30,92,71,0.02)", "rgba(253,222,181,0.08)"]}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                     pointerEvents="none"
                     style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: theme.radius.lg }}
@@ -498,7 +498,7 @@ function PlanCard({
                     <LinearGradient
                         colors={[theme.color.goldMidday, theme.color.goldDusk]}
                         start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-                        style={{ borderRadius: theme.radius.pill, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 0.5, borderColor: "rgba(63,45,17,0.2)" }}
+                        style={{ borderRadius: theme.radius.pill, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 0.5, borderColor: "rgba(30,92,71,0.2)" }}
                     >
                         <Text style={{ ...theme.text.label, color: theme.color.onGold }}>
                             {badge}
@@ -519,16 +519,16 @@ function PlanCard({
                     hitSlop={12}
                     style={{
                         width: 28, height: 28, borderRadius: theme.radius.md,
-                        borderWidth: 1, borderColor: "rgba(225,195,155,0.3)",
-                        backgroundColor: "rgba(225,195,155,0.07)",
+                        borderWidth: 1, borderColor: "rgba(30,92,71,0.3)",
+                        backgroundColor: "rgba(30,92,71,0.07)",
                         alignItems: "center", justifyContent: "center",
                     }}
                 >
-                    <Ionicons name="information-circle-outline" size={15} color="rgba(225,195,155,0.7)" />
+                    <Ionicons name="information-circle-outline" size={15} color="rgba(30,92,71,0.7)" />
                 </Pressable>
             </View>
 
-            <Text className="font-body" style={{ ...theme.text.caption, color: "#DDB477", marginBottom: 18 }}>
+            <Text className="font-body" style={{ ...theme.text.caption, color: theme.color.goldMidday, marginBottom: 18 }}>
                 {subtitle}
             </Text>
 
@@ -548,23 +548,23 @@ function PlanCard({
             </View>
 
             {isCurrent ? (
-                <View style={{ height: 48, borderRadius: theme.radius.md, backgroundColor: "#332B1E", alignItems: "center", justifyContent: "center" }}>
-                    <Text className="font-body" style={{ ...theme.text.body, color: "#9A8F7D" }}>{cta}</Text>
+                <View style={{ height: 48, borderRadius: theme.radius.md, backgroundColor: theme.color.surfaceContainerHigh, alignItems: "center", justifyContent: "center" }}>
+                    <Text className="font-body" style={{ ...theme.text.body, color: theme.color.onSurfaceMuted }}>{cta}</Text>
                 </View>
             ) : isPopular ? (
                 // Visual only — the whole card Pressable handles navigation.
                 <LinearGradient
-                    colors={["#DDB477", "#C09B62"]}
+                    colors={[theme.color.goldMidday, theme.color.goldDusk]}
                     start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
                     style={{ height: 48, borderRadius: theme.radius.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: theme.space.gutter }}
                 >
-                    <Text className="font-body" style={{ ...theme.text.body, color: "#231B10" }}>{cta}</Text>
-                    <Ionicons name="arrow-forward" size={18} color="#231B10" />
+                    <Text className="font-body" style={{ ...theme.text.body, color: theme.color.onGold }}>{cta}</Text>
+                    <Ionicons name="arrow-forward" size={18} color={theme.color.onGold} />
                 </LinearGradient>
             ) : (
-                <View style={{ height: 48, borderRadius: theme.radius.md, borderWidth: 1, borderColor: "rgba(225,195,155,0.4)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(225,195,155,0.06)", flexDirection: "row", gap: 8 }}>
-                    <Text className="font-body" style={{ ...theme.text.body, color: "#DDB477" }}>{cta}</Text>
-                    <Ionicons name="arrow-forward" size={16} color="#DDB477" />
+                <View style={{ height: 48, borderRadius: theme.radius.md, borderWidth: 1, borderColor: "rgba(30,92,71,0.4)", alignItems: "center", justifyContent: "center", backgroundColor: "rgba(30,92,71,0.06)", flexDirection: "row", gap: 8 }}>
+                    <Text className="font-body" style={{ ...theme.text.body, color: theme.color.goldMidday }}>{cta}</Text>
+                    <Ionicons name="arrow-forward" size={16} color={theme.color.goldMidday} />
                 </View>
             )}
         </Pressable>
@@ -702,11 +702,11 @@ export default function PlansScreen() {
                         flexDirection: "row", alignItems: "center", gap: 10,
                         marginBottom: 24, paddingVertical: 14, paddingHorizontal: 16,
                         borderRadius: theme.radius.md, borderWidth: 1,
-                        borderColor: "rgba(225,195,155,0.35)",
-                        backgroundColor: "rgba(225,195,155,0.07)",
+                        borderColor: "rgba(30,92,71,0.35)",
+                        backgroundColor: "rgba(30,92,71,0.07)",
                     }}>
                         <Ionicons name="time-outline" size={18} color={theme.color.goldMidday} />
-                        <Text className="font-body" style={{ ...theme.text.body, flex: 1, color: "#EDE4D7" }}>
+                        <Text className="font-body" style={{ ...theme.text.body, flex: 1, color: theme.color.onSurface }}>
                             {t("plans.scheduled_banner", {
                                 plan: (plans ?? []).find(
                                     (p) => p.code === subscription.scheduledPlanCode,
@@ -738,8 +738,8 @@ export default function PlansScreen() {
                     <View style={{
                         flexDirection: "row", alignSelf: "stretch", gap: 6,
                         padding: 5, borderRadius: theme.radius.md,
-                        backgroundColor: "rgba(20,19,19,0.85)",
-                        borderWidth: 1, borderColor: "rgba(77,70,60,0.28)",
+                        backgroundColor: "rgba(250,251,249,0.92)",
+                        borderWidth: 1, borderColor: "rgba(20,32,26,0.168)",
                         ...theme.elevation.sm,
                     }}>
                         {(["PERIODIC", "ANNUAL"] as const).map((mode) => {
@@ -763,9 +763,9 @@ export default function PlansScreen() {
                             };
                             const pillProps = active
                                 ? {
-                                    colors: ["rgba(253,222,181,0.18)", "rgba(225,195,155,0.10)"],
+                                    colors: ["rgba(253,222,181,0.18)", "rgba(30,92,71,0.1)"],
                                     start: { x: 0, y: 0 }, end: { x: 1, y: 1 },
-                                    style: { ...pillBox, borderWidth: 1, borderColor: "rgba(225,195,155,0.55)" },
+                                    style: { ...pillBox, borderWidth: 1, borderColor: "rgba(30,92,71,0.55)" },
                                 }
                                 : { style: pillBox };
                             return (
@@ -791,7 +791,7 @@ export default function PlansScreen() {
                                             numberOfLines={1}
                                             adjustsFontSizeToFit
                                             minimumFontScale={0.8}
-                                            style={{ ...SEGMENT_LABEL_TEXT, flexShrink: 1, color: active ? "#F4DDB6" : "#9A8F7D" }}
+                                            style={{ ...SEGMENT_LABEL_TEXT, flexShrink: 1, color: active ? theme.color.goldMidday : theme.color.onSurfaceMuted }}
                                         >
                                             {isAnnual
                                                 ? t("plans.toggle_annual_label")
@@ -809,15 +809,15 @@ export default function PlansScreen() {
                                                 minWidth: 0,
                                                 paddingHorizontal: 6, paddingVertical: 2.5,
                                                 borderRadius: theme.radius.pill,
-                                                backgroundColor: active ? "rgba(63,45,17,0.85)" : "rgba(225,195,155,0.14)",
+                                                backgroundColor: active ? "rgba(30,92,71,0.85)" : "rgba(30,92,71,0.14)",
                                                 borderWidth: 0.5,
-                                                borderColor: active ? "rgba(244,221,182,0.3)" : "rgba(225,195,155,0.35)",
+                                                borderColor: active ? "rgba(244,221,182,0.3)" : "rgba(30,92,71,0.35)",
                                             }}>
                                                 <Text
                                                     numberOfLines={1}
                                                     adjustsFontSizeToFit
                                                     minimumFontScale={0.75}
-                                                    style={{ ...SEGMENT_BADGE_TEXT, color: active ? "#F4DDB6" : "#DDB477" }}
+                                                    style={{ ...SEGMENT_BADGE_TEXT, color: active ? theme.color.goldMidday : theme.color.goldMidday }}
                                                 >
                                                     {t("plans.toggle_save_badge")}
                                                 </Text>
@@ -838,7 +838,7 @@ export default function PlansScreen() {
 
                 {/* Plan cards */}
                 {sortedPlans.length === 0 ? (
-                    <ActivityIndicator color="#DDB477" style={{ marginVertical: 48 }} />
+                    <ActivityIndicator color={theme.color.goldMidday} style={{ marginVertical: 48 }} />
                 ) : (
                     <View style={{ gap: 0, marginBottom: 36 }}>
                         {sortedPlans.map((plan) => (
@@ -860,9 +860,9 @@ export default function PlansScreen() {
 
                 {/* Credit pack bridge */}
                 <Pressable onPress={() => router.push("/credits/packs")} style={{ marginBottom: 48 }}>
-                    <View className="bg-surface-container-low rounded-xl flex-row items-center" style={{ padding: 20, borderWidth: 1, borderColor: "rgba(77,70,60,0.3)" }}>
-                        <View style={{ width: 40, height: 40, borderRadius: theme.radius.lg, backgroundColor: "rgba(224,194,154,0.1)", alignItems: "center", justifyContent: "center", marginRight: 16 }}>
-                            <Ionicons name="flash-outline" size={20} color="#DDB477" />
+                    <View className="bg-surface-container-low rounded-xl flex-row items-center" style={{ padding: 20, borderWidth: 1, borderColor: "rgba(20,32,26,0.18)" }}>
+                        <View style={{ width: 40, height: 40, borderRadius: theme.radius.lg, backgroundColor: "rgba(30,92,71,0.1)", alignItems: "center", justifyContent: "center", marginRight: 16 }}>
+                            <Ionicons name="flash-outline" size={20} color={theme.color.goldMidday} />
                         </View>
                         <View style={{ flex: 1 }}>
                             <Text className="font-body text-on-surface" style={{ ...theme.text.body, marginBottom: 2 }}>
@@ -872,7 +872,7 @@ export default function PlansScreen() {
                                 {t("plans.credit_pack_bridge_subtitle")}
                             </Text>
                         </View>
-                        <Ionicons name="chevron-forward" size={18} color="#9A8F7D" />
+                        <Ionicons name="chevron-forward" size={18} color={theme.color.onSurfaceMuted} />
                     </View>
                 </Pressable>
 
@@ -897,11 +897,11 @@ export default function PlansScreen() {
                                 paddingVertical: 14,
                             }}
                         >
-                            <Ionicons name="settings-outline" size={15} color="#9A8F7D" />
+                            <Ionicons name="settings-outline" size={15} color={theme.color.onSurfaceMuted} />
                             <Text
                                 style={{
                                     ...theme.text.subtitle,
-                                    color: "#9A8F7D",
+                                    color: theme.color.onSurfaceMuted,
                                   }}
                             >
                                 {t("plans.manage_subscription", {

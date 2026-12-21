@@ -89,8 +89,8 @@ export function UserAvatar({ size = "sm", initialsOverride, style, onPress }: Us
             borderRadius: dims.borderRadius,
             overflow: "hidden",
             borderWidth: 1,
-            borderColor: "rgba(77,70,60,0.20)",
-            backgroundColor: "#2C2519",
+            borderColor: "rgba(20,32,26,0.12)",
+            backgroundColor: theme.color.surfaceContainer,
             alignItems: "center",
             justifyContent: "center",
         },
@@ -111,14 +111,14 @@ export function UserAvatar({ size = "sm", initialsOverride, style, onPress }: Us
             style={{
                 fontFamily: "Inter-SemiBold",
                 fontSize: dims.fontSize,
-                color: "#DDB477",
+                color: theme.color.goldMidday,
                 letterSpacing: 0.5,
             }}
         >
             {initials}
         </Text>
     ) : (
-        <Ionicons name="person" size={dims.iconSize} color="#9A8F7D" />
+        <Ionicons name="person" size={dims.iconSize} color={theme.color.onSurfaceMuted} />
     );
 
     if (onPress) {

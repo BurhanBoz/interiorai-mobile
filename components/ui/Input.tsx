@@ -71,8 +71,8 @@ export function Input({
     : focusAnim.interpolate({
         inputRange: [0, 1],
         outputRange: [
-          "rgba(77,70,60,0.28)",
-          "rgba(225,195,155,0.55)",
+          "rgba(20,32,26,0.168)",
+          "rgba(30,92,71,0.55)",
         ],
       });
 
@@ -84,7 +84,7 @@ export function Input({
             ...theme.text.caption,
             color: error
               ? theme.color.danger
-              : "rgba(208,197,184,0.72)",
+              : theme.color.onSurfaceMuted,
             paddingLeft: 2,
           }}
         >
@@ -103,8 +103,8 @@ export function Input({
           borderWidth: 1,
           borderColor,
           backgroundColor: disabled
-            ? "rgba(28,27,27,0.4)"
-            : "rgba(28,27,27,0.7)",
+            ? theme.color.surfaceContainerLow
+            : theme.color.surfaceContainer,
           opacity: disabled ? 0.55 : 1,
         }}
       >
@@ -131,7 +131,7 @@ export function Input({
             textAlignVertical: multiline ? "top" : "center",
           }}
           placeholder={placeholder}
-          placeholderTextColor="rgba(208,197,184,0.32)"
+          placeholderTextColor="#87928B"
           value={value}
           onChangeText={onChangeText}
           secureTextEntry={secureTextEntry}

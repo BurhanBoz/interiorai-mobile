@@ -114,7 +114,7 @@ export default function ForgotPasswordScreen() {
                 width: 148,
                 height: 148,
                 borderRadius: 74,
-                backgroundColor: "rgba(225,195,155,0.08)",
+                backgroundColor: "rgba(30,92,71,0.08)",
               }}
             />
             <View
@@ -124,9 +124,9 @@ export default function ForgotPasswordScreen() {
                 borderRadius: theme.radius.lg,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: "rgba(225,195,155,0.06)",
+                backgroundColor: "rgba(30,92,71,0.06)",
                 borderWidth: 1,
-                borderColor: "rgba(225,195,155,0.24)",
+                borderColor: "rgba(30,92,71,0.24)",
                 overflow: "hidden",
                 ...theme.elevation.md,
               }}

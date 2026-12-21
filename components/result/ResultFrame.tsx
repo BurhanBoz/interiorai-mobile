@@ -247,14 +247,14 @@ export function ResultFrame({
                         </Animated.View>
                     ) : null}
 
-                    {/* The wipe's front, and afterwards the handle: a thin gold edge with a grip. */}
+                    {/* The wipe's front, and afterwards the handle: as on the website, a white edge with a white grip. */}
                     <Animated.View
                         pointerEvents="none"
                         style={[
                             {
                                 position: "absolute", top: 0, bottom: 0, left: 0, width: 2,
-                                backgroundColor: U.accentBright,
-                                shadowColor: U.accent, shadowOpacity: 0.9, shadowRadius: 8,
+                                backgroundColor: U.onPhoto,
+                                shadowColor: "#000", shadowOpacity: 0.3, shadowRadius: 4,
                                 shadowOffset: { width: 0, height: 0 },
                                 alignItems: "center", justifyContent: "center",
                             },
@@ -263,18 +263,18 @@ export function ResultFrame({
                     >
                         <View
                             style={{
-                                width: 34, height: 34, borderRadius: 17, backgroundColor: U.accentBright,
+                                width: 34, height: 34, borderRadius: 17, backgroundColor: U.onPhoto,
                                 alignItems: "center", justifyContent: "center",
-                                shadowColor: "#000", shadowOpacity: 0.35, shadowRadius: 5, shadowOffset: { width: 0, height: 2 },
+                                shadowColor: U.ink, shadowOpacity: 0.3, shadowRadius: 6, shadowOffset: { width: 0, height: 2 },
                             }}
                         >
-                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 11, color: U.buttonInk, letterSpacing: -1 }}>◂ ▸</Text>
+                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 11, color: U.ink, letterSpacing: -1 }}>◂ ▸</Text>
                         </View>
                     </Animated.View>
 
                     {!afterLoaded && afterUrl ? (
                         <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
-                            <ActivityIndicator color={U.accentBright} />
+                            <ActivityIndicator color={U.accent} />
                         </View>
                     ) : null}
                 </Pressable>
@@ -313,8 +313,8 @@ export function ResultFrame({
                             borderWidth: 1, borderColor: U.photoChromeBorder,
                         }}
                     >
-                        <Ionicons name="sparkles" size={13} color={U.accentBright} />
-                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, lineHeight: 16, color: U.ink }} numberOfLines={1}>
+                        <Ionicons name="sparkles" size={13} color={U.sun} />
+                        <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 12, lineHeight: 16, color: U.onPhoto }} numberOfLines={1}>
                             {t("result.remove_watermark")}
                         </Text>
                     </Pressable>
@@ -332,7 +332,7 @@ export function ResultFrame({
                         alignItems: "center", justifyContent: "center",
                     }}
                 >
-                    <Ionicons name="expand-outline" size={18} color={U.ink} />
+                    <Ionicons name="expand-outline" size={18} color={U.onPhoto} />
                 </Pressable>
             </View>
             </GestureDetector>
@@ -353,7 +353,7 @@ function Segment({ label, selected, onPress }: { label: string; selected: boolea
                 minHeight: 36,
                 paddingHorizontal: 16,
                 borderRadius: theme.v2Layout.radius.pill,
-                backgroundColor: selected ? U.accentBright : "transparent",
+                backgroundColor: selected ? U.photoPlate : "transparent",
                 alignItems: "center",
                 justifyContent: "center",
             }}
@@ -365,7 +365,7 @@ function Segment({ label, selected, onPress }: { label: string; selected: boolea
                     lineHeight: 16,
                     letterSpacing: track(1),
                     textTransform: "uppercase",
-                    color: selected ? U.buttonInk : U.ink,
+                    color: selected ? U.ink : U.onPhoto,
                 }}
             >
                 {label}

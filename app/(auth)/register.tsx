@@ -167,8 +167,8 @@ export default function RegisterScreen() {
                 style={{
                   width: 36, height: 36, borderRadius: 18,
                   alignItems: "center", justifyContent: "center",
-                  backgroundColor: "rgba(225,195,155,0.08)",
-                  borderWidth: 1, borderColor: "rgba(225,195,155,0.22)",
+                  backgroundColor: "rgba(30,92,71,0.08)",
+                  borderWidth: 1, borderColor: "rgba(30,92,71,0.22)",
                 }}
               >
                 <Ionicons name="close" size={18} color={theme.color.onSurfaceVariant} />
@@ -295,7 +295,7 @@ export default function RegisterScreen() {
               style={{
                 flex: 1,
                 height: 1,
-                backgroundColor: "rgba(77,70,60,0.22)",
+                backgroundColor: "rgba(20,32,26,0.132)",
               }}
             />
             <Text
@@ -310,7 +310,7 @@ export default function RegisterScreen() {
               style={{
                 flex: 1,
                 height: 1,
-                backgroundColor: "rgba(77,70,60,0.22)",
+                backgroundColor: "rgba(20,32,26,0.132)",
               }}
             />
           </View>
@@ -415,7 +415,7 @@ function SocialButton({
           paddingHorizontal: theme.space.gutter,
           borderRadius: theme.radius.md,
           borderWidth: 1,
-          borderColor: "rgba(63,45,17,0.18)",
+          borderColor: "rgba(30,92,71,0.18)",
         }}
       >
         {loading ? (

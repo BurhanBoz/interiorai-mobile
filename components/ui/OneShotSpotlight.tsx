@@ -66,9 +66,9 @@ export function OneShotSpotlight({
                     {
                         width: "100%",
                         borderRadius: theme.radius.lg,
-                        backgroundColor: "#201B15",
+                        backgroundColor: theme.color.surfaceContainer,
                         borderWidth: 1,
-                        borderColor: "rgba(225,195,155,0.35)",
+                        borderColor: "rgba(30,92,71,0.35)",
                         padding: 24,
                         gap: 14,
                         alignItems: align === "center" ? "center" : "stretch",
@@ -87,7 +87,7 @@ export function OneShotSpotlight({
                     accessibilityLabel={t("common.close")}
                     style={{ position: "absolute", top: 10, right: 10, zIndex: 1 }}
                 >
-                    <Ionicons name="close" size={18} color="#9A8F7D" />
+                    <Ionicons name="close" size={18} color={theme.color.onSurfaceMuted} />
                 </Pressable>
                 {icon ? (
                     <Ionicons
@@ -101,7 +101,7 @@ export function OneShotSpotlight({
                     <Text
                         style={{
                             ...theme.text.body,
-                            color: "#EDE4D7",
+                            color: theme.color.onSurface,
                             textAlign: align === "center" ? "center" : "left",
                           }}
                     >

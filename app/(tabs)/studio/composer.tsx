@@ -651,7 +651,7 @@ function PhotoFrame({
                             strokes={maskStrokes as never}
                             imageWidth={width}
                             imageHeight={height}
-                            color={maskMode === "PROTECT" ? "#7BB38A" : maskMode === "REMOVE" ? "#E59A86" : U.accent}
+                            color={maskMode === "PROTECT" ? theme.color.success : maskMode === "REMOVE" ? "#E59A86" : U.accent}
                         />
                     ) : null}
                 </>
@@ -707,15 +707,15 @@ function PhotoFrame({
             >
                 <PhotoPill onPress={onBack} label={t("common.back")} round>
                     <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                        <Path d="M15 6l-6 6 6 6" stroke={U.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                        <Path d="M15 6l-6 6 6 6" stroke={U.onPhoto} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                     </Svg>
                 </PhotoPill>
 
                 <PhotoPill onPress={onReplace} label={t("studio.change_photo")}>
                     {busy ? (
-                        <ActivityIndicator size="small" color={U.ink} />
+                        <ActivityIndicator size="small" color={U.onPhoto} />
                     ) : (
-                        <Text style={{ ...V.row, color: U.ink }}>{t("studio.change_photo")}</Text>
+                        <Text style={{ ...V.row, color: U.onPhoto }}>{t("studio.change_photo")}</Text>
                     )}
                 </PhotoPill>
             </View>
@@ -897,7 +897,7 @@ function CompactRow({ label, detail, onPress }: { label: string; detail?: string
                 borderRadius: R.tile,
                 backgroundColor: U.surface,
                 borderWidth: 1,
-                borderColor: "rgba(221,180,119,0.35)",
+                borderColor: "rgba(30,92,71,0.35)",
                 flexDirection: "row",
                 alignItems: "center",
                 gap: 12,

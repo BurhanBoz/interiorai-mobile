@@ -878,7 +878,7 @@ export default function PaywallScreen() {
                             accessibilityRole="button"
                             style={{
                                 minHeight: 52,
-                                backgroundColor: "rgba(246,241,231,0.06)",
+                                backgroundColor: "rgba(20,32,26,0.06)",
                                 borderRadius: theme.v2Layout.radius.inline, paddingVertical: 14, paddingHorizontal: 16,
                                 flexDirection: "row", gap: 12,
                                 alignItems: "center", justifyContent: "space-between",
@@ -1011,7 +1011,7 @@ export default function PaywallScreen() {
                     accessibilityLabel={t("paywall.confirming_title")}
                     style={{
                         position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
-                        backgroundColor: "rgba(20,16,12,0.86)",
+                        backgroundColor: "rgba(250,251,249,0.92)",
                         alignItems: "center", justifyContent: "center", paddingHorizontal: 36, gap: 14,
                     }}
                 >

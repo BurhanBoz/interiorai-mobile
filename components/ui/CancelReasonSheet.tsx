@@ -93,7 +93,7 @@ export function CancelReasonSheet() {
         <Modal visible={visible} transparent animationType="fade" onRequestClose={skip}>
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : undefined}
-                style={{ flex: 1, backgroundColor: "rgba(8,7,6,0.86)", justifyContent: "flex-end" }}
+                style={{ flex: 1, backgroundColor: theme.umber.sheetScrim, justifyContent: "flex-end" }}
             >
                 <Animated.View
                     style={{
@@ -102,31 +102,31 @@ export function CancelReasonSheet() {
                     }}
                 >
                     <LinearGradient
-                        colors={["#232120", "#181716"]}
+                        colors={[theme.color.surfaceContainer, theme.color.surface]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 0, y: 1 }}
                         style={{
                             marginHorizontal: 14, marginBottom: 28, borderRadius: 30,
-                            borderWidth: 1, borderColor: "rgba(225,195,155,0.24)",
+                            borderWidth: 1, borderColor: "rgba(30,92,71,0.24)",
                             paddingHorizontal: 18, paddingTop: 22, paddingBottom: 12,
                         }}
                     >
                         <View style={{
                             alignSelf: "center", width: 38, height: 4, borderRadius: 2,
-                            backgroundColor: "rgba(225,195,155,0.28)", marginBottom: 18,
+                            backgroundColor: "rgba(30,92,71,0.28)", marginBottom: 18,
                         }} />
 
                         {reply ? (
                             <View style={{ alignItems: "center", paddingBottom: 6 }}>
-                                <Ionicons name="checkmark-circle" size={34} color="#DDB477" />
+                                <Ionicons name="checkmark-circle" size={34} color={theme.color.goldMidday} />
                                 <Text style={{
-                                    ...theme.text.title, fontSize: 18, lineHeight: 25, color: "#F4EDE4",
+                                    ...theme.text.title, fontSize: 18, lineHeight: 25, color: theme.color.onSurface,
                                     textAlign: "center", marginTop: 12,
                                 }}>
                                     {t("cancel_survey.thanks_title")}
                                 </Text>
                                 <Text style={{
-                                    fontFamily: "Inter", fontSize: 14.5, lineHeight: 21, color: "#CFC0AC",
+                                    fontFamily: "Inter", fontSize: 14.5, lineHeight: 21, color: theme.color.onSurfaceVariant,
                                     textAlign: "center", marginTop: 8, paddingHorizontal: 6,
                                 }}>
                                     {reply}
@@ -136,11 +136,11 @@ export function CancelReasonSheet() {
                                     accessibilityRole="button"
                                     style={{
                                         marginTop: 20, height: 50, alignSelf: "stretch", borderRadius: 14,
-                                        backgroundColor: "rgba(225,195,155,0.14)", borderWidth: 1,
-                                        borderColor: "rgba(225,195,155,0.4)", alignItems: "center", justifyContent: "center",
+                                        backgroundColor: "rgba(30,92,71,0.14)", borderWidth: 1,
+                                        borderColor: "rgba(30,92,71,0.4)", alignItems: "center", justifyContent: "center",
                                     }}
                                 >
-                                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: "#F4EDE4" }}>
+                                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 15, color: theme.color.onSurface }}>
                                         {t(trigger === "MANAGE" ? "cancel_survey.continue_manage" : "cancel_survey.close")}
                                     </Text>
                                 </Pressable>
@@ -148,12 +148,12 @@ export function CancelReasonSheet() {
                         ) : (
                             <>
                                 <Text style={{
-                                    ...theme.text.title, fontSize: 19, lineHeight: 26, color: "#F4EDE4", textAlign: "center",
+                                    ...theme.text.title, fontSize: 19, lineHeight: 26, color: theme.color.onSurface, textAlign: "center",
                                 }}>
                                     {t(trigger === "MANAGE" ? "cancel_survey.title_manage" : "cancel_survey.title_detected")}
                                 </Text>
                                 <Text style={{
-                                    fontFamily: "Inter", fontSize: 13.5, lineHeight: 19, color: "#A99A87",
+                                    fontFamily: "Inter", fontSize: 13.5, lineHeight: 19, color: theme.color.onSurfaceMuted,
                                     textAlign: "center", marginTop: 8, marginBottom: 16, paddingHorizontal: 8,
                                 }}>
                                     {t("cancel_survey.body")}
@@ -165,15 +165,15 @@ export function CancelReasonSheet() {
                                             value={detail}
                                             onChangeText={setDetail}
                                             placeholder={t("cancel_survey.other_placeholder")}
-                                            placeholderTextColor="#7E7263"
+                                            placeholderTextColor="#87928B"
                                             maxLength={300}
                                             multiline
                                             autoFocus
                                             accessibilityLabel={t("cancel_survey.other_placeholder")}
                                             style={{
                                                 minHeight: 88, maxHeight: 140, borderRadius: 14, borderWidth: 1,
-                                                borderColor: "rgba(225,195,155,0.28)", backgroundColor: "rgba(255,255,255,0.045)",
-                                                color: "#F4EDE4", fontFamily: "Inter", fontSize: 15,
+                                                borderColor: "rgba(30,92,71,0.28)", backgroundColor: "rgba(20,32,26,0.04)",
+                                                color: theme.color.onSurface, fontFamily: "Inter", fontSize: 15,
                                                 paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, textAlignVertical: "top",
                                             }}
                                         />
@@ -181,11 +181,11 @@ export function CancelReasonSheet() {
                                             onPress={() => answer("OTHER")}
                                             accessibilityRole="button"
                                             style={{
-                                                height: 50, borderRadius: 14, backgroundColor: "#DDB477",
+                                                height: 50, borderRadius: 14, backgroundColor: theme.color.goldMidday,
                                                 alignItems: "center", justifyContent: "center",
                                             }}
                                         >
-                                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 15, color: "#1A1511" }}>
+                                            <Text style={{ fontFamily: "Inter-Bold", fontSize: 15, color: theme.color.onGold }}>
                                                 {t("cancel_survey.send")}
                                             </Text>
                                         </Pressable>
@@ -200,12 +200,12 @@ export function CancelReasonSheet() {
                                                 style={{
                                                     flexDirection: "row", alignItems: "center", gap: 12,
                                                     minHeight: 48, paddingHorizontal: 14, borderRadius: 14,
-                                                    borderWidth: 1, borderColor: "rgba(255,255,255,0.08)",
-                                                    backgroundColor: "rgba(255,255,255,0.045)",
+                                                    borderWidth: 1, borderColor: "rgba(20,32,26,0.10)",
+                                                    backgroundColor: "rgba(20,32,26,0.04)",
                                                 }}
                                             >
-                                                <Ionicons name={r.icon} size={19} color="#CFC0AC" />
-                                                <Text style={{ flex: 1, fontFamily: "Inter-Medium", fontSize: 14.5, color: "#F4EDE4" }}>
+                                                <Ionicons name={r.icon} size={19} color={theme.color.onSurfaceVariant} />
+                                                <Text style={{ flex: 1, fontFamily: "Inter-Medium", fontSize: 14.5, color: theme.color.onSurface }}>
                                                     {t(`cancel_survey.reason_${r.key}`)}
                                                 </Text>
                                             </Pressable>
@@ -215,7 +215,7 @@ export function CancelReasonSheet() {
 
                                 <Pressable onPress={skip} hitSlop={12} accessibilityRole="button"
                                     style={{ paddingTop: 18, paddingBottom: 8, alignItems: "center" }}>
-                                    <Text style={{ ...theme.text.label, color: "#A99A87" }}>
+                                    <Text style={{ ...theme.text.label, color: theme.color.onSurfaceMuted }}>
                                         {t(trigger === "MANAGE" ? "cancel_survey.skip_manage" : "cancel_survey.skip")}
                                     </Text>
                                 </Pressable>

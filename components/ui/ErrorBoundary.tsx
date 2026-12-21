@@ -54,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
         if (!this.state.error) return this.props.children;
 
         return (
-            <SafeAreaView style={{ flex: 1, backgroundColor: "#191510" }}>
+            <SafeAreaView style={{ flex: 1, backgroundColor: theme.color.surface }}>
                 <ScrollView
                     contentContainerStyle={{
                         flexGrow: 1,
@@ -69,20 +69,20 @@ export class ErrorBoundary extends Component<Props, State> {
                                 width: 72,
                                 height: 72,
                                 borderRadius: 36,
-                                backgroundColor: "rgba(147,0,10,0.18)",
+                                backgroundColor: "rgba(179,64,46,0.10)",
                                 borderWidth: 1,
-                                borderColor: "rgba(224,120,120,0.4)",
+                                borderColor: "rgba(179,64,46,0.35)",
                                 alignItems: "center",
                                 justifyContent: "center",
                                 marginBottom: 24,
                             }}
                         >
-                            <Ionicons name="alert-circle-outline" size={36} color="#E8A5A5" />
+                            <Ionicons name="alert-circle-outline" size={36} color={theme.color.danger} />
                         </View>
                         <Text
                             style={{
                                 ...theme.text.headline,
-                                color: "#F6F1E7",
+                                color: theme.color.onSurface,
                                 textAlign: "center",
                                 marginBottom: 8,
                               }}
@@ -92,7 +92,7 @@ export class ErrorBoundary extends Component<Props, State> {
                         <Text
                             style={{
                                 ...theme.text.body,
-                                color: "#9A8F7D",
+                                color: theme.color.onSurfaceMuted,
                                 textAlign: "center",
                                 maxWidth: 320,
                               }}
@@ -105,18 +105,18 @@ export class ErrorBoundary extends Component<Props, State> {
                     {__DEV__ && this.state.error ? (
                         <View
                             style={{
-                                backgroundColor: "rgba(28,27,27,0.9)",
+                                backgroundColor: theme.color.surfaceContainer,
                                 borderRadius: theme.radius.sm,
                                 padding: 16,
                                 marginBottom: 24,
                                 borderWidth: 1,
-                                borderColor: "rgba(77,70,60,0.3)",
+                                borderColor: "rgba(20,32,26,0.18)",
                             }}
                         >
                             <Text
                                 style={{
                                     ...theme.text.caption,
-                                    color: "#DDB477",
+                                    color: theme.color.goldMidday,
                                     marginBottom: 8,
                                   }}
                             >
@@ -125,7 +125,7 @@ export class ErrorBoundary extends Component<Props, State> {
                             <Text
                                 style={{
                                     fontSize: 12,
-                                    color: "#F6F1E7",
+                                    color: theme.color.onSurface,
                                     fontFamily: "Courier",
                                     marginBottom: 8,
                                 }}
@@ -136,7 +136,7 @@ export class ErrorBoundary extends Component<Props, State> {
                                 <Text
                                     style={{
                                         fontSize: 10,
-                                        color: "#9A8F7D",
+                                        color: theme.color.onSurfaceMuted,
                                         fontFamily: "Courier",
                                         lineHeight: 14,
                                     }}
@@ -150,7 +150,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
                     <Pressable onPress={this.handleRestart}>
                         <LinearGradient
-                            colors={["#DDB477", "#C09B62"]}
+                            colors={[theme.color.goldMidday, theme.color.goldDusk]}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 1 }}
                             style={{
@@ -165,12 +165,12 @@ export class ErrorBoundary extends Component<Props, State> {
                             <Text
                                 style={{
                                     ...theme.text.caption,
-                                    color: "#231B10",
+                                    color: theme.color.onGold,
                                   }}
                             >
                                 Return Home
                             </Text>
-                            <Ionicons name="arrow-forward" size={18} color="#231B10" />
+                            <Ionicons name="arrow-forward" size={18} color={theme.color.onGold} />
                         </LinearGradient>
                     </Pressable>
                 </ScrollView>

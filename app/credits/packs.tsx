@@ -306,7 +306,7 @@ export default function CreditPacksScreen() {
                                 {ctaPrice ? (
                                     <FadeSwapText
                                         text={t("paywall.price_today", { price: ctaPrice })}
-                                        style={{ fontFamily: "NotoSerif", fontSize: 17, lineHeight: 23, color: U.buttonInk }}
+                                        style={{ fontFamily: "Inter-SemiBold", fontSize: 17, lineHeight: 23, color: U.buttonInk }}
                                         reduceMotion={reduceMotion}
                                     />
                                 ) : null}
@@ -339,7 +339,7 @@ export default function CreditPacksScreen() {
                     alignItems: "center", justifyContent: "center",
                 }}
             >
-                <Ionicons name="chevron-back" size={20} color={U.ink} />
+                <Ionicons name="chevron-back" size={20} color={U.onPhoto} />
             </Pressable>
         </View>
     );

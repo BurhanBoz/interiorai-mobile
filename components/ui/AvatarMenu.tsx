@@ -63,8 +63,8 @@ function MenuRow({
                 borderRadius: theme.radius.md,
                 backgroundColor: pressed
                     ? destructive
-                        ? "rgba(217,138,123,0.08)"
-                        : "rgba(225,195,155,0.07)"
+                        ? "rgba(179,64,46,0.08)"
+                        : "rgba(30,92,71,0.07)"
                     : "transparent",
             })}
         >
@@ -83,12 +83,12 @@ function MenuRow({
                         height: 36,
                         borderRadius: theme.radius.sm,
                         backgroundColor: destructive
-                            ? "rgba(217,138,123,0.08)"
-                            : "rgba(225,195,155,0.08)",
+                            ? "rgba(179,64,46,0.08)"
+                            : "rgba(30,92,71,0.08)",
                         borderWidth: 1,
                         borderColor: destructive
-                            ? "rgba(217,138,123,0.16)"
-                            : "rgba(225,195,155,0.14)",
+                            ? "rgba(179,64,46,0.16)"
+                            : "rgba(30,92,71,0.14)",
                         alignItems: "center",
                         justifyContent: "center",
                     }}
@@ -198,7 +198,7 @@ export function AvatarMenu() {
                 <Animated.View
                     style={[
                         StyleSheet.absoluteFillObject,
-                        { backgroundColor: "rgba(10,9,8,0.4)", opacity: anim },
+                        { backgroundColor: "rgba(20,32,26,0.25)", opacity: anim },
                     ]}
                 >
                     <Pressable
@@ -219,7 +219,7 @@ export function AvatarMenu() {
                             borderRadius: theme.radius.lg,
                             overflow: "hidden",
                             borderWidth: 1,
-                            borderColor: "rgba(225,195,155,0.18)",
+                            borderColor: "rgba(30,92,71,0.18)",
                             shadowColor: "#000",
                             shadowOffset: { width: 0, height: 16 },
                             shadowOpacity: 0.4,
@@ -233,13 +233,13 @@ export function AvatarMenu() {
                         tab bar pill so the two floating surfaces feel related */}
                     <BlurView
                         intensity={90}
-                        tint="dark"
+                        tint="light"
                         style={StyleSheet.absoluteFillObject}
                     />
                     <View
                         style={[
                             StyleSheet.absoluteFillObject,
-                            { backgroundColor: "rgba(24,23,22,0.9)" },
+                            { backgroundColor: "rgba(255,255,255,0.92)" },
                         ]}
                     />
 
@@ -271,7 +271,7 @@ export function AvatarMenu() {
                         <View
                             style={{
                                 height: StyleSheet.hairlineWidth,
-                                backgroundColor: "rgba(225,195,155,0.16)",
+                                backgroundColor: "rgba(30,92,71,0.16)",
                                 marginVertical: 8,
                                 marginLeft: 70,
                                 marginRight: 20,

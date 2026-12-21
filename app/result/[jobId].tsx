@@ -961,7 +961,7 @@ export default function ResultDetailScreen() {
         edges={[]}
         className="flex-1 bg-surface items-center justify-center"
       >
-        <ActivityIndicator size="large" color="#DDB477" />
+        <ActivityIndicator size="large" color={theme.color.goldMidday} />
       </SafeAreaView>
     );
   }
@@ -972,7 +972,7 @@ export default function ResultDetailScreen() {
         edges={[]}
         className="flex-1 bg-surface items-center justify-center px-8"
       >
-        <Ionicons name="alert-circle-outline" size={48} color="#9A8F7D" />
+        <Ionicons name="alert-circle-outline" size={48} color={theme.color.onSurfaceMuted} />
         <Text
           className="font-headline text-on-surface mt-4"
           style={{ ...theme.text.headline }}

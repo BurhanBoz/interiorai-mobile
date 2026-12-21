@@ -124,7 +124,7 @@ export function Button({
             alignItems: "center",
             justifyContent: "center",
             backgroundColor: pressed
-              ? "rgba(225,195,155,0.08)"
+              ? "rgba(30,92,71,0.08)"
               : "transparent",
             opacity: isDisabled ? 0.4 : 1,
           },
@@ -166,7 +166,7 @@ export function Button({
           style={{
             ...containerBase,
             borderWidth: 1,
-            borderColor: "rgba(63,45,17,0.18)",
+            borderColor: "rgba(30,92,71,0.18)",
             ...(size === "lg" ? theme.elevation.goldGlowSoft : {}),
           }}
         >
@@ -213,12 +213,12 @@ export function Button({
           {
             ...containerBase,
             backgroundColor: pressed
-              ? "rgba(225,195,155,0.06)"
+              ? "rgba(30,92,71,0.06)"
               : "transparent",
             borderWidth: 1,
             borderColor: pressed
-              ? "rgba(225,195,155,0.42)"
-              : "rgba(225,195,155,0.25)",
+              ? "rgba(30,92,71,0.42)"
+              : "rgba(30,92,71,0.25)",
             opacity: isDisabled ? 0.45 : 1,
             transform: [{ scale: pressed && !isDisabled ? 0.98 : 1 }],
           },
@@ -268,9 +268,9 @@ export function Button({
         style={({ pressed }) => [
           {
             ...containerBase,
-            backgroundColor: pressed ? "rgba(217,138,123,0.08)" : "transparent",
+            backgroundColor: pressed ? "rgba(179,64,46,0.08)" : "transparent",
             borderWidth: 1,
-            borderColor: "rgba(153,143,132,0.25)",
+            borderColor: "rgba(20,32,26,0.15)",
             opacity: isDisabled ? 0.45 : 1,
           },
           style,

@@ -169,7 +169,7 @@ export default function StyleTransferScreen() {
           <Text style={{ ...V.displayS, fontSize: 28, lineHeight: 32, color: U.ink }} accessibilityRole="header">
             {referencePhoto ? t("studio.mode_style_transfer") : t("studio.look_which")}
           </Text>
-          <Text style={{ ...V.rowQuiet, fontSize: 13.5, lineHeight: 19, color: "#CFC4B0" }}>
+          <Text style={{ ...V.rowQuiet, fontSize: 13.5, lineHeight: 19, color: theme.color.onSurfaceVariant }}>
             {referencePhoto ? t("studio.look_copy_sub") : t("studio.look_sub")}
           </Text>
         </View>
@@ -193,8 +193,8 @@ export default function StyleTransferScreen() {
                 accessibilityLabel={t("studio.change_photo")}
                 style={{ position: "absolute", right: 8, bottom: 8, paddingHorizontal: 9, paddingVertical: 5, borderRadius: R.pill, backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder }}
               >
-                {busyWhat === "room" ? <ActivityIndicator size="small" color={U.ink} /> : (
-                  <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: U.ink }}>{t("studio.change_reference")}</Text>
+                {busyWhat === "room" ? <ActivityIndicator size="small" color={U.onPhoto} /> : (
+                  <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 11, color: U.onPhoto }}>{t("studio.change_reference")}</Text>
                 )}
               </Pressable>
             </View>
@@ -214,7 +214,7 @@ export default function StyleTransferScreen() {
                   accessibilityLabel={t("studio.remove_photo")}
                   style={{ position: "absolute", top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder, alignItems: "center", justifyContent: "center" }}
                 >
-                  <Ionicons name="close" size={14} color={U.ink} />
+                  <Ionicons name="close" size={14} color={U.onPhoto} />
                 </Pressable>
               </View>
             ) : (
@@ -223,9 +223,9 @@ export default function StyleTransferScreen() {
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityLabel={t("studio.choose_from_library")}
-                style={{ height: 214, borderRadius: R.card, borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(221,180,119,0.55)", backgroundColor: "rgba(239,208,160,0.08)", alignItems: "center", justifyContent: "center", gap: 10 }}
+                style={{ height: 214, borderRadius: R.card, borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(30,92,71,0.55)", backgroundColor: "rgba(30,92,71,0.08)", alignItems: "center", justifyContent: "center", gap: 10 }}
               >
-                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: "rgba(239,208,160,0.18)", alignItems: "center", justifyContent: "center" }}>
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: "rgba(30,92,71,0.18)", alignItems: "center", justifyContent: "center" }}>
                   {busyWhat === "look" ? <ActivityIndicator color={U.accentBright} /> : <Ionicons name="images-outline" size={22} color={U.accentBright} />}
                 </View>
                 <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 14, color: U.accentBright, textAlign: "center", paddingHorizontal: 8 }}>{t("studio.choose_from_library")}</Text>
@@ -268,7 +268,7 @@ export default function StyleTransferScreen() {
                 >
                   <Image source={STYLE_IMAGES[s.code] as never} style={{ width: "100%", height: "100%" }} contentFit="cover" />
                   <View style={{ position: "absolute", left: 6, bottom: 6, paddingHorizontal: 7, paddingVertical: 3, borderRadius: R.pill, backgroundColor: U.photoChrome }}>
-                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10.5, color: U.ink }} numberOfLines={1}>{t(s.labelKey)}</Text>
+                    <Text style={{ fontFamily: "Inter-SemiBold", fontSize: 10.5, color: U.onPhoto }} numberOfLines={1}>{t(s.labelKey)}</Text>
                   </View>
                 </Pressable>
               ))}
@@ -291,7 +291,7 @@ export default function StyleTransferScreen() {
                   accessibilityLabel={t("studio.remove_photo")}
                   style={{ position: "absolute", top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: U.photoChrome, borderWidth: 1, borderColor: U.photoChromeBorder, alignItems: "center", justifyContent: "center" }}
                 >
-                  <Ionicons name="close" size={12} color={U.ink} />
+                  <Ionicons name="close" size={12} color={U.onPhoto} />
                 </Pressable>
               </View>
             ))}
@@ -301,7 +301,7 @@ export default function StyleTransferScreen() {
                 disabled={busy}
                 accessibilityRole="button"
                 accessibilityLabel={t("studio.add_reference")}
-                style={{ width: 64, height: 64, borderRadius: R.thumb, borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(221,180,119,0.45)", alignItems: "center", justifyContent: "center" }}
+                style={{ width: 64, height: 64, borderRadius: R.thumb, borderWidth: 1.5, borderStyle: "dashed", borderColor: "rgba(30,92,71,0.45)", alignItems: "center", justifyContent: "center" }}
               >
                 {busyWhat === "extra" ? <ActivityIndicator size="small" color={U.accent} /> : <Ionicons name="add" size={20} color={U.accent} />}
               </Pressable>

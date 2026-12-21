@@ -59,7 +59,7 @@ export function Card({
     variantStyle = {
       backgroundColor: theme.color.surfaceContainerLow,
       borderWidth: 1,
-      borderColor: "rgba(77,70,60,0.18)",
+      borderColor: "rgba(20,32,26,0.108)",
     };
   } else if (variant === "elevated") {
     variantStyle = {
@@ -71,7 +71,7 @@ export function Card({
     variantStyle = {
       backgroundColor: "transparent",
       borderWidth: 1,
-      borderColor: "rgba(225,195,155,0.18)",
+      borderColor: "rgba(30,92,71,0.18)",
     };
   }
 

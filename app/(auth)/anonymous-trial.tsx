@@ -80,7 +80,7 @@ function Caption({ label }: { label: string }) {
       <Text
         style={{
           ...theme.text.caption,
-          color: "#F6F1E7",
+          color: "#FFFFFF",
         }}
       >
         {label}
@@ -132,7 +132,7 @@ export default function AnonymousTrialScreen() {
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: theme.color.surface }}>
       <View style={{ paddingHorizontal: theme.space.gutter, paddingTop: 8, flexDirection: "row", alignItems: "center" }}>
         <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Ionicons name="arrow-back" size={24} color="#F6F1E7" />
+          <Ionicons name="arrow-back" size={24} color={theme.color.onSurface} />
         </Pressable>
       </View>
 
@@ -156,8 +156,8 @@ export default function AnonymousTrialScreen() {
               <View
                 style={{
                   alignSelf: "center",
-                  backgroundColor: "rgba(214, 169, 92, 0.14)",
-                  borderColor: "rgba(214, 169, 92, 0.32)",
+                  backgroundColor: "rgba(30,92,71,0.14)",
+                  borderColor: "rgba(30,92,71,0.32)",
                   borderWidth: 1,
                   paddingHorizontal: 10,
                   paddingVertical: 4,
@@ -249,7 +249,7 @@ export default function AnonymousTrialScreen() {
                 height: 5,
                 borderRadius: 3,
                 backgroundColor:
-                  i === activeIndex ? theme.color.goldMidday : "rgba(229,226,225,0.3)",
+                  i === activeIndex ? theme.color.goldMidday : "rgba(20,32,26,0.2)",
               }}
             />
           ))}

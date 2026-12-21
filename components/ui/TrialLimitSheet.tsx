@@ -184,7 +184,7 @@ export function TrialLimitSheet() {
             <Pressable
                 onPress={dismiss}
                 accessibilityLabel={t("common.close")}
-                style={{ flex: 1, backgroundColor: "rgba(8,7,6,0.86)", justifyContent: "flex-end" }}
+                style={{ flex: 1, backgroundColor: theme.umber.sheetScrim, justifyContent: "flex-end" }}
             >
                 <Animated.View
                     style={{
@@ -195,18 +195,18 @@ export function TrialLimitSheet() {
                     {/* Swallows taps so only the dimmed area closes the sheet. */}
                     <Pressable onPress={() => {}} accessible={false}>
                         <LinearGradient
-                            colors={["#232120", "#181716"]}
+                            colors={[theme.color.surfaceContainer, theme.color.surface]}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 0, y: 1 }}
                             style={{
                                 marginHorizontal: 14, marginBottom: 28, borderRadius: 30,
-                                borderWidth: 1, borderColor: "rgba(225,195,155,0.24)",
+                                borderWidth: 1, borderColor: "rgba(30,92,71,0.24)",
                                 paddingHorizontal: 18, paddingTop: 22, paddingBottom: 12,
                             }}
                         >
                             <View style={{
                                 alignSelf: "center", width: 38, height: 4, borderRadius: 2,
-                                backgroundColor: "rgba(225,195,155,0.28)", marginBottom: 18,
+                                backgroundColor: "rgba(30,92,71,0.28)", marginBottom: 18,
                             }} />
 
                             <Text style={{ ...theme.text.title, fontSize: 19, lineHeight: 26, color: U.ink, textAlign: "center" }}>
@@ -269,8 +269,8 @@ export function TrialLimitSheet() {
                                         style={{
                                             height: 52, borderRadius: 26, flexDirection: "row", alignItems: "center",
                                             justifyContent: "space-between", paddingHorizontal: 22, gap: 12,
-                                            backgroundColor: "rgba(225,195,155,0.10)", borderWidth: 1,
-                                            borderColor: "rgba(225,195,155,0.4)",
+                                            backgroundColor: "rgba(30,92,71,0.1)", borderWidth: 1,
+                                            borderColor: "rgba(30,92,71,0.4)",
                                             opacity: busy && busy !== "YEARLY" ? 0.5 : 1,
                                         }}
                                     >
