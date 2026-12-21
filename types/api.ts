@@ -414,6 +414,8 @@ export interface CreditBalanceResponse {
     freeCreditRecurring?: boolean;
     /** One design's price for a paying account (V212: 5). Absent on older servers. */
     designCredits?: number;
+    /** A new account's one free design is still unspent (server, 22 Dec 2026). */
+    firstDesignFree?: boolean;
     /** 4.3.0 trial state, should the server send it with the balance too (see SubscriptionResponse). */
     inTrial?: boolean | null;
     trialEndsAt?: string | null;
