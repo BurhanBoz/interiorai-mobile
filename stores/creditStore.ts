@@ -29,6 +29,8 @@ interface CreditState {
      * that does not say: nothing is shown in designs then.
      */
     designCredits: number;
+    /** The server's one free design is still unspent (firstDesignFree, 22 Dec 2026); false on an older server. */
+    firstDesignFree: boolean;
     /** 4.3.0 trial state as the balance endpoint reports it; null = the server did not say. */
     inTrial: boolean | null;
     trialEndsAt: string | null;
@@ -46,7 +48,7 @@ interface CreditState {
 const initialCreditState = (): Pick<
     CreditState,
     "balance" | "monthlyLimit" | "planCode" | "welcomeBonusExpiresAt" | "welcomeBonusActive"
-    | "flatRateApplies" | "pricingPlanCode" | "effectiveCreditRules" | "nextFreeCreditAt" | "freeCreditCeiling" | "freeCreditRecurring" | "designCredits"
+    | "flatRateApplies" | "pricingPlanCode" | "effectiveCreditRules" | "nextFreeCreditAt" | "freeCreditCeiling" | "freeCreditRecurring" | "designCredits" | "firstDesignFree"
     | "inTrial" | "trialEndsAt" | "trialDesigns"
 > => ({
     balance: 0,
@@ -61,6 +63,7 @@ const initialCreditState = (): Pick<
     freeCreditCeiling: FREE_CREDIT_CEILING,
     freeCreditRecurring: true,
     designCredits: 0,
+    firstDesignFree: false,
     inTrial: null,
     trialEndsAt: null,
     trialDesigns: null,
@@ -86,6 +89,7 @@ export const useCreditStore = create<CreditState>((set, get) => ({
             freeCreditCeiling: data.freeCreditCeiling ?? FREE_CREDIT_CEILING,
             freeCreditRecurring: data.freeCreditRecurring ?? true,
             designCredits: data.designCredits ?? 0,
+            firstDesignFree: data.firstDesignFree === true,
             inTrial: typeof data.inTrial === "boolean" ? data.inTrial : null,
             trialEndsAt: data.trialEndsAt ?? null,
             trialDesigns: typeof data.trialDesigns === "number" ? data.trialDesigns : null,

@@ -25,10 +25,14 @@ export function useCostLabel() {
     const balance = useCreditStore((s) => s.balance);
     const designCredits = useCreditStore((s) => s.designCredits);
     const freeCeiling = useCreditStore((s) => s.freeCreditCeiling);
+    const firstFree = useCreditStore((s) => s.firstDesignFree);
 
     return useCallback(
         (cost: number | null | undefined, opts?: { design?: boolean; extras?: number }): string | null => {
             if (cost == null) return null;
+            // The one design a new account is given (22 Dec 2026): its credits cover exactly a design, and
+            // that is said as "Free design", not as a number. Anything dearer than the gift shows its price.
+            if (firstFree && opts?.design && balance >= cost) return t("studio.free_cost", { count: cost });
             if (!flat) return t("studio.credit_cost", { count: cost });
             // "Free design" only while the server hands out a free design at all (4.3.0: the free
             // credit can be switched off server-side — ceiling 0). Credits a free account still holds
@@ -39,7 +43,7 @@ export function useCostLabel() {
             }
             return null;
         },
-        [flat, balance, designCredits, freeCeiling, t],
+        [flat, balance, designCredits, freeCeiling, firstFree, t],
     );
 }
 
