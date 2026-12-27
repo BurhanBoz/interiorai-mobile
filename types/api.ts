@@ -49,6 +49,27 @@ export interface SeasonResponse {
     themes: CatalogItemResponse[];
 }
 
+/** One model a design may be drawn with (4.5.0). `code` "" is the one every build has. */
+export interface ImageModelOption {
+    code: string;
+    /** English; the app shows its own words for the codes it knows (studio.model_*). */
+    name: string;
+    /** Credits on top of the design's price. */
+    extraCredits: number;
+}
+
+/** One picture size a design may be ordered in (4.5.0): "2K", "4K". */
+export interface ImageSizeOption {
+    code: string;
+    extraCredits: number;
+}
+
+/** GET /api/catalog/picture-options. An empty list = the switch is off for this build. */
+export interface PictureOptionsResponse {
+    imageModels: ImageModelOption[];
+    imageSizes: ImageSizeOption[];
+}
+
 // ── Files ──────────────────────────────────────
 export interface FileResponse {
     id: string;
@@ -110,6 +131,10 @@ export interface CreateJobRequest {
      * layout off). Max 3 total; each bills +1 credit on the backend.
      */
     extraReferences?: ExtraReferenceInput[];
+    /** 4.5.0: a code from GET /api/catalog/picture-options; absent = the server's own model. */
+    imageModel?: string;
+    /** 4.5.0: "2K" or "4K", from the same list; absent = what a build without the switch gets. */
+    resolution?: string;
 }
 
 export type ExtraReferenceRole = "STYLE" | "OBJECT";
@@ -161,6 +186,8 @@ export interface JobOutputResponse {
     ordinal: number;
     url: string;
     file?: FileResponse;
+    /** The picture's own file: what "Start from this design" and Magic Edit on it send as the photo. */
+    fileId?: string | null;
     storageStatus: StorageStatus;
     width: number;
     height: number;

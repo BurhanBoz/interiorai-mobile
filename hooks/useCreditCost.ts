@@ -1,5 +1,7 @@
 import { useStudioStore } from "@/stores/studioStore";
 import { useCreditStore } from "@/stores/creditStore";
+import { pickFor, usePicturePickStore } from "@/stores/picturePickStore";
+import type { DesignMode } from "@/types/api";
 import { useEffectiveCreditRules, useEffectiveFeatures } from "@/hooks/useEntitlement";
 import { resolveFeatureCode } from "@/utils/featureCode";
 
@@ -29,12 +31,25 @@ import { resolveFeatureCode } from "@/utils/featureCode";
  * <p>Resolves the feature code from mode AND quality tier — REDESIGN with
  * HD/ULTRA_HD maps to HD_REDESIGN, which is priced under a different code
  * (V25 schema split, see utils/featureCode.ts).
+ *
+ * <p>4.5.0: the picked model and size add their credits last, after the flat rate — the order
+ * JobServiceImpl charges in (PicturePick).
+ *
+ * @param forMode what is being ordered when that is not the studio's mode yet: Magic Edit's screen
+ *   turns the studio to INPAINT only on the tap that saves the mask, and until then the price under
+ *   its button would be the redesign's, pieces and pick included.
  */
-export function useCreditCost() {
+export function useCreditCost(forMode?: DesignMode) {
     const rules = useEffectiveCreditRules();
     const features = useEffectiveFeatures();
     const flatRateApplies = useCreditStore((s) => s.flatRateApplies);
-    const { mode, qualityTier, numOutputs, extraStyleRefs, objectRefs } = useStudioStore();
+    const studio = useStudioStore();
+    const { qualityTier, numOutputs } = studio;
+    const mode = forMode ?? studio.mode;
+    // Magic Edit carries no pieces and no style references (useGenerate sends none).
+    const extraStyleRefs = mode === "INPAINT" ? [] : studio.extraStyleRefs;
+    const objectRefs = mode === "INPAINT" ? [] : studio.objectRefs;
+    const pick = pickFor(usePicturePickStore(), mode, numOutputs);
 
     const featureCode = resolveFeatureCode(mode, qualityTier);
 
@@ -63,7 +78,8 @@ export function useCreditCost() {
 
     // What the same request costs at the paid rate, less the design itself: every piece and style reference,
     // none included (useCostLabel adds the server's design price to it).
-    const paidExtras = extraStyleRefs.length + objectRefs.length;
+    // The picked model and size cost the same whoever pays.
+    const paidExtras = extraStyleRefs.length + objectRefs.length + pick.extraCredits;
 
-    return { cost: clamped + extraRefCount, featureCode, paidExtras };
+    return { cost: clamped + extraRefCount + pick.extraCredits, featureCode, paidExtras };
 }

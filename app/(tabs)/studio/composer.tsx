@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View, Text, Pressable, Image, ActivityIndicator, ActivityIndicator as Spinner, InteractionManager, ScrollView as HScroll } from "react-native";
+import { View, Text, Pressable, Image, ActivityIndicator, ActivityIndicator as Spinner, InteractionManager, ScrollView, ScrollView as HScroll, StyleSheet } from "react-native";
 import { useCreditStore } from "@/stores/creditStore";
 import { consumeCatalogueOnArrive } from "@/utils/catalogueOnArrive";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,6 +13,7 @@ import * as Haptics from "expo-haptics";
 import { theme } from "@/config/theme";
 import { useStudioStore } from "@/stores/studioStore";
 import { useCatalogStore } from "@/stores/catalogStore";
+import { usePicturePickStore } from "@/stores/picturePickStore";
 import { useImagePicker } from "@/hooks/useImagePicker";
 import { useGenerate } from "@/hooks/useGenerate";
 import { useCreditCost } from "@/hooks/useCreditCost";
@@ -21,6 +22,8 @@ import { furnitureService } from "@/services/furniture";
 import { getRoomGuess } from "@/services/files";
 import type { FurnitureItem } from "@/types/api";
 import { AdvancedSheet } from "@/components/studio/AdvancedSheet";
+import { NoteField } from "@/components/studio/NoteField";
+import { PicturePickRow } from "@/components/studio/PicturePickRow";
 import { RoomStrip, StyleStrip } from "@/components/studio/ChoiceStrips";
 import { useReadyFade } from "@/components/studio/selectionMotion";
 import { track } from "@/services/analytics";
@@ -40,10 +43,10 @@ const V = theme.v2;
 const R = theme.v2Layout.radius;
 const GUTTER = theme.v2Layout.gutterWide;
 
-/** The photo's height on a 390×844 screen; smaller phones shrink it, never the controls. */
+/** The photo's full height; shorter phones shrink it, never the controls. */
 const PHOTO_HEIGHT = 290;
-/** Below this the room stops being recognisable; the layout is allowed to overflow instead. */
-const PHOTO_MIN = 120;
+/** Below this the room stops being recognisable; what does not fit then scrolls above the footer. */
+const PHOTO_MIN = 112;
 /** Every compact row on this screen (Advanced, furniture, mask/reference). */
 const ROW_HEIGHT = 56;
 
@@ -76,10 +79,12 @@ const ROW_HEIGHT = 56;
  * and maps status codes. It was moved verbatim once before for exactly this
  * reason; rewriting it to fit a new layout is how double-charges ship.
  *
- * <p>🔴 No vertical scroll. The action bar is a real footer that reserves its
- * own height, not an overlay — an overlay is what let the old style grid slide
- * underneath the button. On a phone shorter than the 844pt design it is the
- * PHOTO that gives up height (down to {@link PHOTO_MIN}), never a control.
+ * <p>🔴 Everything on one screen. The action bar is a real footer that reserves
+ * its own height, not an overlay — an overlay is what let the old style grid slide
+ * underneath the button. On a phone shorter than the design it is the PHOTO that
+ * gives up height (down to {@link PHOTO_MIN}), never a control. What still does not
+ * fit (an iPhone mini, an SE) scrolls above the footer since 4.5.0: until then the
+ * overflow pushed Generate itself off the bottom of those screens.
  */
 export default function ComposerScreen() {
     const { t } = useTranslation();
@@ -94,6 +99,8 @@ export default function ComposerScreen() {
     const referencePhoto = useStudioStore((s) => s.referencePhoto);
     const maskStrokes = useStudioStore((s) => s.maskStrokes);
     const maskMode = useStudioStore((s) => s.maskMode);
+    const note = useStudioStore((s) => s.note);
+    const fromDesign = useStudioStore((s) => s.fromDesign);
     const removeObjectRef = useStudioStore((s) => s.removeObjectRef);
     const addObjectRef = useStudioStore((s) => s.addObjectRef);
     // 2.4.1: FREE gets ONE piece per design and a second tap swaps it; paid plans four
@@ -139,6 +146,9 @@ export default function ComposerScreen() {
     // by the row's scope. Everything downstream (summary, cost, Generate) is
     // unchanged; only the list, the words and the analytics event differ.
     const seasonal = mode === "SEASONAL";
+    // Where a note reaches the picture: the server's seasonal prompts take none, and Magic Edit asks
+    // its own question on its own screen.
+    const notable = !seasonal && mode !== "INPAINT";
     const designStyles = seasonal ? seasonalThemes : styleList;
 
     const { pickImage, isUploading } = useImagePicker();
@@ -176,6 +186,8 @@ export default function ComposerScreen() {
 
     useEffect(() => {
         ensureCatalog().catch(() => {});
+        // What may be picked and what it costs: asked again on every arrival, the server can turn it.
+        usePicturePickStore.getState().refresh();
     }, [ensureCatalog]);
 
     useEffect(() => {
@@ -356,7 +368,14 @@ export default function ComposerScreen() {
 
     return (
         <View style={{ flex: 1, backgroundColor: U.ground }}>
-            <View style={{ flex: 1 }}>
+            <ScrollView
+                style={{ flex: 1 }}
+                // Fills the space above the footer when it fits, so the photo can take what is left over.
+                contentContainerStyle={{ flexGrow: 1 }}
+                showsVerticalScrollIndicator={false}
+                alwaysBounceVertical={false}
+                keyboardShouldPersistTaps="handled"
+            >
                 <PhotoFrame
                     uri={photo?.uri}
                     width={photo?.width ?? null}
@@ -368,6 +387,13 @@ export default function ComposerScreen() {
                     maskStrokes={mode === "INPAINT" ? maskStrokes : null}
                     maskMode={maskMode}
                 />
+
+                {/* A finished design is the photo: what should change is the first question, not a setting. */}
+                {fromDesign && notable ? (
+                    <View style={{ paddingHorizontal: GUTTER, marginTop: 4, marginBottom: 18 }}>
+                        <NoteField label={t("studio.note_change")} />
+                    </View>
+                ) : null}
 
                 <View ref={tourTarget("composer.room")} collapsable={false}>
                     <SectionTitle caption={roomTitleCaption} busy={guessing && !roomType?.id}>{t("studio.which_room")}</SectionTitle>
@@ -416,7 +442,7 @@ export default function ComposerScreen() {
                     photo leaves the device, so this button was a second
                     copy of a statement that had already been made. It is
                     still reachable from Settings. */}
-                <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 10, paddingBottom: 20 }}>
+                <View style={{ paddingHorizontal: GUTTER, marginTop: 16, gap: 10, paddingBottom: 12 }}>
                     {/* Cozy Christmas has no palette and no intensity to set — the
                         prompt is the theme and the room stays as it is — so the row
                         would open a sheet of controls that do nothing. The tour
@@ -444,7 +470,8 @@ export default function ComposerScreen() {
                         <View ref={tourTarget("composer.advanced")} collapsable={false}>
                             <CompactRow
                                 label={t("studio.advanced")}
-                                detail={t("studio.advanced_hint")}
+                                // The note itself once there is one: it is part of what is about to be ordered.
+                                detail={!notable || fromDesign ? t("studio.advanced_hint") : note.trim() || t("studio.advanced_hint_note")}
                                 onPress={() => {
                                     track("advanced_opened", { mode });
                                     setSheet("advanced");
@@ -473,9 +500,10 @@ export default function ComposerScreen() {
                     )}
                 </View>
 
-                {/* Whatever height is left over on a tall phone goes here,
-                    above the footer — the photo stops at its design height. */}
+                {/* Whatever height is left over on a tall phone goes here, above the footer — only
+                    after the photo has reached its design height (its flexGrow is far larger). */}
                 <View style={{ flexGrow: 1 }} />
+            </ScrollView>
 
                 {/* Action bar — a real footer with its own height. The tour's
                     last step lights all of it: the cost line its copy points
@@ -495,6 +523,7 @@ export default function ComposerScreen() {
                     {resumeShown && (
                         <ResumeNote text={t("resume.generate", { cta: t("studio.generate") })} />
                     )}
+                    <PicturePickRow />
                     <View
                         style={{
                             flexDirection: "row",
@@ -548,9 +577,8 @@ export default function ComposerScreen() {
                         }}
                     />
                 </View>
-            </View>
 
-            {sheet === "advanced" && <AdvancedSheet onClose={() => setSheet(null)} />}
+            {sheet === "advanced" && <AdvancedSheet onClose={() => setSheet(null)} showNote={notable && !fromDesign} />}
 
             <CoachMarks
                 visible={tour.visible}
@@ -616,9 +644,12 @@ function PhotoFrame({
     return (
         <View
             style={{
-                height: PHOTO_HEIGHT,
+                // Grows from the smallest useful height to the design's own, taking the room the controls
+                // leave; the spacer below them gets what is left after that.
+                flexGrow: 1000,
+                flexShrink: 0,
                 minHeight: PHOTO_MIN,
-                flexShrink: 1,
+                maxHeight: PHOTO_HEIGHT,
                 marginBottom: 6,
                 backgroundColor: U.surface,
                 overflow: "hidden",
@@ -626,6 +657,7 @@ function PhotoFrame({
         >
             {uri ? (
                 <>
+                    {/* The pictures are out of the flow: in it, their own size would set the frame's height. */}
                     {remote ? (
                         // expo-image, as the result screen's "before": RN's Image did not
                         // reload when the auth header arrived a tick after the URI, so the
@@ -633,7 +665,7 @@ function PhotoFrame({
                         authHeaders.Authorization ? (
                             <ExpoImage
                                 source={{ uri, headers: authHeaders, cacheKey: `studio-${uri.split("?")[0]}` }}
-                                style={{ width: "100%", height: "100%" }}
+                                style={StyleSheet.absoluteFill}
                                 contentFit="cover"
                                 transition={200}
                             />
@@ -641,7 +673,7 @@ function PhotoFrame({
                     ) : (
                         <Image
                             source={{ uri }}
-                            style={{ width: "100%", height: "100%" }}
+                            style={StyleSheet.absoluteFill}
                             resizeMode="cover"
                             accessibilityIgnoresInvertColors
                         />
@@ -927,7 +959,7 @@ function CompactRow({ label, detail, onPress }: { label: string; detail?: string
 }
 
 /** One tile of the furniture strip: a white plate with the piece, its name under it. */
-const PIECE_TILE = 92;
+const PIECE_TILE = 84;
 
 /**
  * "Put a real piece in" as a strip (build 116): title + "Browse →", then tiles the size of the
@@ -955,7 +987,7 @@ function FurnitureStrip({
     return (
         <View style={{ gap: 8, marginHorizontal: -GUTTER }}>
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: GUTTER }}>
-                <Text accessibilityRole="header" style={{ ...V.displayXS, color: U.ink }} numberOfLines={1}>{t("studio.place_a_real_piece")}</Text>
+                <Text accessibilityRole="header" style={{ ...V.displayXS, color: U.ink, flexShrink: 1 }} numberOfLines={1}>{t("studio.place_a_real_piece")}</Text>
                 <Pressable onPress={onBrowse} accessibilityRole="button" hitSlop={8}>
                     <Text style={{ fontFamily: "Inter-Bold", fontSize: 12.5, color: U.accentBright }}>{t("studio.browse")} →</Text>
                 </Pressable>

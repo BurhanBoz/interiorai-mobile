@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import * as Crypto from "expo-crypto";
 import { useStudioStore } from "@/stores/studioStore";
 import { useCreditStore } from "@/stores/creditStore";
+import { pickFor, usePicturePickStore } from "@/stores/picturePickStore";
 import { useCreditCost } from "@/hooks/useCreditCost";
 import { createJob } from "@/services/jobs";
 import { usePendingGenerationStore } from "@/stores/pendingGenerationStore";
@@ -84,7 +85,8 @@ export type GenerateOverrides = {
   from?: "composer" | "result_restyle" | "smart_edit" | "retry";
 };
 
-export function useGenerate() {
+/** @param forMode what this screen orders, when that is not the studio's mode yet — see useCreditCost. */
+export function useGenerate(forMode?: DesignMode) {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   /** Set synchronously on the first tap; see {@link handleGenerate}. */
@@ -99,6 +101,7 @@ export function useGenerate() {
   const numOutputs = useStudioStore((s) => s.numOutputs);
   const preserveLayout = useStudioStore((s) => s.preserveLayout);
   const promptFromStore = useStudioStore((s) => s.prompt);
+  const noteFromStore = useStudioStore((s) => s.note);
   const negativePrompt = useStudioStore((s) => s.negativePrompt);
   const colorPalette = useStudioStore((s) => s.colorPalette);
   const seed = useStudioStore((s) => s.seed);
@@ -111,7 +114,7 @@ export function useGenerate() {
 
   const balance = useCreditStore((s) => s.balance);
   const fetchBalance = useCreditStore((s) => s.fetchBalance);
-  const { cost } = useCreditCost();
+  const { cost } = useCreditCost(forMode);
 
     /**
      * @param overrides.designStyle the style to render with, when the caller
@@ -135,7 +138,12 @@ export function useGenerate() {
       const room = overrides?.roomType ?? roomType;
       const mode = overrides?.mode ?? modeFromStore;
       const maskFileId = overrides?.maskFileId ?? maskFromStore;
-      const prompt = overrides?.prompt !== undefined ? overrides.prompt : promptFromStore;
+      // Two texts, never mixed: Magic Edit's "what should appear here" belongs to its painted area,
+      // the note to a whole design. One field for both sent "emerald velvet sofa" with the next redesign.
+      const prompt = overrides?.prompt !== undefined ? overrides.prompt
+        : mode === "INPAINT" ? promptFromStore : noteFromStore.trim();
+      // Read at the tap, not from the render: the same answer the price on the button was made of.
+      const pick = pickFor(usePicturePickStore.getState(), mode, numOutputs);
       if (!photo?.fileId || !room?.id || !style?.id) {
         Alert.alert(
           "Missing Info",
@@ -211,6 +219,10 @@ export function useGenerate() {
         preserve_layout: preserveLayout,
         pieces: mode === "INPAINT" ? 0 : objectRefs.length,
         has_palette: Boolean(colorPalette),
+        // Whether a note was written, never what it says.
+        has_note: mode !== "INPAINT" && Boolean(prompt),
+        model: pick.model ? pick.model.code || "classic" : null,
+        size: pick.size?.code ?? null,
         from: overrides?.from ?? "composer",
       });
 
@@ -247,6 +259,9 @@ export function useGenerate() {
           aspectRatio: computedAspectRatio,
           referenceFileId: referencePhoto?.fileId || undefined,
           maskFileId: mode === "INPAINT" ? maskFileId || undefined : undefined,
+          // Sent only while the server offers them; the price is worked out there, never here.
+          imageModel: pick.model?.code || undefined,
+          resolution: pick.size?.code,
           // IO-2 "+" tiles — role-scoped by screen: extra STYLE refs exist
           // only on the ST screen, OBJECT refs only on free-form options.
           // The store clears them on mode/preserve changes, so what's here

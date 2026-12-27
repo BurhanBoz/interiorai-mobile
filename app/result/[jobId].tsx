@@ -782,6 +782,45 @@ export default function ResultDetailScreen() {
     backToStudioThen("/studio/composer");
   };
 
+  /*
+   * Keep going from the finished design (4.5.0, the website's two doors under a result): the picture
+   * itself becomes the studio's photo, for a new design or for Magic Edit on it. Its own room and style
+   * go along where the catalogue knows them — Magic Edit needs both and the composer opens filled in.
+   * Not offered on a server that does not say which file the picture is.
+   */
+  const designFileId = currentOutput?.fileId ?? null;
+  const takeDesignAsPhoto = () => {
+    if (!designFileId) return false;
+    useStudioStore.getState().startFromDesign({
+      uri: getFileDownloadUrl(designFileId),
+      fileId: designFileId,
+      width: currentOutput?.width ?? null,
+      height: currentOutput?.height ?? null,
+    });
+    const { roomTypes, designStyles: allStyles } = useCatalogStore.getState();
+    const studio = useStudioStore.getState();
+    studio.setRoomType(roomTypes.find((r) => r.name === job?.roomTypeName) ?? null);
+    studio.setDesignStyle(allStyles.find((s) => s.name === job?.designStyleName) ?? null);
+    return true;
+  };
+  const handleStartFromDesign = () => {
+    if (!takeDesignAsPhoto()) return;
+    setStudioMode(job?.designMode === "OUTDOOR" ? "OUTDOOR" : "REDESIGN");
+    backToStudioThen("/studio/composer");
+  };
+  const handleEditDesign = () => {
+    // The Studio's own gate on this tool: a plan without it sees the plans, as on the reference step.
+    const locked = isFeatureLocked("INPAINT", effectiveTier)
+      || (effectiveFeatures.length > 0 && !(effectiveFeatures.find((f) => f.featureCode === "INPAINT")?.enabled ?? true));
+    if (locked) {
+      router.push("/paywall?source=RESULT_STYLE" as never);
+      return;
+    }
+    if (!takeDesignAsPhoto()) return;
+    useStudioStore.getState().setPrompt("");
+    backToStudioThen("/studio/smart-edit?tool=replace");
+  };
+
   /** The photo this design was made from, when the design is a room's own (not an upscale, an expand or a clip). */
   const roomOfJob =
     job?.inputFile?.id && !job.parentJobId && (job.jobType == null || job.jobType === "INTERIOR_DESIGN")
@@ -834,6 +873,12 @@ export default function ResultDetailScreen() {
       // 4.1.0: the way from a design to its room (My Home). There was none.
       ...(roomFileId
         ? [{ label: t("gallery.open_room"), action: "open_room", run: () => router.push(`/my-room/${roomFileId}` as never) }]
+        : []),
+      ...(designFileId
+        ? [
+            { label: t("result.start_from_design"), action: "start_from_design", run: handleStartFromDesign },
+            { label: t("studio.tool_replace"), action: "edit_object", run: handleEditDesign },
+          ]
         : []),
       {
         label: t("studio.add_furniture"),

@@ -261,7 +261,7 @@ export type AnalyticsEvent =
     | "photo_added"             // mode, source, season — a photo came back from the picker and uploaded
     | "home_tile_tapped"        // rooms — the "My home" tile
     // The generation itself, whatever screen started it.
-    | "generation_started"      // mode, style, room, preserve_layout, pieces, has_palette, from
+    | "generation_started"      // mode, style, room, preserve_layout, pieces, has_palette, has_note, model, size, from
     | "result_viewed"           // feature, mode, style, nth, balance, refills
     // The locked preview (4.2.0): made by the server, blurred under a lock on the result screen.
     | "locked_preview_shown"    // style
@@ -282,6 +282,8 @@ export type AnalyticsEvent =
     | "advanced_opened"         // mode
     | "preserve_layout_toggled" // on
     | "palette_selected"        // palette
+    | "picture_model_picked"    // model (4.5.0: classic, nb3)
+    | "picture_size_picked"     // size (2K, 4K)
     | "mask_saved"              // tool, mask_mode, strokes, typed_prompt
     | "tour_finished"           // tour, steps
     // Shop this look: the list was on screen (the denominator of opened / saved).
