@@ -430,7 +430,12 @@
     "look_starter_3": "ミッドセンチュリー",
     "look_reading": "雰囲気を読み取り中…",
     "look_more": "同じ雰囲気の写真を追加すると再現が正確になります。任意、2枚まで。",
-    "look_next": "次：どの部屋か、どれくらい忠実に再現するか"
+    "look_next": "次：どの部屋か、どれくらい忠実に再現するか",
+    "model_classic": "クラシック",
+    "model_new": "新モデル",
+    "note": "ご希望はありますか？",
+    "note_change": "どこを変えますか？",
+    "advanced_hint_note": "メモ、パレット、強さ"
   },
   "furniture": {
     "title": "家具",
@@ -974,7 +979,8 @@
     "reminder_turn_off": "クレジットのリマインダーをオフ",
     "remove_watermark": "透かしを消す",
     "watermark_removed": "透かしを消しました。このデザインはきれいになりました。",
-    "watermark_new_clean": "準備ができました。新しいデザインには透かしが入りません。"
+    "watermark_new_clean": "準備ができました。新しいデザインには透かしが入りません。",
+    "start_from_design": "このデザインから始める"
   },
   "settings": {
     "notifications_title": "通知",
@@ -984,7 +990,7 @@
     "notifications_email_title": "メールの更新",
     "notifications_email_description": "オファーと製品ニュース",
     "privacy_title": "プライバシーポリシー",
-    "privacy_last_updated": "最終更新: 2026年4月",
+    "privacy_last_updated": "最終更新: 2026年12月",
     "privacy_acknowledge": "確認して続ける",
     "terms_title": "利用規約",
     "terms_acknowledge": "確認して戻る",
@@ -1090,7 +1096,7 @@
     "privacy_section3_title": "データの利用目的",
     "privacy_section3_body": "サービス運営（アップロード → AI → 再デザイン）、サブスク管理、匿名評価データによるモデル改善、レート制限による不正防止、アカウント通知の送信。データを売却せず、あなたの写真でサードパーティ AI を学習させることもありません。",
     "privacy_section4_title": "共有先",
-    "privacy_section4_body": "fal.ai・OpenAI（GPT Image、fal.ai経由）・Google（Nano Banana 2、fal.ai経由）・Replicate（AI 推論、米国）、Anthropic（写真分析とデザイン計画、米国）、Apple（IAP とレシート）、Sentry（クラッシュレポート）、クラウドストレージプロバイダー。各パートナーは自身のサービスに必要な情報のみ受け取ります。GPT ImageのデザインはToAPIs（JINGSHU INTELLIGENT LIMITED、香港）またはfal.aiを経由してOpenAIに送信されます。",
+    "privacy_section4_body": "OpenAI（GPT Image、米国）・Google（Nano Banana、米国）・MiniMax（部屋の動画、中国）のモデルを実行する fal.ai（米国）とToAPIs（JINGSHU INTELLIGENT LIMITED、香港）、Replicate（AI 推論、米国）、Anthropic（写真分析とデザイン計画、米国）、Apple（IAP とレシート）、Sentry（クラッシュレポート）、クラウドストレージプロバイダー。各パートナーは自身のサービスに必要な情報のみ受け取ります。",
     "privacy_section5_title": "保持と削除",
     "privacy_section5_body": "プロフィール画面からいつでもアカウントを削除できます。気が変わった場合に備えて 14 日間は無効化状態で保持され、その後にお写真とアカウントデータは完全に削除されます。生成履歴はアカウントが有効な間保持されます。",
     "privacy_section6_title": "あなたの権利",
@@ -1297,7 +1303,7 @@
   "ai_consent": {
     "title": "写真の処理方法について",
     "body_what": "デザイン作成のため、部屋の写真、描いたマスクや参照画像、デザインの選択内容、任意のテキストを暗号化された接続でAIプロバイダーに送信します。氏名・メール・連絡先・位置情報は送信されません。",
-    "body_who": "画像と動画はfal.ai（Features & Labels, Inc.、米国）が生成し、多くのデザインにはOpenAIのGPT Imageモデル（OpenAI, L.L.C.、米国）またはGoogleのNano Banana 2モデル（Google LLC、米国）を使用します。「レイアウトを保持」、背景の削除、4KはReplicate, Inc.（米国）が生成します。写真の分析とデザインの計画はAnthropic, PBC（米国）が行います。fal.ai、Replicate、Anthropicはコンテンツをデザイン作成にのみ使用し、モデルの学習には一切使用しません。GPT ImageのデザインはToAPIs（JINGSHU INTELLIGENT LIMITED、香港）またはfal.aiを経由してOpenAIに送信されます。",
+    "body_who": "画像と動画を作るモデルは、fal.ai（Features & Labels, Inc.、米国）とToAPIs（JINGSHU INTELLIGENT LIMITED、香港）が実行します。使用するのはOpenAIのGPT Image（OpenAI, L.L.C.、米国）、GoogleのNano Banana（Google LLC、米国）、部屋の動画ではMiniMax（中国）のモデルです。「レイアウトを保持」、背景の削除、4KアップスケールはReplicate, Inc.（米国）が生成することがあります。写真の分析とデザインの計画はAnthropic, PBC（米国）が行います。fal.ai、Replicate、Anthropicはコンテンツをデザイン作成にのみ使用し、モデルの学習には一切使用しません。",
     "privacy_link": "プライバシーポリシー",
     "accept": "同意して続ける",
     "decline": "今はしない",
@@ -1449,7 +1455,7 @@
     "sent_lead": "送信:",
     "sent_body": "お部屋の写真とデザインの選択内容。氏名・メール・連絡先・位置情報は含みません。",
     "to_lead": "送信先:",
-    "to_body": "当社の処理者である fal.ai（OpenAIのGPT ImageとGoogleのNano Banana 2を使用）、Replicate、Anthropic（米国）。デザイン作成にのみ使用し、fal.ai、Replicate、Anthropicはモデルの学習に使用しません。GPT ImageのデザインはToAPIs（香港）を経由する場合があります。",
+    "to_body": "当社の処理者である fal.ai（米国）とToAPIs（香港）。OpenAI（GPT Image）、Google（Nano Banana）、MiniMax（部屋の動画、中国）のモデルを実行します。ほかにReplicateとAnthropic（米国）。デザイン作成にのみ使用し、fal.ai、Replicate、Anthropicはモデルの学習に使用しません。",
     "kept_lead": "保管:",
     "kept_body": "生成結果はフランクフルトに、削除するまで保管されます。",
     "privacy_policy": "プライバシーポリシー",
