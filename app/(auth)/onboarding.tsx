@@ -20,7 +20,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { HexMark } from "@/components/brand/HexMark";
 import { ShimmerButton } from "@/components/ui/ShimmerButton";
-import { ChristmasHero } from "@/components/onboarding/Heroes";
+import { WipeHero } from "@/components/onboarding/Heroes";
 
 const U = theme.umber;
 const V = theme.v2;
@@ -31,12 +31,12 @@ const V = theme.v2;
  * <p><b>What it replaces.</b> The three-page tour (Halloween / Christmas / the empty room, build
  * 117): the data said 62% of installs never generate, and a pager with Next ×3 and a Skip stood
  * between the install and the camera. This screen says the one sentence the app is — "Your room.
- * Any style. One photo." — over the season's before/after, with one door: "Try it on my room".
+ * Any style. One photo." — over a before/after, with one door: "Try it on my room".
  * No dots, no Skip, no body copy. It is shown once; the root gate never sends a signed-in user
  * back here.
  *
- * <p>3.0.1 (owner, 27 Oct): the hero is the Cozy Christmas pair — Halloween ends on 1 Nov and the
- * Christmas season leads the Studio from then on. Bundled, so swapping it is a release.
+ * <p>5.0.0: the hero is an empty room that furnishes itself. The Cozy Christmas pair (3.0.1) ended
+ * with its season; this one is of no season, so it does not go stale between releases.
  *
  * <p>🔴 The hero is BUNDLED and MOVES (components/onboarding/Heroes.tsx): a real output of the
  * app, the handle sweeping on its own with the first-run shine. The brand lockup rides above it.
@@ -101,7 +101,7 @@ export default function OnboardingScreen() {
                 accessibilityRole="image"
                 accessibilityLabel={t("onboarding.v3_headline")}
             >
-                <ChristmasHero width={width} height={HERO_HEIGHT} active />
+                <WipeHero width={width} height={HERO_HEIGHT} active />
                 <LinearGradient
                     pointerEvents="none"
                     colors={[U.overlayScrim, "rgba(250,251,249,0)", U.ground]}

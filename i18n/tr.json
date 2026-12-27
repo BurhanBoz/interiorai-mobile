@@ -855,6 +855,8 @@
     "designing_room": "{{room}} tasarlanıyor",
     "style_about_a_minute": "{{style}} · yaklaşık bir dakika",
     "about_a_minute": "Yaklaşık bir dakika",
+    "style_about_two_minutes": "{{style}} · yaklaşık iki dakika",
+    "about_two_minutes": "Yaklaşık iki dakika",
     "leave_app_hint": "Uygulamadan çıkabilirsin — tasarım devam ediyor."
   },
   "styles": {
@@ -1554,7 +1556,7 @@
     "stop_body": "Bağlantı, elinde olan herkes için çalışmayı bırakır.",
     "stop_keep": "Paylaşmaya devam et",
     "shopping_title": "Alışveriş listesi",
-    "shopping_empty": "Bir tasarımdaki “Bu görünümü satın al” bölümünden parça kaydet, burada listelensin."
+    "shopping_empty": "Bir tasarımın altındaki parçada yer imine dokun, burada listelensin."
   },
   "shop": {
     "title": "Bu görünümü satın al",

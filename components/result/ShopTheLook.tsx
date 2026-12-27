@@ -21,7 +21,8 @@ const U = theme.umber;
  * <p>Not there at all unless there is something to show: a design made before
  * 4.0.0 has no list, the list is best-effort on the server, and a failed read
  * is not this screen's problem to report — the design and its actions are. So
- * empty, loading and error all render nothing.
+ * empty and error render nothing; a design made minutes ago keeps the row's
+ * place while its pieces are read (5.0.0).
  *
  * <p><b>4.1.0 (owner, 8 Dec 2026): more visible.</b> As the last block of the
  * screen, a stack of rows under five actions, it was not found — one piece
@@ -34,8 +35,8 @@ const U = theme.umber;
  *
  * <p><b>Second pass the same day (owner, on the device):</b> the title is gone —
  * the cards say what they are — and each card is a product card: a small picture
- * on a white plate (the server's closest catalogue cut-out, or the category's
- * mark when nothing honest fits), the piece's name, and "Find similar" as a
+ * (the piece itself, cut out of the design; the category's mark when there is
+ * none), the piece's name, and "Find similar" as a
  * button rather than a line of gold text.
  *
  * <p>The caption is the honest part: the picture is generated, so nothing in
@@ -45,9 +46,20 @@ const U = theme.umber;
  * of it — so it is asked for on the first bookmark, not on every result that
  * is merely looked at.
  */
-export function ShopTheLook({ jobId, inputFileId }: { jobId: string; inputFileId: string | null }) {
+export function ShopTheLook({ jobId, inputFileId, fresh = false }: {
+    jobId: string;
+    inputFileId: string | null;
+    /** The design was made minutes ago: its pieces may still be being read from the picture. */
+    fresh?: boolean;
+}) {
     const { t } = useTranslation();
     const [items, setItems] = useState<ShopItem[]>([]);
+    /**
+     * 5.0.0: a new design keeps the row's place from the start. The server reads the pieces from the finished
+     * picture (about ten seconds), and a row that arrived that late pushed the paid card under it down, right
+     * where a thumb was going.
+     */
+    const [reading, setReading] = useState(fresh);
     /** Labels whose save / remove is out — a row is busy on its own. */
     const [pending, setPending] = useState<string[]>([]);
     const roomId = useRef<string | null>(null);
@@ -59,18 +71,34 @@ export function ShopTheLook({ jobId, inputFileId }: { jobId: string; inputFileId
     useFocusEffect(
         useCallback(() => {
             let cancelled = false;
-            getJobShopItems(jobId)
-                .then((list) => {
-                    if (cancelled || !Array.isArray(list)) return;
-                    setItems(list);
-                    if (list.length > 0 && shownFor.current !== jobId) {
-                        shownFor.current = jobId;
-                        track("shop_list_shown", { count: list.length, surface: "result" });
-                    }
-                })
-                .catch(() => {});
-            return () => { cancelled = true; };
-        }, [jobId]),
+            let again: ReturnType<typeof setTimeout> | null = null;
+            const read = (last: boolean) => {
+                getJobShopItems(jobId)
+                    .then((list) => {
+                        if (cancelled || !Array.isArray(list)) return;
+                        setItems(list);
+                        if (list.length > 0 && shownFor.current !== jobId) {
+                            shownFor.current = jobId;
+                            track("shop_list_shown", { count: list.length, surface: "result" });
+                        }
+                        // No picture on any piece of a new design: the server answered before its reading
+                        // was over. Asked once more; the names stay on screen meanwhile.
+                        const early = fresh && !last && !list.some((item) => item.imageUrl);
+                        if (early) again = setTimeout(() => read(true), READ_AGAIN_MS);
+                        if (!early || list.length > 0) setReading(false);
+                    })
+                    .catch(() => {
+                        if (cancelled) return;
+                        if (fresh && !last) again = setTimeout(() => read(true), READ_AGAIN_MS);
+                        else setReading(false);
+                    });
+            };
+            read(false);
+            return () => {
+                cancelled = true;
+                if (again) clearTimeout(again);
+            };
+        }, [jobId, fresh]),
     );
 
     const toggle = async (item: ShopItem) => {
@@ -99,7 +127,24 @@ export function ShopTheLook({ jobId, inputFileId }: { jobId: string; inputFileId
         }
     };
 
-    if (items.length === 0) return null;
+    if (items.length === 0 && !reading) return null;
+
+    if (items.length === 0) {
+        return (
+            <View
+                style={{ marginTop: 16, gap: 10 }}
+                accessible
+                accessibilityLabel={t("shop.title")}
+                accessibilityState={{ busy: true }}
+            >
+                <View style={{ flexDirection: "row", gap: 10, marginRight: -GUTTER, overflow: "hidden" }}>
+                    <ShopCardPlace />
+                    <ShopCardPlace />
+                </View>
+                <Text style={{ ...theme.v2.caption, color: U.inkMuted }}>{t("shop.caption")}</Text>
+            </View>
+        );
+    }
 
     return (
         <View style={{ marginTop: 16, gap: 10 }} accessibilityLabel={t("shop.title")}>
@@ -132,6 +177,34 @@ const GUTTER = theme.v2Layout.gutterWide;
 const CARD_W = 252;
 const CARD_H = 104;
 const PLATE = 76;
+/** The server holds the list up to 20 s for its reading; past that the second question finds it done. */
+const READ_AGAIN_MS = 8000;
+
+/** A card's place while its piece is being read: the same size, nothing to press. */
+function ShopCardPlace() {
+    return (
+        <View
+            style={{
+                width: CARD_W, height: CARD_H, borderRadius: theme.v2Layout.radius.tile,
+                backgroundColor: U.surface, borderWidth: 1.5, borderColor: U.lineNeutral,
+                padding: 12, flexDirection: "row", alignItems: "center", gap: 12,
+            }}
+        >
+            <View
+                style={{
+                    width: PLATE, height: PLATE, borderRadius: 12, backgroundColor: U.lineNeutral,
+                    alignItems: "center", justifyContent: "center",
+                }}
+            >
+                <ActivityIndicator size="small" color={U.accentBright} />
+            </View>
+            <View style={{ flex: 1, height: PLATE, justifyContent: "space-between" }}>
+                <View style={{ height: 12, borderRadius: 6, width: "80%", backgroundColor: U.lineNeutral }} />
+                <View style={{ height: 28, borderRadius: 14, width: 96, backgroundColor: U.lineNeutral }} />
+            </View>
+        </View>
+    );
+}
 
 /** The mark a kind of piece gets when there is no picture for it. */
 const MARK: Record<ShopCategory, keyof typeof MaterialCommunityIcons.glyphMap> = {
@@ -180,15 +253,16 @@ function ShopCard({
             <View
                 style={{
                     width: PLATE, height: PLATE, borderRadius: 12, overflow: "hidden",
-                    backgroundColor: picture ? U.productPlate : U.lineAccent,
+                    backgroundColor: U.lineAccent,
                     alignItems: "center", justifyContent: "center",
                 }}
             >
                 {picture ? (
                     <Image
                         source={{ uri: picture }}
-                        style={{ width: PLATE - 10, height: PLATE - 10 }}
-                        contentFit="contain"
+                        // Cut out of the design itself since 27 Dec 2026, so it fills the plate.
+                        style={{ width: PLATE, height: PLATE }}
+                        contentFit="cover"
                         transition={120}
                         onError={() => setBroken(true)}
                         accessible={false}

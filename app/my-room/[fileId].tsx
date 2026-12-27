@@ -438,6 +438,7 @@ export default function MyRoomScreen() {
             inputFileId: room.inputFileId,
             designMode: room.designs[0]?.designMode,
             roomTypeName: room.roomTypeName ?? room.designs[0]?.roomTypeName,
+            designStyleName: room.designs[0]?.designStyleName,
           })}
           accessibilityRole="button"
           accessibilityLabel={t("gallery.another_style_on_room")}

@@ -856,6 +856,8 @@
     "designing_room": "Dein Raum wird gestaltet: {{room}}",
     "style_about_a_minute": "{{style}} · etwa eine Minute",
     "about_a_minute": "Etwa eine Minute",
+    "style_about_two_minutes": "{{style}} · etwa zwei Minuten",
+    "about_two_minutes": "Etwa zwei Minuten",
     "leave_app_hint": "Du kannst die App verlassen – das Design läuft weiter."
   },
   "styles": {
@@ -1555,7 +1557,7 @@
     "stop_body": "Der Link funktioniert dann für niemanden mehr.",
     "stop_keep": "Weiter teilen",
     "shopping_title": "Einkaufsliste",
-    "shopping_empty": "Speichere Stücke aus „Diesen Look kaufen“ bei einem Design, dann stehen sie hier."
+    "shopping_empty": "Tippe unter einem Design auf das Lesezeichen eines Stücks, dann erscheint es hier."
   },
   "shop": {
     "title": "Diesen Look kaufen",

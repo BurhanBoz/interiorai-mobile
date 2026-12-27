@@ -855,6 +855,8 @@
     "designing_room": "جارٍ تصميم {{room}}",
     "style_about_a_minute": "{{style}} · نحو دقيقة",
     "about_a_minute": "نحو دقيقة",
+    "style_about_two_minutes": "{{style}} · نحو دقيقتين",
+    "about_two_minutes": "نحو دقيقتين",
     "leave_app_hint": "يمكنك مغادرة التطبيق، فالتصميم يستمر."
   },
   "styles": {
@@ -1554,7 +1556,7 @@
     "stop_body": "سيتوقف الرابط عن العمل لدى كل من يملكه.",
     "stop_keep": "متابعة المشاركة",
     "shopping_title": "قائمة التسوق",
-    "shopping_empty": "احفظ القطع من «تسوّق هذا الطراز» في أي تصميم وستظهر هنا."
+    "shopping_empty": "اضغط على علامة الحفظ على قطعة أسفل التصميم لتظهر هنا."
   },
   "shop": {
     "title": "تسوّق هذا الطراز",

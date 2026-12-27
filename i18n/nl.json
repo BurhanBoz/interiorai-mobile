@@ -856,6 +856,8 @@
     "designing_room": "Je {{room}} wordt ontworpen",
     "style_about_a_minute": "{{style}} · ongeveer een minuut",
     "about_a_minute": "Ongeveer een minuut",
+    "style_about_two_minutes": "{{style}} · ongeveer twee minuten",
+    "about_two_minutes": "Ongeveer twee minuten",
     "leave_app_hint": "Je kunt de app verlaten — het ontwerp gaat door."
   },
   "styles": {
@@ -1555,7 +1557,7 @@
     "stop_body": "De link werkt dan voor niemand meer.",
     "stop_keep": "Blijven delen",
     "shopping_title": "Boodschappenlijst",
-    "shopping_empty": "Bewaar stukken uit ‘Shop deze look’ bij een ontwerp en ze staan hier."
+    "shopping_empty": "Tik op de bladwijzer van een stuk onder een ontwerp en het verschijnt hier."
   },
   "shop": {
     "title": "Shop deze look",
