@@ -856,6 +856,8 @@
     "designing_room": "Designing your {{room}}",
     "style_about_a_minute": "{{style}} · about a minute",
     "about_a_minute": "About a minute",
+    "style_about_two_minutes": "{{style}} · about two minutes",
+    "about_two_minutes": "About two minutes",
     "leave_app_hint": "You can leave the app — the design keeps going."
   },
   "styles": {
@@ -1555,7 +1557,7 @@
     "stop_body": "The link will stop working for everyone who has it.",
     "stop_keep": "Keep sharing",
     "shopping_title": "Shopping list",
-    "shopping_empty": "Save pieces from “Shop this look” on a design and they will be listed here."
+    "shopping_empty": "Tap the bookmark on a piece under a design and it will be listed here."
   },
   "shop": {
     "title": "Shop this look",

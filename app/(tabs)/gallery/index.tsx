@@ -415,7 +415,10 @@ export default function GalleryScreen() {
   const restyleGroup = useCallback((g: { inputFileId: string; items: GalleryOutput[] }) => {
     const first = g.items[0];
     track("gallery_restyle_tapped", { designs: g.items.length });
-    restyleRoom({ inputFileId: g.inputFileId, designMode: first.designMode, roomTypeName: first.roomTypeName });
+    restyleRoom({
+      inputFileId: g.inputFileId, designMode: first.designMode, roomTypeName: first.roomTypeName,
+      designStyleName: first.designStyleName,
+    });
   }, []);
 
   const renderCard = useCallback(

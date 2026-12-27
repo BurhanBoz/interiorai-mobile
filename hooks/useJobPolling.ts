@@ -6,14 +6,12 @@ import type { JobResponse, JobStatus } from "@/types/api";
 const TERMINAL_STATUSES: JobStatus[] = ["COMPLETED", "FAILED", "CANCELLED"];
 
 /**
- * Default client-side ceiling for any AI generation job. Mirrors the
- * backend's {@code JobPollingService.TIMEOUT_MINUTES} so the UI never claims
- * "still working" after the server has already failed the job — and so the
- * user is never left staring at a spinner indefinitely when something jams
- * (Replicate queue overrun, lost webhook, ngrok drop, …). Founder spec
- * 2026-05-30.
+ * Default client-side ceiling for any AI generation job. A minute longer than
+ * the server's own limit (JOB_TIMEOUT_MINUTES, 4 since December 2026): the
+ * server is the one that ends a stuck job and gives its credits back, so the
+ * app reads that answer instead of calling a job failed that is still drawn.
  */
-export const DEFAULT_JOB_TIMEOUT_MS = 3 * 60 * 1000;
+export const DEFAULT_JOB_TIMEOUT_MS = 5 * 60 * 1000;
 
 /**
  * Adaptive cadence (P2-10). A flat 3s tick made every generation feel ~1.5s

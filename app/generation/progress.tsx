@@ -11,6 +11,7 @@ import { useStudioStore } from "@/stores/studioStore";
 import { useAuthHeaders } from "@/hooks/useAuthHeaders";
 import { getFileDownloadUrl } from "@/services/files";
 import { useTranslation } from "react-i18next";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useJobPolling } from "@/hooks/useJobPolling";
 import { usePendingGenerationStore } from "@/stores/pendingGenerationStore";
 import { useCreditStore } from "@/stores/creditStore";
@@ -24,7 +25,7 @@ import { useReduceMotion } from "@/hooks/useReduceMotion";
 import { ScanCard } from "@/components/generation/ScanCard";
 import { GoldProgressBar } from "@/components/generation/GoldProgressBar";
 import { theme } from "@/config/theme";
-import type { JobResponse } from "@/types/api";
+import type { DesignMode, JobResponse } from "@/types/api";
 
 const U = theme.umber;
 
@@ -40,17 +41,27 @@ const U = theme.umber;
  * v3 look (redesign, 2026-10-10): the spinner rings are gone. The user's own
  * room fills the screen blurred and darkened, falling to the ground; the same
  * photo sits sharp in a gold-edged card with a gold scan line sweeping down it
- * (ScanCard), over "Designing your <room>", "<style> · about a minute" and a
+ * (ScanCard), over "Designing your <room>", "<style> · about two minutes" and a
  * thin gold bar (GoldProgressBar) that shows the same progress value as
  * before. The live phase moved into the bar's accessibility label. Reduce
  * Motion rests the band at the current progress instead of looping.
  */
+const KEEP_AWAKE = "design-progress";
+
 type Phase = "planning" | "queued" | "submitted" | "rendering" | "polishing" | "ready" | "error";
 
-/** Claude reads the photo and writes the plan before the server answers (Sonnet, 2026-10-05: 40-75 s). */
-const ESTIMATED_PLANNING_MS = 50_000;
+/**
+ * Claude reads the photo and writes the plan before the server answers: 70-95 s (measured 27 Dec 2026).
+ * It is the longer half of the wait, so it takes the larger part of the bar and never stands still.
+ */
+const PLANNING_PACE_MS = 70_000;
+const PLANNING_SHARE = 68;
 
-const ESTIMATED_TOTAL_MS = 45_000; // Avg job time — tuned to ControlNet Hough median
+/** The drawing itself, from the moment the job exists: about 30 s. */
+const ESTIMATED_TOTAL_MS = 35_000;
+
+/** The tools whose design is planned first; the others answer in about half the time. */
+const PLANNED_MODES: DesignMode[] = ["REDESIGN", "EMPTY_ROOM", "SEASONAL"];
 
 export default function GenerationProgressScreen() {
   // Retry replays the SAME request through the money path — same key, so a
@@ -72,11 +83,21 @@ export default function GenerationProgressScreen() {
   const [job, setJob] = useState<JobResponse | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
+  /** The app stopped asking about a job that never ended: it may still be drawn. */
+  const [gaveUp, setGaveUp] = useState(false);
 
   // "Want a reminder?" lives here since 2.3.3 (owner's call): the minute the
   // design takes is the natural moment for "we'll tell you when it's done",
   // and it keeps the result screen for the rating alone. First generation
   // only, 3.5 s in, once per install — the hook rations it.
+  // The phone locks itself after half a minute and the wait is two: the screen stays on while there is one.
+  const waiting = !errorMessage && (planning || !!jobId);
+  useEffect(() => {
+    if (!waiting) return;
+    activateKeepAwakeAsync(KEEP_AWAKE).catch(() => {});
+    return () => { deactivateKeepAwake(KEEP_AWAKE).catch(() => {}); };
+  }, [waiting]);
+
   // From the moment the screen opens, not from the job id: the id arrives only after the plan
   // (most of the minute), so waiting for it put the question right before the result and,
   // with the hook's own 3.5 s delay, on top of the first-result paywall (simulator, 10 Oct).
@@ -90,6 +111,7 @@ export default function GenerationProgressScreen() {
   const studioPhotoUri = useStudioStore((s) => s.photo?.uri ?? null);
   const studioRoomName = useStudioStore((s) => s.roomType?.name ?? null);
   const studioStyleName = useStudioStore((s) => s.designStyle?.name ?? null);
+  const studioMode = useStudioStore((s) => s.mode);
   const jobInputId = job?.inputFile?.id ?? null;
   const backdrop = pending && studioPhotoUri
     ? { uri: studioPhotoUri }
@@ -117,7 +139,7 @@ export default function GenerationProgressScreen() {
 
   // ─── Poll the real job status ─────────────────────────
   useJobPolling(
-    jobId ?? null,
+    gaveUp ? null : jobId ?? null,
     (polled) => {
       setJob(polled);
       if (polled.status === "COMPLETED") {
@@ -150,12 +172,11 @@ export default function GenerationProgressScreen() {
     },
     3000,
     {
-      // 3-min hard cap: if the backend still hasn't terminated, surface the
-      // generic recoverable error so the user isn't stranded. The backend's
-      // own JobPollingService releases the reserved credits when its
-      // matching timeout trips, so wallet stays correct.
+      // Past the server's own limit (4 min, which refunds): the user is not left waiting here.
+      // The job exists and is paid for, so "Try again" looks at it once more (handleRetry).
       onTimeout: () => {
         fetchBalance();
+        setGaveUp(true);
         setErrorMessage(
           t("generation.timeout_generic", {
             defaultValue: "Unexpected error. Please try again.",
@@ -181,17 +202,21 @@ export default function GenerationProgressScreen() {
   // ─── Progress percentage (smooth, time-aware) ─────────
   // Uses the asymptotic curve pattern from upscale.tsx — feels responsive
   // until ~95% then slows so the user isn't stuck on "99% complete".
+  const planned = Math.round(2 + (1 - Math.exp(-elapsedMs / PLANNING_PACE_MS)) * PLANNING_SHARE);
+  // Where the plan left the bar: the drawing goes on from there instead of jumping back.
+  const reached = useRef(12);
+  if (phase === "planning") reached.current = Math.max(reached.current, planned);
   const targetProgress = useMemo(() => {
     if (phase === "ready") return 100;
     if (phase === "error") return 100;
-    if (phase === "planning") return Math.round(2 + Math.min(1, elapsedMs / ESTIMATED_PLANNING_MS) * 10);
-    if (phase === "queued") return 12;
-    if (phase === "submitted") return 14;
+    if (phase === "planning") return planned;
+    const from = reached.current;
+    if (phase === "queued") return from;
+    if (phase === "submitted") return from + 1;
+    // One line from where the plan ended to 95, then it rests there.
     const linear = Math.min(1, renderElapsedMs / ESTIMATED_TOTAL_MS);
-    if (phase === "rendering") return Math.round(14 + linear * 70);
-    // polishing — creep to 95
-    return Math.min(95, Math.round(84 + linear * 11));
-  }, [phase, elapsedMs, renderElapsedMs]);
+    return Math.min(95, Math.round(from + 2 + linear * (93 - from)));
+  }, [phase, planned, renderElapsedMs]);
 
   // ─── Style info card data ─────────────────────────────
   const styleName = job?.designStyleName ?? null;
@@ -225,6 +250,12 @@ export default function GenerationProgressScreen() {
    * starting — and charging for — a second one.
    */
   const handleRetry = () => {
+    // This job was ordered and never came back failed: ask about it again, never order a second one.
+    if (gaveUp && jobId) {
+      setErrorMessage(null);
+      setGaveUp(false);
+      return;
+    }
     // Replace, not push: the retry's own progress screen takes this one's place.
     setErrorMessage(null);
     generate({ replace: true, from: "retry" });
@@ -266,10 +297,12 @@ export default function GenerationProgressScreen() {
           room: i18n.language?.startsWith("en") ? roomName.toLowerCase() : roomName,
         })
       : t("generation.creating");
+  const mode = job?.designMode ?? (pending ? studioMode : null);
+  const long = mode != null && PLANNED_MODES.includes(mode);
   const subline = errorMessage
     ?? (styleLabel
-      ? t("generation.style_about_a_minute", { style: styleLabel })
-      : t("generation.about_a_minute"));
+      ? t(long ? "generation.style_about_two_minutes" : "generation.style_about_a_minute", { style: styleLabel })
+      : t(long ? "generation.about_two_minutes" : "generation.about_a_minute"));
 
   return (
     <View style={{ flex: 1, backgroundColor: U.ground }}>

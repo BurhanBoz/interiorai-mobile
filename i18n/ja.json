@@ -850,6 +850,8 @@
     "designing_room": "{{room}}をデザイン中",
     "style_about_a_minute": "{{style}} · 約1分",
     "about_a_minute": "約1分",
+    "style_about_two_minutes": "{{style}} · 約2分",
+    "about_two_minutes": "約2分",
     "leave_app_hint": "アプリを閉じても、デザインは続きます。"
   },
   "styles": {
@@ -1549,7 +1551,7 @@
     "stop_body": "リンクを持っているすべての人が開けなくなります。",
     "stop_keep": "共有を続ける",
     "shopping_title": "買い物リスト",
-    "shopping_empty": "デザインの「このルックを探す」からアイテムを保存すると、ここに表示されます。"
+    "shopping_empty": "デザインの下に並ぶ商品のブックマークをタップすると、ここに表示されます。"
   },
   "shop": {
     "title": "このルックを探す",

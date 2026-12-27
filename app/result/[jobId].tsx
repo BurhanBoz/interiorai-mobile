@@ -69,7 +69,7 @@ import { backToTab, backToStudioThen } from "@/utils/tabNavigation";
 import { requestCatalogueOnArrive } from "@/utils/catalogueOnArrive";
 import { useEntitlement, useEffectiveWatermark, useEffectiveCreditRules, useEffectivePlanCode, useEffectiveFeatures } from "@/hooks/useEntitlement";
 import { ZoomableImage } from "@/components/ui/ZoomableImage";
-import type { JobResponse, JobOutputResponse, JobStatus } from "@/types/api";
+import type { CatalogItemResponse, JobResponse, JobOutputResponse, JobStatus } from "@/types/api";
 import { useReviewPrompt, type ReviewTrigger } from "@/hooks/useReviewPrompt";
 import { SourceSheet } from "@/components/ui/SourceSheet";
 import { useSuccessCount } from "@/hooks/useSuccessCount";
@@ -674,12 +674,28 @@ export default function ResultDetailScreen() {
   // A seasonal render (2.5.0) restyles with another THEME, never a style: the
   // store still holds mode SEASONAL, and the server refuses a style on it.
   // V202: the themes of this render's own season, not the leading one's.
-  const seasonalJob = job?.designMode === "SEASONAL";
+  // Only while that season is open (5.0.0): after it, the row offers styles and leads to a redesign.
   const jobSeason = seasonOfTheme(seasons, job?.designStyleName);
+  const seasonOver = job?.designMode === "SEASONAL" && styleList.length > 0 && !jobSeason;
+  const seasonalJob = job?.designMode === "SEASONAL" && !seasonOver;
   const designStyles = seasonalJob ? (jobSeason?.themes ?? leadingThemes) : styleList;
   const { generate, isSubmitting: restyling, cost: restyleCost } = useGenerate();
+  /** Finished in the last minutes, decided once per design: its shopping list may still be on its way. */
+  const justMade = useMemo(
+    () => job?.finishedAt != null && Math.abs(Date.now() - Date.parse(job.finishedAt)) < 3 * 60_000,
+    [job?.id, job?.finishedAt],
+  );
   // Which thumbnail is rendering, so the tap shows on the thing tapped.
   const [restyleCode, setRestyleCode] = useState<string | null>(null);
+
+  /** The composer as a redesign of the same photo, out of a season that is over. */
+  const openAsRedesign = (style: CatalogItemResponse | null) => {
+    const st = useStudioStore.getState();
+    st.setMode("REDESIGN");
+    st.setSeasonCode(null);
+    st.setDesignStyle(style);
+    backToStudioThen("/studio/composer");
+  };
 
   const handleRestyle = async (code: string) => {
     hideResumeRestyle();
@@ -690,6 +706,11 @@ export default function ResultDetailScreen() {
       style: code, seasonal: seasonalJob, door: "pick",
       locked: restyleCost != null && balanceNow < restyleCost,
     });
+    if (seasonOver) {
+      // Another kind of design than the one on screen: ordered on the composer, where its price stands.
+      openAsRedesign(style);
+      return;
+    }
     setRestyleCode(code);
     setDesignStyle(style);
     try {
@@ -1210,7 +1231,7 @@ export default function ResultDetailScreen() {
             none of its own and its input is not a room. */}
         {!isChainJob && !job.parentJobId && (
           <Rise shown={actionsShown} index={1} reduceMotion={reduceMotion}>
-            <ShopTheLook jobId={job.id} inputFileId={job.inputFile?.id ?? null} />
+            <ShopTheLook jobId={job.id} inputFileId={job.inputFile?.id ?? null} fresh={justMade} />
           </Rise>
         )}
 
@@ -1311,6 +1332,7 @@ export default function ResultDetailScreen() {
               onMore={() => {
                 track("result_restyle_tapped", { style: null, seasonal: seasonalJob, door: "more" });
                 hideResumeRestyle();
+                if (seasonOver) return openAsRedesign(null);
                 // Not a push from here: that stacks a second tab navigator
                 // (see utils/tabNavigation). The studio still holds this photo.
                 backToStudioThen("/studio/composer");
