@@ -18,6 +18,9 @@ export type ObjectRef = {
     placement?: { x: number; y: number; w: number; h: number };
 };
 
+/** The room photo a design is made from: what is on the phone and the server's file for it. */
+export type StudioPhoto = { uri: string; fileId: string; width?: number | null; height?: number | null };
+
 interface StudioState {
     step: 1 | 2 | 3 | 4;
     photo: { uri: string; fileId: string; width?: number | null; height?: number | null } | null;
@@ -30,7 +33,12 @@ interface StudioState {
     speedMode: SpeedMode;
     numOutputs: number;
     preserveLayout: boolean;
+    /** Magic Edit's "What should appear here?" — sent with INPAINT only. */
     prompt: string;
+    /** What the client wants from the whole design, in their own words (4.5.0). Goes with every other mode. */
+    note: string;
+    /** The photo is a finished design ("Start from this design"): the composer asks what should change. */
+    fromDesign: boolean;
     negativePrompt: string;
     colorPalette: string;
     seed: number | undefined;
@@ -79,6 +87,9 @@ interface StudioState {
     setNumOutputs: (n: number) => void;
     setPreserveLayout: (v: boolean) => void;
     setPrompt: (v: string) => void;
+    setNote: (v: string) => void;
+    /** A finished design becomes the photo — setPhoto, plus the mark the composer reads. */
+    startFromDesign: (photo: StudioPhoto) => void;
     setNegativePrompt: (v: string) => void;
     setColorPalette: (v: string) => void;
     setSeed: (v: number | undefined) => void;
@@ -130,6 +141,8 @@ const initialState = {
     // that costs a tap.
     preserveLayout: false,
     prompt: "",
+    note: "",
+    fromDesign: false,
     negativePrompt: "",
     colorPalette: DEFAULT_COLOR_PALETTE,
     seed: undefined,
@@ -147,8 +160,10 @@ export const useStudioStore = create<StudioState>((set) => ({
     ...initialState,
     setStep: (step) => set({ step }),
     // A mask is drawn against ONE specific photo — changing (or clearing)
-    // the photo invalidates it.
-    setPhoto: (photo) => set({ photo, maskFileId: null, maskStrokes: null, maskMode: null }),
+    // the photo invalidates it. The note was about that photo's design too.
+    setPhoto: (photo) => set({ photo, maskFileId: null, maskStrokes: null, maskMode: null, note: "", fromDesign: false }),
+    startFromDesign: (photo) =>
+        set({ photo, maskFileId: null, maskStrokes: null, maskMode: null, note: "", fromDesign: true }),
     replacePhoto: (photo) =>
         set((s) => {
             // A DIFFERENT room replacing one already in the store (redesign v3, 2026-10-10): room
@@ -158,7 +173,7 @@ export const useStudioStore = create<StudioState>((set) => ({
             const changed = !!s.photo?.fileId && s.photo.fileId !== photo?.fileId;
             return {
                 photo, maskFileId: null, maskStrokes: null, maskMode: null,
-                ...(changed ? { roomType: null, designStyle: null } : {}),
+                ...(changed ? { roomType: null, designStyle: null, note: "", fromDesign: false } : {}),
             };
         }),
     setRoomType: (roomType) => set({ roomType }),
@@ -190,6 +205,7 @@ export const useStudioStore = create<StudioState>((set) => ({
             objectRefs: preserveLayout ? [] : state.objectRefs,
         })),
     setPrompt: (prompt) => set({ prompt }),
+    setNote: (note) => set({ note }),
     setNegativePrompt: (negativePrompt) => set({ negativePrompt }),
     setColorPalette: (colorPalette) => set({ colorPalette }),
     setSeed: (seed) => set({ seed }),

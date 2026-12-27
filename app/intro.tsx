@@ -46,7 +46,8 @@ export default function Intro() {
 
     // "Your first design is free" only while it is: the free design can be switched off on the
     // server (4.3.0), and then the first result comes through the plan's trial.
-    const freeDesign = useCreditStore((s) => s.flatRateApplies && s.freeCreditCeiling > 0 && s.balance > 0);
+    // Since 22 Dec 2026 the free design can also be credits given once on arrival (firstDesignFree).
+    const freeDesign = useCreditStore((s) => s.firstDesignFree || (s.flatRateApplies && s.freeCreditCeiling > 0 && s.balance > 0));
 
     const season = seasons[0] ?? null;
     const media = season ? seasonMedia(season) : null;

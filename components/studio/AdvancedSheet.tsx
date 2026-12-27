@@ -6,6 +6,7 @@ import { theme } from "@/config/theme";
 import { useStudioStore } from "@/stores/studioStore";
 import { usePlanPermission } from "@/hooks/useEntitlement";
 import { BottomSheet } from "./BottomSheet";
+import { NoteField } from "./NoteField";
 import { track } from "@/services/analytics";
 
 const U = theme.umber;
@@ -37,7 +38,7 @@ const PALETTE_THEMES: readonly PaletteTheme[] = [
 const encodePalette = (colors: readonly string[]) => colors.join(";");
 
 /**
- * Advanced — three controls, no prose.
+ * Advanced — three controls and, since 4.5.0, the client's own words above them; no prose.
  *
  * <p><b>What came off.</b> The options screen carried quality tier, number of
  * outputs, speed mode, seed, negative prompt and a paragraph under each
@@ -54,7 +55,7 @@ const encodePalette = (colors: readonly string[]) => colors.join(";");
  * disabled rather than removed: the control is what the upgrade buys, and a
  * control you cannot see is not an argument for buying it.
  */
-export function AdvancedSheet({ onClose }: { onClose: () => void }) {
+export function AdvancedSheet({ onClose, showNote }: { onClose: () => void; showNote: boolean }) {
     const { t } = useTranslation();
 
     const mode = useStudioStore((s) => s.mode);
@@ -76,7 +77,7 @@ export function AdvancedSheet({ onClose }: { onClose: () => void }) {
     const percent = Math.round(strength * 100);
 
     return (
-        <BottomSheet heightRatio={0.72} onClose={onClose}>
+        <BottomSheet heightRatio={showNote ? 0.8 : 0.72} onClose={onClose}>
             <View style={{ flex: 1, paddingTop: 14 }}>
                 <View
                     style={{
@@ -111,8 +112,15 @@ export function AdvancedSheet({ onClose }: { onClose: () => void }) {
 
                 <ScrollView
                     showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
                     contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
                 >
+                    {showNote ? (
+                        <View style={{ marginBottom: 24 }}>
+                            <NoteField label={t("studio.note")} lines={2} />
+                        </View>
+                    ) : null}
+
                     <SectionLabel>{t("studio.color_palette")}</SectionLabel>
                     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 9 }}>
                         <PaletteChip

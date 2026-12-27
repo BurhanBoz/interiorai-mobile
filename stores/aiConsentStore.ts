@@ -34,6 +34,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * app.ai.gpt-image-min-app-version), so a v3 consent never covers a photo sent to OpenAI.
  * v5 (4.4.0 build 144, 2026-12-21) names ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong), which may pass GPT Image
  * designs on to OpenAI instead of fal.ai. A v4 consent does not cover it, so the user is asked once more.
+ * v6 (4.5.0, 2026-12-27): ToAPIs may now also pass a photo to Google (Nano Banana 3, the "New" model) and a finished
+ * design to MiniMax (room videos), and MiniMax is named for the first time. The backend offers the model choice from
+ * this build on (app.picture-pick.min-app-version), so a v5 consent never covers a photo sent that way.
  * Bump the version whenever the recipients in `ai_consent.body_who`
  * change; never for wording alone.
  */
@@ -58,7 +61,7 @@ interface AiConsentState {
 }
 
 /** The disclosure's version — who receives the photo. See the comment above before changing it. */
-const CONSENT_VERSION = 5;
+const CONSENT_VERSION = 6;
 
 export const useAiConsentStore = create<AiConsentState>()(
     persist(
@@ -104,7 +107,7 @@ export const useAiConsentStore = create<AiConsentState>()(
             name: "ai-consent-store",
             storage: createJSONStorage(() => AsyncStorage),
             version: CONSENT_VERSION,
-            // v1 → v2: fal.ai joined the recipients; v2 → v3: Google; v3 → v4: OpenAI; v4 → v5: ToAPIs (see the class comment).
+            // v1 → v2: fal.ai joined the recipients; v2 → v3: Google; v3 → v4: OpenAI; v4 → v5: ToAPIs; v5 → v6: MiniMax, and ToAPIs for Google (see the class comment).
             migrate: (persisted, fromVersion) => {
                 const old = (persisted ?? {}) as { grantedAt?: string | null };
                 if (fromVersion < CONSENT_VERSION) {

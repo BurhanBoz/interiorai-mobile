@@ -103,13 +103,13 @@ export default function SmartEditScreen() {
   // drew instead of starting from a blank canvas.
   const savedStrokes = useStudioStore(s => s.maskStrokes);
   const savedMaskMode = useStudioStore(s => s.maskMode);
-  // "What should appear here?" — the same store field the composer's Advanced prompt uses.
+  // "What should appear here?" — Magic Edit's own words; the composer's note is another field.
   const prompt = useStudioStore(s => s.prompt);
   const setPrompt = useStudioStore(s => s.setPrompt);
   const ensureCatalog = useCatalogStore(s => s.ensureLoaded);
   const designStyles = useCatalogStore(s => s.designStyles);
   const setDesignStyle = useStudioStore(s => s.setDesignStyle);
-  const { generate, isSubmitting, cost } = useGenerate();
+  const { generate, isSubmitting, cost } = useGenerate("INPAINT");
   const costLabel = useCostLabel()(cost);
   const authHeaders = useAuthHeaders();
   useEffect(() => { ensureCatalog().catch(() => {}); }, [ensureCatalog]);

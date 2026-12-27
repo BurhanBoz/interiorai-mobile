@@ -433,7 +433,12 @@
     "look_starter_3": "Mid-century",
     "look_reading": "Lettura del look…",
     "look_more": "Altre foto dello stesso look affinano la copia. Facoltativo, fino a due.",
-    "look_next": "Poi: quale stanza, e quanto copiare"
+    "look_next": "Poi: quale stanza, e quanto copiare",
+    "model_classic": "Classico",
+    "model_new": "Nuovo",
+    "note": "Qualche richiesta?",
+    "note_change": "Cosa deve cambiare?",
+    "advanced_hint_note": "Nota, palette, intensità"
   },
   "furniture": {
     "title": "Arredamento",
@@ -980,7 +985,8 @@
     "reminder_turn_off": "Disattiva il promemoria crediti",
     "remove_watermark": "Rimuovi filigrana",
     "watermark_removed": "Filigrana rimossa. Ora questo design è pulito.",
-    "watermark_new_clean": "Tutto pronto. I tuoi nuovi design arrivano senza filigrana."
+    "watermark_new_clean": "Tutto pronto. I tuoi nuovi design arrivano senza filigrana.",
+    "start_from_design": "Parti da questo design"
   },
   "settings": {
     "notifications_title": "Notifiche",
@@ -990,7 +996,7 @@
     "notifications_email_title": "Aggiornamenti Email",
     "notifications_email_description": "Offerte e novità del prodotto",
     "privacy_title": "Informativa sulla Privacy",
-    "privacy_last_updated": "ULTIMO AGGIORNAMENTO: APRILE 2026",
+    "privacy_last_updated": "ULTIMO AGGIORNAMENTO: DICEMBRE 2026",
     "privacy_acknowledge": "Riconosci e Continua",
     "terms_title": "Termini di Servizio",
     "terms_acknowledge": "Riconosci e Torna",
@@ -1096,7 +1102,7 @@
     "privacy_section3_title": "Come usiamo i tuoi dati",
     "privacy_section3_body": "Per far funzionare il servizio (upload → IA → render), gestire l'abbonamento, migliorare i modelli con valutazioni anonime, prevenire abusi tramite rate limiting e inviare notifiche di account. Non vendiamo mai i tuoi dati e non addestriamo IA di terzi con le tue foto.",
     "privacy_section4_title": "Con chi condividiamo",
-    "privacy_section4_body": "fal.ai, OpenAI (GPT Image, tramite fal.ai), Google (Nano Banana 2, tramite fal.ai) e Replicate (inferenza IA, USA), Anthropic (analisi della foto e progettazione del design, USA), Apple (IAP e ricevute), Sentry (crash report) e il provider di cloud storage. Ogni partner riceve solo ciò che serve al suo servizio. I design GPT Image vengono inviati a OpenAI tramite ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) o tramite fal.ai.",
+    "privacy_section4_body": "fal.ai (USA) e ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong), che eseguono modelli di OpenAI (GPT Image, USA), Google (Nano Banana, USA) e MiniMax (video della stanza, Cina), Replicate (inferenza IA, USA), Anthropic (analisi della foto e progettazione del design, USA), Apple (IAP e ricevute), Sentry (crash report) e il provider di cloud storage. Ogni partner riceve solo ciò che serve al suo servizio.",
     "privacy_section5_title": "Conservazione ed eliminazione",
     "privacy_section5_body": "Puoi eliminare il tuo account in qualsiasi momento dal Profilo. Manteniamo l'account disattivato per 14 giorni così puoi ripristinarlo se cambi idea — dopodiché foto e dati vengono rimossi definitivamente. La cronologia è conservata finché l'account è attivo.",
     "privacy_section6_title": "I tuoi diritti",
@@ -1303,7 +1309,7 @@
   "ai_consent": {
     "title": "Come vengono elaborate le tue foto",
     "body_what": "Per creare il tuo design, inviamo ai nostri fornitori di IA, tramite connessione cifrata, la foto della stanza, l'eventuale maschera o immagine di riferimento, le tue scelte di design e il tuo testo facoltativo. Nient'altro: né nome, né email, né contatti, né posizione.",
-    "body_who": "fal.ai (Features & Labels, Inc., USA) genera le immagini e i video, la maggior parte dei design con il modello GPT Image di OpenAI (OpenAI, L.L.C., USA) o il modello Nano Banana 2 di Google (Google LLC, USA); «Mantieni Layout», rimozione dello sfondo e 4K li genera Replicate, Inc. (USA). Anthropic, PBC (USA) analizza la tua foto e pianifica il design. fal.ai, Replicate e Anthropic usano i tuoi contenuti solo per creare il tuo design e mai per addestrare i loro modelli. I design GPT Image vengono inviati a OpenAI tramite ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) o tramite fal.ai.",
+    "body_who": "fal.ai (Features & Labels, Inc., USA) e ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) eseguono i modelli che creano le tue immagini e i tuoi video: GPT Image di OpenAI (OpenAI, L.L.C., USA), Nano Banana di Google (Google LLC, USA) e, per i video della stanza, MiniMax (Cina). «Mantieni Layout», rimozione dello sfondo e upscaling 4K possono essere generati da Replicate, Inc. (USA). Anthropic, PBC (USA) analizza la tua foto e pianifica il design. fal.ai, Replicate e Anthropic usano i tuoi contenuti solo per creare il tuo design e mai per addestrare i loro modelli.",
     "privacy_link": "Informativa sulla privacy",
     "accept": "Accetta e continua",
     "decline": "Non ora",
@@ -1455,7 +1461,7 @@
     "sent_lead": "Inviato:",
     "sent_body": "la foto della tua stanza e le tue scelte di design. Nessun nome, email, contatti o posizione.",
     "to_lead": "A:",
-    "to_body": "fal.ai (con GPT Image di OpenAI e Nano Banana 2 di Google), Replicate e Anthropic (USA), come nostri responsabili. Usato solo per il tuo design; fal.ai, Replicate e Anthropic non lo usano mai per addestrare i loro modelli. I design GPT Image possono passare da ToAPIs (Hong Kong).",
+    "to_body": "fal.ai (USA) e ToAPIs (Hong Kong), che eseguono modelli di OpenAI (GPT Image), Google (Nano Banana) e MiniMax (video della stanza, Cina), più Replicate e Anthropic (USA), come nostri responsabili. Usato solo per il tuo design; fal.ai, Replicate e Anthropic non lo usano mai per addestrare i loro modelli.",
     "kept_lead": "Conservato:",
     "kept_body": "i tuoi risultati, a Francoforte, finché non li elimini.",
     "privacy_policy": "Informativa sulla privacy",
