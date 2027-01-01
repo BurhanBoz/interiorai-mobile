@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Modal, View, Text, Pressable, Linking, ScrollView } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,21 +8,34 @@ import { theme } from "@/config/theme";
 
 const PRIVACY_URL = "https://roomframeai.com/privacy";
 
+const SHORT = ["summary"] as const;
+/** "Details" swaps the short text for this one; it says everything the short one does. */
+const FULL = ["body_what", "body_who", "body_privacy"] as const;
+
 /**
  * AI-processing consent sheet (App Store Guideline 5.1.2(i)).
  *
  * <p>Mounted once at the root layout; visibility is driven by
- * {@link useAiConsentStore}. Appears right before the FIRST photo pick —
- * discloses exactly what is sent (room photo, mask/reference, design
- * choices) and to whom (fal.ai, Replicate, Anthropic), links the Privacy Policy,
- * and blocks the upload until the user explicitly agrees. Declining just
- * dismisses — the flow that asked receives {@code false} and stops.
+ * {@link useAiConsentStore}. Appears right before the FIRST photo pick,
+ * links the Privacy Policy, and blocks the upload until the user explicitly
+ * agrees. Declining just dismisses — the flow that asked receives
+ * {@code false} and stops.
+ *
+ * <p>Two sentences first, the rest behind "Details" (5.0.0 build 148): what is
+ * sent, every company it goes to with its country, and what is never sent. That
+ * is what the permission is about, so none of it may move under "Details";
+ * company names in full, what each one does and how to withdraw are there.
  */
 export function AiConsentSheet() {
     const { t } = useTranslation();
     const visible = useAiConsentStore((s) => s.visible);
     const accept = useAiConsentStore((s) => s.accept);
     const decline = useAiConsentStore((s) => s.decline);
+    const [open, setOpen] = useState(false);
+
+    useEffect(() => {
+        if (visible) setOpen(false);
+    }, [visible]);
 
     return (
         <Modal
@@ -86,54 +100,33 @@ export function AiConsentSheet() {
                             {t("ai_consent.title")}
                         </Text>
 
-                        <Text
-                            style={{
-                                ...theme.text.body,
-                                color: theme.color.onSurfaceVariant,
-                                marginBottom: 12,
-                              }}
-                        >
-                            {t("ai_consent.body_what")}
-                        </Text>
-                        <Text
-                            style={{
-                                ...theme.text.body,
-                                color: theme.color.onSurfaceVariant,
-                                marginBottom: 12,
-                              }}
-                        >
-                            {t("ai_consent.body_who")}
-                        </Text>
-                        <Text
-                            style={{
-                                ...theme.text.body,
-                                color: theme.color.onSurfaceVariant,
-                                marginBottom: 14,
-                              }}
-                        >
-                            {t("ai_consent.body_privacy")}
-                        </Text>
-
-                        <Pressable
-                            onPress={() => Linking.openURL(PRIVACY_URL)}
-                            hitSlop={8}
-                            style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
-                        >
+                        {(open ? FULL : SHORT).map((part) => (
                             <Text
+                                key={part}
                                 style={{
-                                    ...theme.text.subtitle,
-                                    color: theme.color.goldMidday,
-                                    textDecorationLine: "underline",
-                                  }}
+                                    ...theme.text.body,
+                                    color: theme.color.onSurfaceVariant,
+                                    marginBottom: 12,
+                                }}
                             >
-                                {t("ai_consent.privacy_link")}
+                                {t(`ai_consent.${part}`)}
                             </Text>
-                            <Ionicons
-                                name="open-outline"
-                                size={13}
-                                color={theme.color.goldMidday}
+                        ))}
+
+                        <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 22, rowGap: 10, marginTop: 2 }}>
+                            {!open && (
+                                <TextLink
+                                    label={t("ai_consent.details")}
+                                    icon="chevron-down"
+                                    onPress={() => setOpen(true)}
+                                />
+                            )}
+                            <TextLink
+                                label={t("ai_consent.privacy_link")}
+                                icon="open-outline"
+                                onPress={() => Linking.openURL(PRIVACY_URL)}
                             />
-                        </Pressable>
+                        </View>
                     </ScrollView>
 
                     <View style={{ paddingTop: 20 }}>
@@ -184,5 +177,31 @@ export function AiConsentSheet() {
                 </View>
             </View>
         </Modal>
+    );
+}
+
+function TextLink({ label, icon, onPress }: {
+    label: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    onPress: () => void;
+}) {
+    return (
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="button"
+            hitSlop={10}
+            style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
+        >
+            <Text
+                style={{
+                    ...theme.text.subtitle,
+                    color: theme.color.goldMidday,
+                    textDecorationLine: "underline",
+                }}
+            >
+                {label}
+            </Text>
+            <Ionicons name={icon} size={13} color={theme.color.goldMidday} />
+        </Pressable>
     );
 }

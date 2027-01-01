@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Animated, Dimensions, Easing, Modal, Pressable, View } from "react-native";
 import { theme } from "@/config/theme";
+import { sheetClosed } from "@/utils/sheetGone";
 
 const U = theme.umber;
 
@@ -51,6 +52,9 @@ export function BottomSheet({
             useNativeDriver: true,
         }).start();
     }, [progress]);
+
+    // The photo picker waits for this sheet to be off the screen — see utils/sheetGone.
+    useEffect(() => sheetClosed, []);
 
     /**
      * 🔴 Wrapped in a Modal, not just absolutely positioned.

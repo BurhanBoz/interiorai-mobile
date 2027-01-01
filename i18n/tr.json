@@ -1250,8 +1250,6 @@
   "permissions": {
     "camera_title": "Kamera İzni Gerekli",
     "camera_body": "Roomframe, yeniden tasarlamak istediğin odanın fotoğrafını çekmek için kamera erişimine ihtiyaç duyar. Ayarlar'dan etkinleştir.",
-    "library_title": "Fotoğraf İzni Gerekli",
-    "library_body": "Roomframe, yeniden tasarlamak istediğin odayı seçmek için fotoğraf erişimine ihtiyaç duyar. Ayarlar'dan etkinleştir.",
     "open_settings": "Ayarları Aç"
   },
   "catalog": {
@@ -1309,6 +1307,8 @@
   },
   "ai_consent": {
     "title": "Fotoğrafların nasıl işlenir?",
+    "summary": "Tasarımın için fotoğrafların, seçimlerin ve notların AI sağlayıcılarımıza gider: fal.ai, OpenAI, Google, Replicate ve Anthropic (ABD), ToAPIs (Hong Kong) ve oda videolarında MiniMax (Çin). Adın, e-postan ve konumun asla gönderilmez.",
+    "details": "Ayrıntılar",
     "body_what": "Tasarımın için oda fotoğrafın, varsa maske ya da referans görselin, tasarım seçimlerin ve yazdığın açıklama şifreli bağlantıyla AI sağlayıcılarımıza gider. İsim, e-posta, kişiler ya da konum paylaşılmaz.",
     "body_who": "Görsellerini ve videolarını üreten modelleri fal.ai (Features & Labels, Inc., ABD) ve ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) çalıştırır: OpenAI'nin GPT Image modeli (OpenAI, L.L.C., ABD), Google'ın Nano Banana modeli (Google LLC, ABD) ve oda videolarında MiniMax (Çin). “Düzeni Koru”, arka plan silme ve 4K büyütmeyi Replicate, Inc. (ABD) üretebilir. Anthropic, PBC (ABD) fotoğrafını analiz eder ve tasarımı planlar. fal.ai, Replicate ve Anthropic içeriğini yalnızca tasarımın için işler ve modellerini eğitmek için asla kullanmaz.",
     "privacy_link": "Gizlilik Politikası",

@@ -1,4 +1,5 @@
 import { track } from "@/services/analytics";
+import { sheetClosed } from "@/utils/sheetGone";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -38,7 +39,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
  * design to MiniMax (room videos), and MiniMax is named for the first time. The backend offers the model choice from
  * this build on (app.picture-pick.min-app-version), so a v5 consent never covers a photo sent that way.
  * Bump the version whenever the recipients in `ai_consent.body_who`
- * change; never for wording alone.
+ * change; never for wording alone. 5.0.0 (148) put a two-sentence `ai_consent.summary` in front and moved the long
+ * text behind "Details": the recipients are the same, so v6 stands. The summary must keep naming every recipient and
+ * the countries — keep it in step with `body_who`.
  */
 interface AiConsentState {
     /** User accepted the AI-processing disclosure. Persisted. */
@@ -93,6 +96,7 @@ export const useAiConsentStore = create<AiConsentState>()(
                 });
                 // 4.1.0 — how many people the disclosure turns away was unknown.
                 track("consent_answer", { answer: "accept", version: CONSENT_VERSION });
+                sheetClosed();
                 resolver?.(true);
             },
 
@@ -100,6 +104,7 @@ export const useAiConsentStore = create<AiConsentState>()(
                 const { resolver } = get();
                 set({ visible: false, resolver: null });
                 track("consent_answer", { answer: "decline", version: CONSENT_VERSION });
+                sheetClosed();
                 resolver?.(false);
             },
         }),

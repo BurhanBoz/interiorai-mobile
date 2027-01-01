@@ -1251,8 +1251,6 @@
   "permissions": {
     "camera_title": "Accès à l'appareil photo requis",
     "camera_body": "Roomframe a besoin de l'appareil photo pour photographier la pièce à réaménager. Activez-le dans les Réglages.",
-    "library_title": "Accès aux photos requis",
-    "library_body": "Roomframe a besoin d'accéder à votre photothèque pour choisir la pièce à réaménager. Activez-le dans les Réglages.",
     "open_settings": "Ouvrir les Réglages"
   },
   "catalog": {
@@ -1310,6 +1308,8 @@
   },
   "ai_consent": {
     "title": "Comment vos photos sont traitées",
+    "summary": "Pour créer votre design, vos photos, vos choix et vos consignes sont transmis à nos prestataires d'IA : fal.ai, OpenAI, Google, Replicate et Anthropic (États-Unis), ToAPIs (Hong Kong) et, pour les vidéos de pièce, MiniMax (Chine). Votre nom, votre e-mail et votre localisation ne sont jamais envoyés.",
+    "details": "Détails",
     "body_what": "Pour créer votre design, la photo de la pièce, le masque ou l'image de référence éventuels, vos choix de création et votre consigne facultative sont transmis à nos prestataires d'IA via une connexion chiffrée. Rien d'autre : ni nom, ni e-mail, ni contacts, ni localisation.",
     "body_who": "fal.ai (Features & Labels, Inc., États-Unis) et ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) font tourner les modèles qui créent vos images et vos vidéos : GPT Image d'OpenAI (OpenAI, L.L.C., États-Unis), Nano Banana de Google (Google LLC, États-Unis) et, pour les vidéos de pièce, MiniMax (Chine). « Conserver l'agencement », la suppression d'arrière-plan et l'agrandissement 4K peuvent être générés par Replicate, Inc. (États-Unis). Anthropic, PBC (États-Unis) analyse votre photo et planifie le design. fal.ai, Replicate et Anthropic n'utilisent votre contenu que pour créer votre design, jamais pour entraîner leurs modèles.",
     "privacy_link": "Politique de confidentialité",
