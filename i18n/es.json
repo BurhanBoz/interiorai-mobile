@@ -1251,8 +1251,6 @@
   "permissions": {
     "camera_title": "Se necesita acceso a la cámara",
     "camera_body": "Roomframe necesita acceso a la cámara para fotografiar la habitación que quieres rediseñar. Actívalo en Ajustes.",
-    "library_title": "Se necesita acceso a las fotos",
-    "library_body": "Roomframe necesita acceso a tus fotos para elegir la habitación que quieres rediseñar. Actívalo en Ajustes.",
     "open_settings": "Abrir Ajustes"
   },
   "catalog": {
@@ -1310,6 +1308,8 @@
   },
   "ai_consent": {
     "title": "Cómo se procesan tus fotos",
+    "summary": "Para crear tu diseño, enviamos tus fotos, preferencias y notas a nuestros proveedores de IA: fal.ai, OpenAI, Google, Replicate y Anthropic (EE. UU.), ToAPIs (Hong Kong) y, para los vídeos de la habitación, MiniMax (China). Nunca enviamos tu nombre, tu correo ni tu ubicación.",
+    "details": "Detalles",
     "body_what": "Para crear tu diseño, enviamos a nuestros proveedores de IA, con conexión cifrada, la foto de tu habitación, la máscara o imagen de referencia que añadas, tus preferencias de diseño y tu texto opcional. Nada más: ni nombre, ni correo, ni contactos, ni ubicación.",
     "body_who": "fal.ai (Features & Labels, Inc., EE. UU.) y ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) ejecutan los modelos que crean tus imágenes y vídeos: GPT Image de OpenAI (OpenAI, L.L.C., EE. UU.), Nano Banana de Google (Google LLC, EE. UU.) y, para los vídeos de la habitación, MiniMax (China). «Preservar Distribución», la eliminación de fondo y el escalado a 4K los puede generar Replicate, Inc. (EE. UU.). Anthropic, PBC (EE. UU.) analiza tu foto y planifica el diseño. fal.ai, Replicate y Anthropic solo usan tu contenido para crear tu diseño y nunca para entrenar sus modelos.",
     "privacy_link": "Política de Privacidad",

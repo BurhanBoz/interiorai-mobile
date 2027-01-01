@@ -1251,8 +1251,6 @@
   "permissions": {
     "camera_title": "Camera Access Needed",
     "camera_body": "Roomframe needs camera access to photograph the room you want to redesign. Enable it in Settings.",
-    "library_title": "Photo Access Needed",
-    "library_body": "Roomframe needs photo library access to pick the room you want to redesign. Enable it in Settings.",
     "open_settings": "Open Settings"
   },
   "catalog": {
@@ -1310,6 +1308,8 @@
   },
   "ai_consent": {
     "title": "How your photos are processed",
+    "summary": "To make your design, your photos, choices and notes go to our AI providers: fal.ai, OpenAI, Google, Replicate and Anthropic (US), ToAPIs (Hong Kong) and, for room videos, MiniMax (China). Your name, email and location are never sent.",
+    "details": "Details",
     "body_what": "To create your design, your room photo, any mask or reference image, your design choices and optional text go to our AI providers over an encrypted connection. Nothing else is shared: no name, email, contacts or location.",
     "body_who": "fal.ai (Features & Labels, Inc., US) and ToAPIs (JINGSHU INTELLIGENT LIMITED, Hong Kong) run the models that make your images and videos: OpenAI's GPT Image (OpenAI, L.L.C., US), Google's Nano Banana (Google LLC, US) and, for room videos, MiniMax (China). “Preserve Layout”, background removal and 4K upscaling can be made by Replicate, Inc. (US). Anthropic, PBC (US) analyses your photo and plans the design. fal.ai, Replicate and Anthropic use your content only to make your design and never to train their models.",
     "privacy_link": "Privacy Policy",

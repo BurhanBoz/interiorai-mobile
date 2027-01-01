@@ -74,7 +74,9 @@ export function useImageActions() {
             markBusy("save");
             let alerted = false;
             try {
-                const perm = await MediaLibrary.requestPermissionsAsync();
+                // Add-only (true): saving needs to add a picture, not to read the library. The full
+                // request shows the person their own photos and asks for all of them.
+                const perm = await MediaLibrary.requestPermissionsAsync(true);
                 if (!perm.granted) {
                     alerted = true;
                     alertThenFree(

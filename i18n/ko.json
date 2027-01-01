@@ -1245,8 +1245,6 @@
   "permissions": {
     "camera_title": "카메라 접근 권한 필요",
     "camera_body": "새로 디자인할 방을 촬영하려면 Roomframe에 카메라 접근 권한이 필요합니다. 설정에서 허용해 주세요.",
-    "library_title": "사진 접근 권한 필요",
-    "library_body": "새로 디자인할 방을 선택하려면 Roomframe에 사진 접근 권한이 필요합니다. 설정에서 허용해 주세요.",
     "open_settings": "설정 열기"
   },
   "catalog": {
@@ -1304,6 +1302,8 @@
   },
   "ai_consent": {
     "title": "사진이 처리되는 방식",
+    "summary": "디자인 생성을 위해 사진, 선택 사항, 메모를 AI 제공업체에 전송합니다. 전송 대상은 fal.ai, OpenAI, Google, Replicate, Anthropic(미국), ToAPIs(홍콩), 방 동영상의 경우 MiniMax(중국)입니다. 이름, 이메일, 위치는 전송되지 않습니다.",
+    "details": "자세히",
     "body_what": "디자인 생성을 위해 방 사진, 칠한 마스크나 참조 이미지, 디자인 선택 사항, 선택적 텍스트를 암호화된 연결로 AI 제공업체에 전송합니다. 이름, 이메일, 연락처, 위치는 전송되지 않습니다.",
     "body_who": "이미지와 동영상을 만드는 모델은 fal.ai(Features & Labels, Inc., 미국)와 ToAPIs(JINGSHU INTELLIGENT LIMITED, 홍콩)가 실행합니다. OpenAI의 GPT Image(OpenAI, L.L.C., 미국), Google의 Nano Banana(Google LLC, 미국), 방 동영상에는 MiniMax(중국) 모델을 사용합니다. ‘레이아웃 유지’, 배경 제거, 4K 업스케일은 Replicate, Inc.(미국)가 생성할 수 있습니다. 사진 분석과 디자인 계획은 Anthropic, PBC(미국)가 합니다. fal.ai, Replicate, Anthropic은 콘텐츠를 디자인 생성에만 사용하며 모델 학습에는 절대 사용하지 않습니다.",
     "privacy_link": "개인정보 처리방침",

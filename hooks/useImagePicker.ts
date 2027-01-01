@@ -5,7 +5,9 @@ import * as ImagePicker from "expo-image-picker";
 import * as ImageManipulator from "expo-image-manipulator";
 import { Asset } from "expo-asset";
 import { uploadImage } from "@/services/files";
+import { track } from "@/services/analytics";
 import { useAiConsentStore } from "@/stores/aiConsentStore";
+import { whenSheetsAreGone } from "@/utils/sheetGone";
 
 // Upload-side cap: iPhone photos can be 8-12 MB at 4032×3024; S3 PUT is
 // metered and Replicate pulls the image each prediction, so downscaling
@@ -54,67 +56,40 @@ export function useImagePicker() {
     const [isUploading, setIsUploading] = useState(false);
 
     /**
-     * Ensure the OS permission for the chosen source is granted BEFORE
-     * launching the picker.
+     * The camera needs the OS permission BEFORE it is launched; the library needs none.
      *
-     * <p>expo-image-picker does NOT auto-prompt for the camera on iOS —
-     * calling {@link ImagePicker.launchCameraAsync} without an explicit
-     * grant throws "Missing camera or camera roll permission". We request
-     * explicitly so the first tap shows the native prompt; on a hard
-     * denial (OS will not ask again) we deep-link the user into Settings.
+     * <p><b>Library.</b> iOS's picker runs outside the app and hands over only the photo that was
+     * picked. Until 5.0.0 (147) we asked for the whole library anyway, and it cost people: after
+     * "Select Photos" the picker opened a second time and the photo had to be chosen again; after
+     * "Don't Allow" every later tap ended in "Open Settings". Between 1 November and 1 January 16
+     * of the 133 people who set out to add a photo left without one. Do not put the request back.
      *
-     * <p>States handled:
-     * <ul>
-     *   <li><b>granted</b> → proceed.</li>
-     *   <li><b>undetermined / canAskAgain</b> → fire the native prompt;
-     *       if the user declines this moment, stay silent (no nag modal).</li>
-     *   <li><b>denied + !canAskAgain</b> → in-app Alert with an
-     *       "Open Settings" deep link (only path back to a grant on iOS).</li>
-     * </ul>
+     * <p><b>Camera.</b> expo-image-picker does NOT auto-prompt on iOS — launchCameraAsync without a
+     * grant throws "Missing camera or camera roll permission". So: granted → proceed; can still be
+     * asked → the native prompt, and a "no" given this instant is left alone; refused for good →
+     * an alert with "Open Settings", the only way back to a grant on iOS.
      *
-     * @returns true if the picker may proceed, false if it must abort.
+     * @returns true if the camera may open, false if it must not.
      */
-    const ensurePermission = async (
-        source: "camera" | "gallery",
-    ): Promise<boolean> => {
-        const isCamera = source === "camera";
-
-        const current = isCamera
-            ? await ImagePicker.getCameraPermissionsAsync()
-            : await ImagePicker.getMediaLibraryPermissionsAsync();
-
+    const ensureCamera = async (): Promise<boolean> => {
+        const current = await ImagePicker.getCameraPermissionsAsync();
         if (current.granted) return true;
 
-        if (
-            current.status === ImagePicker.PermissionStatus.UNDETERMINED ||
-            current.canAskAgain
-        ) {
-            const requested = isCamera
-                ? await ImagePicker.requestCameraPermissionsAsync()
-                : await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (current.canAskAgain) {
+            const requested = await ImagePicker.requestCameraPermissionsAsync();
+            track("camera_permission", { answer: requested.granted ? "granted" : "denied" });
             if (requested.granted) return true;
             // User just tapped "Don't Allow" — that's an explicit choice
             // made this instant; don't pile an extra modal on top of it.
             if (requested.canAskAgain) return false;
+        } else {
+            track("camera_permission", { answer: "blocked" });
         }
 
-        // Hard denial: iOS won't surface the system prompt again, so the
-        // only route back to a grant is the app's Settings page.
-        Alert.alert(
-            isCamera
-                ? t("permissions.camera_title")
-                : t("permissions.library_title"),
-            isCamera
-                ? t("permissions.camera_body")
-                : t("permissions.library_body"),
-            [
-                { text: t("common.cancel"), style: "cancel" },
-                {
-                    text: t("permissions.open_settings"),
-                    onPress: () => Linking.openSettings(),
-                },
-            ],
-        );
+        Alert.alert(t("permissions.camera_title"), t("permissions.camera_body"), [
+            { text: t("common.cancel"), style: "cancel" },
+            { text: t("permissions.open_settings"), onPress: () => Linking.openSettings() },
+        ]);
         return false;
     };
 
@@ -136,7 +111,11 @@ export function useImagePicker() {
         // gate covers them all. Asked once, persisted; declining aborts.
         if (!(await useAiConsentStore.getState().request())) return null;
 
-        if (!(await ensurePermission(source))) return null;
+        // The source sheet and the consent sheet are Modals; nothing native may open over one that
+        // is still leaving.
+        await whenSheetsAreGone();
+
+        if (source === "camera" && !(await ensureCamera())) return null;
 
         const options: ImagePicker.ImagePickerOptions = {
             mediaTypes: ImagePicker.MediaTypeOptions.Images,
@@ -148,6 +127,9 @@ export function useImagePicker() {
             // "Use Photo" confirmation; gallery picks return immediately.
             allowsEditing: false,
             quality: 1, // keep raw quality from the picker; we downscale ourselves
+            // Only to see whether the file carries a location — see resizeIfNeeded. A camera photo is
+            // always over the cap, so it is always re-encoded.
+            exif: source === "gallery",
         };
 
         // Busy from the moment the picker opens, not from the moment the
@@ -167,12 +149,20 @@ export function useImagePicker() {
         // reappears.
         setIsUploading(true);
         try {
-            const result =
-                source === "camera"
-                    ? await ImagePicker.launchCameraAsync(options)
-                    : await ImagePicker.launchImageLibraryAsync(options);
+            const result = await (source === "camera"
+                ? ImagePicker.launchCameraAsync(options)
+                : ImagePicker.launchImageLibraryAsync(options)
+            ).catch((err: unknown) => {
+                track("photo_not_added", { source, why: "picker_failed" });
+                throw err;
+            });
 
-            if (result.canceled || !result.assets[0]) return null;
+            // 5.0.0 (148): who opened the picker and came back empty-handed was unknown, so a
+            // permission dead end and a change of mind looked the same.
+            if (result.canceled || !result.assets[0]) {
+                track("photo_not_added", { source, why: "cancelled" });
+                return null;
+            }
 
             const asset = result.assets[0];
             const resizedUri = await resizeIfNeeded(asset);
@@ -211,6 +201,7 @@ export function useImagePicker() {
                     height: asset.height ?? null,
                 };
             } catch {
+                track("photo_not_added", { source, why: "upload_failed" });
                 Alert.alert(
                     t("errors.upload_failed_title"),
                     t("errors.upload_failed_body"),
@@ -362,8 +353,13 @@ async function resizeIfNeeded(
     // dimensions when the thing that mattered was the container.
     const mustTranscode = isHeif(uri, (asset as { mimeType?: string }).mimeType);
 
+    // The consent sheet says the location is never sent. Re-encoding drops the metadata, and every
+    // photo over the cap or in HEIC is re-encoded below; a small JPEG that still carries its GPS
+    // tags would be uploaded as it is, so it goes through the same step.
+    const hasLocation = Object.keys(asset.exif ?? {}).some((key) => key.startsWith("GPS"));
+
     const longest = Math.max(width, height);
-    if (longest <= MAX_EDGE_PX && !alwaysEncode && !mustTranscode) return uri;
+    if (longest <= MAX_EDGE_PX && !alwaysEncode && !mustTranscode && !hasLocation) return uri;
 
     // Already inside the cap and only here to be re-encoded: keep the
     // dimensions, change the container.

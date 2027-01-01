@@ -259,6 +259,10 @@ export type AnalyticsEvent =
     // Home (4.1.0: a tile opens the photo sheet; the two doors on top are gone).
     | "photo_sheet_closed"      // mode, season — the sheet left without a source
     | "photo_added"             // mode, source, season — a photo came back from the picker and uploaded
+    // Decides whether the photo step still needs work: a refusal, a change of mind and a failed upload
+    // looked the same until 5.0.0 (148).
+    | "photo_not_added"         // source, why (cancelled / picker_failed / upload_failed)
+    | "camera_permission"       // answer (granted / denied / blocked) — the library asks for nothing
     | "home_tile_tapped"        // rooms — the "My home" tile
     // The generation itself, whatever screen started it.
     | "generation_started"      // mode, style, room, preserve_layout, pieces, has_palette, has_note, model, size, from

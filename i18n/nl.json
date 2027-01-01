@@ -1251,8 +1251,6 @@
   "permissions": {
     "camera_title": "Cameratoegang nodig",
     "camera_body": "Roomframe heeft toegang tot je camera nodig om de kamer te fotograferen die je opnieuw wilt inrichten. Zet dit aan in Instellingen.",
-    "library_title": "Fototoegang nodig",
-    "library_body": "Roomframe heeft toegang tot je fotobibliotheek nodig om de kamer te kiezen die je opnieuw wilt inrichten. Zet dit aan in Instellingen.",
     "open_settings": "Instellingen openen"
   },
   "catalog": {
@@ -1310,6 +1308,8 @@
   },
   "ai_consent": {
     "title": "Hoe we je foto's verwerken",
+    "summary": "Voor je ontwerp gaan je foto's, keuzes en notities naar onze AI-leveranciers: fal.ai, OpenAI, Google, Replicate en Anthropic (VS), ToAPIs (Hongkong) en, voor kamervideo's, MiniMax (China). Je naam, e-mailadres en locatie versturen we nooit.",
+    "details": "Details",
     "body_what": "Voor je ontwerp sturen we je kamerfoto, een eventueel masker of referentieafbeelding, je ontwerpkeuzes en je optionele tekst via een versleutelde verbinding naar onze AI-leveranciers. Verder niets: geen naam, e-mailadres, contacten of locatie.",
     "body_who": "fal.ai (Features & Labels, Inc., VS) en ToAPIs (JINGSHU INTELLIGENT LIMITED, Hongkong) draaien de modellen die je beelden en video's maken: OpenAI's GPT Image (OpenAI, L.L.C., VS), Googles Nano Banana (Google LLC, VS) en, voor kamervideo's, MiniMax (China). ‘Indeling behouden’, achtergrond verwijderen en 4K-opschaling kunnen door Replicate, Inc. (VS) worden gemaakt. Anthropic, PBC (VS) analyseert je foto en plant het ontwerp. fal.ai, Replicate en Anthropic gebruiken je materiaal alleen voor je ontwerp en nooit om hun modellen te trainen.",
     "privacy_link": "Privacybeleid",

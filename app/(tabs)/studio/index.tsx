@@ -176,9 +176,9 @@ export default function Studio() {
         track("add_room_source", { mode: feature.key, source: kind, season: season?.code ?? null, from: target.home ? "home_tile" : "sheet" });
         setSheet(null);
         setBusy(target);
-        // The sheet is an RN Modal: the consent sheet, the permission prompt and the system
-        // picker are all presented natively, and a presentation started while another is
-        // still going away is dropped by iOS. Let the sheet leave first.
+        // The sheet is an RN Modal and so is the consent sheet: a presentation started while
+        // another is still going away is dropped by iOS. Let the sheet leave first; the system
+        // picker waits for both on its own (utils/sheetGone).
         await new Promise<void>((resolve) => InteractionManager.runAfterInteractions(() => resolve()));
         const picked = await pickImage(kind, { onPreview: setPreviewUri }).catch(() => null);
         setPreviewUri(null);

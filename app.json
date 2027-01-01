@@ -16,7 +16,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.roomframeai.mobile",
-      "buildNumber": "147",
+      "buildNumber": "148",
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false

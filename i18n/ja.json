@@ -1245,8 +1245,6 @@
   "permissions": {
     "camera_title": "カメラへのアクセスが必要です",
     "camera_body": "模様替えしたい部屋を撮影するために、Roomframe はカメラへのアクセスを必要とします。設定で有効にしてください。",
-    "library_title": "写真へのアクセスが必要です",
-    "library_body": "模様替えしたい部屋を選ぶために、Roomframe は写真へのアクセスを必要とします。設定で有効にしてください。",
     "open_settings": "設定を開く"
   },
   "catalog": {
@@ -1304,6 +1302,8 @@
   },
   "ai_consent": {
     "title": "写真の処理方法について",
+    "summary": "デザイン作成のため、写真・選択内容・メモをAIプロバイダーに送信します。送信先は、fal.ai、OpenAI、Google、Replicate、Anthropic（米国）、ToAPIs（香港）、部屋の動画ではMiniMax（中国）です。氏名・メール・位置情報は送信されません。",
+    "details": "詳細",
     "body_what": "デザイン作成のため、部屋の写真、描いたマスクや参照画像、デザインの選択内容、任意のテキストを暗号化された接続でAIプロバイダーに送信します。氏名・メール・連絡先・位置情報は送信されません。",
     "body_who": "画像と動画を作るモデルは、fal.ai（Features & Labels, Inc.、米国）とToAPIs（JINGSHU INTELLIGENT LIMITED、香港）が実行します。使用するのはOpenAIのGPT Image（OpenAI, L.L.C.、米国）、GoogleのNano Banana（Google LLC、米国）、部屋の動画ではMiniMax（中国）のモデルです。「レイアウトを保持」、背景の削除、4KアップスケールはReplicate, Inc.（米国）が生成することがあります。写真の分析とデザインの計画はAnthropic, PBC（米国）が行います。fal.ai、Replicate、Anthropicはコンテンツをデザイン作成にのみ使用し、モデルの学習には一切使用しません。",
     "privacy_link": "プライバシーポリシー",
